@@ -1,0 +1,450 @@
+using QLCuaHangXeMay.Models;
+using QLCuaHangXeMay.Services;
+
+namespace QLCuaHangXeMay.Controls;
+
+public class UcQuanLyHoaDon : UserControl
+{
+    private readonly XmlDataService _xmlService = new();
+    private readonly XmlValidatorService _validator = new();
+
+    // Form lập hóa đơn mới
+    private readonly TextBox _txtMaHD = new();
+    private readonly ComboBox _cboKhachHang = new();
+    private readonly ComboBox _cboNhanVien = new();
+    private readonly DateTimePicker _dtpNgayLap = new();
+    private readonly TextBox _txtGhiChu = new();
+    private readonly ComboBox _cboXeMay = new();
+    private readonly NumericUpDown _numSoLuong = new();
+    private readonly DataGridView _dgvCart = new();
+    private readonly Label _lblTongTien = new();
+
+    // Danh sách & chi tiết hóa đơn đã lưu
+    private readonly TextBox _txtSearchHD = new();
+    private readonly DataGridView _dgvHoaDon = new();
+    private readonly DataGridView _dgvChiTiet = new();
+    private readonly Label _lblSelectedHD = new();
+
+    private List<XeMay> _bikes = new();
+    private List<KhachHang> _customers = new();
+    private List<NhanVien> _employees = new();
+    private List<HoaDon> _invoices = new();
+    private readonly List<CartItem> _cart = new();
+
+    private sealed class CartItem
+    {
+        public string MaXe { get; set; } = string.Empty;
+        public string TenXe { get; set; } = string.Empty;
+        public int SoLuong { get; set; }
+        public decimal DonGia { get; set; }
+        public decimal ThanhTien => SoLuong * DonGia;
+    }
+
+    public UcQuanLyHoaDon()
+    {
+        InitializeUi();
+        ReloadMasterData();
+        ResetNewInvoice();
+    }
+
+    private void InitializeUi()
+    {
+        BackColor = UiHelper.PageBg;
+        Font = UiHelper.FontRegular;
+
+        var split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Vertical,
+            SplitterDistance = 520,
+            SplitterWidth = 8,
+            BackColor = UiHelper.PageBg
+        };
+
+        // ==================== PANEL TRÁI: LẬP HÓA ĐƠN MỚI ====================
+        var leftCard = UiHelper.CreateCard(new Padding(14));
+        leftCard.Dock = DockStyle.Fill;
+
+        var leftLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 74));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
+
+        leftLayout.Controls.Add(new Label
+        {
+            Text = "Lập Hóa Đơn Bán Xe Mới",
+            Font = UiHelper.FontSubHeading,
+            ForeColor = UiHelper.Primary,
+            Dock = DockStyle.Fill
+        }, 0, 0);
+
+        // Thông tin chung hóa đơn
+        var infoGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5 };
+        infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
+        infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (int i = 0; i < 5; i++) infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 33));
+
+        _txtMaHD.ReadOnly = true;
+        _cboKhachHang.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboNhanVien.DropDownStyle = ComboBoxStyle.DropDownList;
+        _dtpNgayLap.Format = DateTimePickerFormat.Custom;
+        _dtpNgayLap.CustomFormat = "yyyy-MM-dd";
+
+        AddRow(infoGrid, 0, "Mã hóa đơn:", _txtMaHD);
+        AddRow(infoGrid, 1, "Khách hàng:", _cboKhachHang);
+        AddRow(infoGrid, 2, "Nhân viên:", _cboNhanVien);
+        AddRow(infoGrid, 3, "Ngày lập:", _dtpNgayLap);
+        AddRow(infoGrid, 4, "Ghi chú:", _txtGhiChu);
+        leftLayout.Controls.Add(infoGrid, 0, 1);
+
+        // Chọn xe thêm vào giỏ
+        var pnlPick = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 6) };
+        pnlPick.Controls.Add(new Label { Text = "Chọn xe máy:", Font = UiHelper.FontBold, AutoSize = true, Location = new Point(0, 6) });
+        _cboXeMay.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboXeMay.Location = new Point(0, 28);
+        _cboXeMay.Width = 280;
+        _cboXeMay.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        pnlPick.Controls.Add(_cboXeMay);
+
+        pnlPick.Controls.Add(new Label { Text = "SL:", Font = UiHelper.FontBold, AutoSize = true, Location = new Point(290, 6), Anchor = AnchorStyles.Top | AnchorStyles.Right });
+        _numSoLuong.Minimum = 1;
+        _numSoLuong.Maximum = 100;
+        _numSoLuong.Value = 1;
+        _numSoLuong.Location = new Point(290, 28);
+        _numSoLuong.Width = 60;
+        _numSoLuong.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        pnlPick.Controls.Add(_numSoLuong);
+
+        var btnAddCart = UiHelper.CreateButton("+ Thêm xe", UiHelper.Success, 105, 30);
+        btnAddCart.Location = new Point(360, 26);
+        btnAddCart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnAddCart.Click += (_, _) => HandleAddToCart();
+        pnlPick.Controls.Add(btnAddCart);
+        pnlPick.Resize += (_, _) =>
+        {
+            btnAddCart.Left = pnlPick.Width - btnAddCart.Width;
+            _numSoLuong.Left = btnAddCart.Left - _numSoLuong.Width - 8;
+            _cboXeMay.Width = Math.Max(140, _numSoLuong.Left - 10);
+        };
+        leftLayout.Controls.Add(pnlPick, 0, 2);
+
+        // Bảng giỏ hàng
+        _dgvCart.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvCart);
+        leftLayout.Controls.Add(_dgvCart, 0, 3);
+
+        // Tổng tiền & nút lưu
+        var pnlFooter = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) };
+        _lblTongTien.Text = "Tổng tiền: 0 ₫";
+        _lblTongTien.Font = new Font("Segoe UI", 12.5f, FontStyle.Bold);
+        _lblTongTien.ForeColor = UiHelper.Danger;
+        _lblTongTien.AutoSize = true;
+        _lblTongTien.Location = new Point(0, 6);
+        pnlFooter.Controls.Add(_lblTongTien);
+
+        var flowSave = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40 };
+        var btnSaveHD = UiHelper.CreateButton("Lưu Hóa đơn", UiHelper.Primary, 130, 35);
+        var btnRemoveLine = UiHelper.CreateButton("Xóa dòng chọn", UiHelper.Warning, 125, 35);
+        var btnClearCart = UiHelper.CreateButton("Hủy / Mới", UiHelper.Secondary, 100, 35);
+
+        btnSaveHD.Click += (_, _) => HandleSaveInvoice();
+        btnRemoveLine.Click += (_, _) => HandleRemoveCartLine();
+        btnClearCart.Click += (_, _) => ResetNewInvoice();
+
+        flowSave.Controls.AddRange(new Control[] { btnSaveHD, btnRemoveLine, btnClearCart });
+        pnlFooter.Controls.Add(flowSave);
+        leftLayout.Controls.Add(pnlFooter, 0, 4);
+
+        leftCard.Controls.Add(leftLayout);
+        split.Panel1.Controls.Add(leftCard);
+
+        // ==================== PANEL PHẢI: DANH SÁCH & CHI TIẾT ====================
+        var rightLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 56));
+        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 44));
+
+        // Danh sách hóa đơn
+        var pnlInvoices = UiHelper.CreateCard(new Padding(12));
+        pnlInvoices.Dock = DockStyle.Fill;
+        pnlInvoices.Margin = new Padding(0, 0, 0, 10);
+
+        var topInvBar = new Panel { Dock = DockStyle.Top, Height = 40 };
+        topInvBar.Controls.Add(new Label
+        {
+            Text = "Danh sách Hóa đơn:",
+            Font = UiHelper.FontSubHeading,
+            AutoSize = true,
+            Location = new Point(0, 8)
+        });
+        _txtSearchHD.PlaceholderText = "Tìm theo Mã HD / Khách hàng...";
+        _txtSearchHD.Location = new Point(175, 6);
+        _txtSearchHD.Width = 210;
+        _txtSearchHD.TextChanged += (_, _) => BindInvoiceGrid();
+        topInvBar.Controls.Add(_txtSearchHD);
+
+        var btnDeleteHD = UiHelper.CreateButton("Xóa HĐ", UiHelper.Danger, 90, 30);
+        btnDeleteHD.Dock = DockStyle.Right;
+        btnDeleteHD.Enabled = AppSession.IsAdmin;
+        btnDeleteHD.Click += (_, _) => HandleDeleteInvoice();
+        topInvBar.Controls.Add(btnDeleteHD);
+
+        _dgvHoaDon.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvHoaDon);
+        _dgvHoaDon.CellClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0) ShowInvoiceDetails(e.RowIndex);
+        };
+
+        pnlInvoices.Controls.Add(_dgvHoaDon);
+        pnlInvoices.Controls.Add(topInvBar);
+        _dgvHoaDon.BringToFront();
+        rightLayout.Controls.Add(pnlInvoices, 0, 0);
+
+        // Chi tiết hóa đơn
+        var pnlDetails = UiHelper.CreateCard(new Padding(12));
+        pnlDetails.Dock = DockStyle.Fill;
+
+        _lblSelectedHD.Text = "Chi tiết Hóa đơn (chọn 1 hóa đơn ở bảng trên)";
+        _lblSelectedHD.Font = UiHelper.FontSubHeading;
+        _lblSelectedHD.ForeColor = UiHelper.TextDark;
+        _lblSelectedHD.Dock = DockStyle.Top;
+        _lblSelectedHD.Height = 32;
+
+        _dgvChiTiet.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvChiTiet);
+
+        pnlDetails.Controls.Add(_dgvChiTiet);
+        pnlDetails.Controls.Add(_lblSelectedHD);
+        _dgvChiTiet.BringToFront();
+        rightLayout.Controls.Add(pnlDetails, 0, 1);
+
+        split.Panel2.Controls.Add(rightLayout);
+        Controls.Add(split);
+    }
+
+    private static void AddRow(TableLayoutPanel grid, int row, string label, Control ctrl)
+    {
+        grid.Controls.Add(new Label
+        {
+            Text = label,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = UiHelper.FontBold
+        }, 0, row);
+        ctrl.Dock = DockStyle.Fill;
+        ctrl.Margin = new Padding(0, 3, 0, 3);
+        grid.Controls.Add(ctrl, 1, row);
+    }
+
+    private void ReloadMasterData()
+    {
+        _bikes = _xmlService.GetAllXeMay();
+        _customers = _xmlService.GetAllKhachHang();
+        _employees = _xmlService.GetAllNhanVien();
+        _invoices = _xmlService.GetAllHoaDon();
+
+        _cboKhachHang.DataSource = null;
+        _cboKhachHang.DataSource = _customers.Select(c => new { c.MaKH, Display = $"{c.MaKH} - {c.HoTen} ({c.SDT})" }).ToList();
+        _cboKhachHang.ValueMember = "MaKH";
+        _cboKhachHang.DisplayMember = "Display";
+
+        _cboNhanVien.DataSource = null;
+        _cboNhanVien.DataSource = _employees.Select(e => new { e.MaNV, Display = $"{e.MaNV} - {e.HoTen}" }).ToList();
+        _cboNhanVien.ValueMember = "MaNV";
+        _cboNhanVien.DisplayMember = "Display";
+        if (AppSession.CurrentEmployee != null)
+            _cboNhanVien.SelectedValue = AppSession.CurrentEmployee.MaNV;
+
+        _cboXeMay.DataSource = null;
+        _cboXeMay.DataSource = _bikes.Select(b => new
+        {
+            b.MaXe,
+            Display = $"{b.MaXe} - {b.TenXe} | Tồn: {b.SoLuongTon} | {UiHelper.FormatVnd(b.GiaBan)}"
+        }).ToList();
+        _cboXeMay.ValueMember = "MaXe";
+        _cboXeMay.DisplayMember = "Display";
+
+        BindInvoiceGrid();
+    }
+
+    private void BindInvoiceGrid()
+    {
+        string kw = _txtSearchHD.Text.Trim();
+        var custMap = _customers.ToDictionary(c => c.MaKH, c => c.HoTen);
+        var empMap = _employees.ToDictionary(e => e.MaNV, e => e.HoTen);
+
+        var rows = _invoices
+            .OrderByDescending(h => h.MaHD)
+            .Select(h => new
+            {
+                h.MaHD,
+                h.NgayLap,
+                KhachHang = custMap.GetValueOrDefault(h.MaKH, h.MaKH),
+                NhanVien = empMap.GetValueOrDefault(h.MaNV, h.MaNV),
+                TongTien = UiHelper.FormatVnd(h.TongTien),
+                h.GhiChu
+            })
+            .Where(r => string.IsNullOrEmpty(kw) ||
+                        r.MaHD.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
+                        r.KhachHang.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        _dgvHoaDon.DataSource = rows;
+        if (rows.Count > 0)
+            ShowInvoiceDetails(0);
+        else
+            _dgvChiTiet.DataSource = null;
+    }
+
+    private void ShowInvoiceDetails(int rowIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= _dgvHoaDon.Rows.Count) return;
+        string? maHD = _dgvHoaDon.Rows[rowIndex].Cells["MaHD"].Value?.ToString();
+        if (string.IsNullOrEmpty(maHD)) return;
+
+        var bikeMap = _bikes.ToDictionary(b => b.MaXe, b => b.TenXe);
+        var details = _xmlService.GetAllCTHoaDon(maHD);
+        _lblSelectedHD.Text = $"Chi tiết Hóa đơn: {maHD} ({details.Count} dòng xe)";
+        _dgvChiTiet.DataSource = details.Select(d => new
+        {
+            d.MaHD,
+            d.MaXe,
+            TenXe = bikeMap.GetValueOrDefault(d.MaXe, d.MaXe),
+            d.SoLuong,
+            DonGia = UiHelper.FormatVnd(d.DonGia),
+            ThanhTien = UiHelper.FormatVnd(d.ThanhTien)
+        }).ToList();
+    }
+
+    private void ResetNewInvoice()
+    {
+        _txtMaHD.Text = _xmlService.GenerateNextId("HoaDon", "MaHD", "HD");
+        _dtpNgayLap.Value = DateTime.Today;
+        _txtGhiChu.Text = string.Empty;
+        _numSoLuong.Value = 1;
+        _cart.Clear();
+        RefreshCart();
+    }
+
+    private void HandleAddToCart()
+    {
+        string maXe = _cboXeMay.SelectedValue?.ToString() ?? string.Empty;
+        var bike = _bikes.FirstOrDefault(b => b.MaXe == maXe);
+        if (bike == null) return;
+
+        int qty = (int)_numSoLuong.Value;
+        var existing = _cart.FirstOrDefault(c => c.MaXe == maXe);
+        int totalQty = (existing?.SoLuong ?? 0) + qty;
+
+        if (totalQty > bike.SoLuongTon)
+        {
+            MessageBox.Show($"Xe '{bike.TenXe}' chỉ còn tồn {bike.SoLuongTon} chiếc, không đủ số lượng {totalQty}!", "Không đủ tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (existing != null)
+            existing.SoLuong = totalQty;
+        else
+            _cart.Add(new CartItem { MaXe = bike.MaXe, TenXe = bike.TenXe, SoLuong = qty, DonGia = bike.GiaBan });
+
+        RefreshCart();
+    }
+
+    private void HandleRemoveCartLine()
+    {
+        if (_dgvCart.CurrentRow == null) return;
+        string? maXe = _dgvCart.CurrentRow.Cells["MaXe"].Value?.ToString();
+        _cart.RemoveAll(c => c.MaXe == maXe);
+        RefreshCart();
+    }
+
+    private void RefreshCart()
+    {
+        _dgvCart.DataSource = null;
+        _dgvCart.DataSource = _cart.Select(c => new
+        {
+            c.MaXe,
+            c.TenXe,
+            SL = c.SoLuong,
+            DonGia = UiHelper.FormatVnd(c.DonGia),
+            ThanhTien = UiHelper.FormatVnd(c.ThanhTien)
+        }).ToList();
+
+        decimal total = _cart.Sum(c => c.ThanhTien);
+        _lblTongTien.Text = $"Tổng tiền: {UiHelper.FormatVnd(total)}";
+    }
+
+    private void HandleSaveInvoice()
+    {
+        if (_cart.Count == 0)
+        {
+            MessageBox.Show("Giỏ hàng đang trống. Vui lòng thêm ít nhất 1 xe máy!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        string maKH = _cboKhachHang.SelectedValue?.ToString() ?? string.Empty;
+        string maNV = _cboNhanVien.SelectedValue?.ToString() ?? string.Empty;
+        if (string.IsNullOrEmpty(maKH) || string.IsNullOrEmpty(maNV))
+        {
+            MessageBox.Show("Vui lòng chọn Khách hàng và Nhân viên lập hóa đơn.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var hd = new HoaDon
+        {
+            MaHD = _txtMaHD.Text.Trim(),
+            MaNV = maNV,
+            MaKH = maKH,
+            NgayLap = _dtpNgayLap.Value.ToString("yyyy-MM-dd"),
+            TongTien = _cart.Sum(c => c.ThanhTien),
+            GhiChu = _txtGhiChu.Text.Trim()
+        };
+
+        var details = _cart.Select(c => new CTHoaDon
+        {
+            MaHD = hd.MaHD,
+            MaXe = c.MaXe,
+            SoLuong = c.SoLuong,
+            DonGia = c.DonGia,
+            ThanhTien = c.ThanhTien
+        }).ToList();
+
+        _xmlService.CreateHoaDonWithDetails(hd, details);
+
+        var checkHd = _validator.ValidateTable("HoaDon");
+        var checkCt = _validator.ValidateTable("CTHoaDon");
+        string msg = $"Đã lưu Hóa đơn {hd.MaHD} ({UiHelper.FormatVnd(hd.TongTien)}) và cập nhật tồn kho XeMay.xml!";
+        if (!checkHd.IsValid || !checkCt.IsValid)
+            msg += "\nCảnh báo XSD: " + string.Join("; ", checkHd.Errors.Concat(checkCt.Errors));
+
+        MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ReloadMasterData();
+        ResetNewInvoice();
+    }
+
+    private void HandleDeleteInvoice()
+    {
+        if (_dgvHoaDon.CurrentRow == null)
+        {
+            MessageBox.Show("Vui lòng chọn hóa đơn cần xóa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        string? maHD = _dgvHoaDon.CurrentRow.Cells["MaHD"].Value?.ToString();
+        if (string.IsNullOrEmpty(maHD)) return;
+
+        var confirm = MessageBox.Show(
+            $"Xóa hóa đơn '{maHD}' và tự động hoàn lại số lượng xe vào tồn kho?",
+            "Xác nhận xóa hóa đơn",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+
+        if (confirm != DialogResult.Yes) return;
+
+        _xmlService.DeleteHoaDonWithDetails(maHD, restoreStock: true);
+        MessageBox.Show($"Đã xóa hóa đơn {maHD} và hoàn tồn kho.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ReloadMasterData();
+        ResetNewInvoice();
+    }
+}

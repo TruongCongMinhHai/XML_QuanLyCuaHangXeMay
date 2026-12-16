@@ -190,6 +190,7 @@ public class FrmMain : Form
     {
         "dashboard" => ("Tổng quan hệ thống", new UcDashboard(NavigateTo)),
         "xemay" => ("Quản lý Xe máy", new UcQuanLyXeMay()),
+        "hoadon" => ("Quản lý Hóa đơn bán xe", new UcQuanLyHoaDon()),
         "khachhang" => ("Quản lý Khách hàng", new UcQuanLyKhachHang()),
         "nhanvien" => ("Quản lý Nhân viên", new UcQuanLyNhanVien()),
         "taikhoan" => ("Quản lý Tài khoản & Phân quyền", new UcQuanLyTaiKhoan()),
