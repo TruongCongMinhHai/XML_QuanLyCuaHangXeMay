@@ -141,6 +141,22 @@ Toàn bộ 6 tệp dữ liệu XML đều sử dụng bảng mã **UTF-8 (không
   <TongTien>72900000</TongTien>
   <GhiChu>Mua 2 xe cho gia đình (1 Exciter + 1 Wave Alpha)</GhiChu>
 </HoaDon>
+
+<!-- CTHoaDon.xml: 2 dòng chi tiết tương ứng với hóa đơn HD003 -->
+<CTHoaDon>
+  <MaHD>HD003</MaHD>
+  <MaXe>XE005</MaXe>
+  <SoLuong>1</SoLuong>
+  <DonGia>54000000</DonGia>
+  <ThanhTien>54000000</ThanhTien>
+</CTHoaDon>
+<CTHoaDon>
+  <MaHD>HD003</MaHD>
+  <MaXe>XE004</MaXe>
+  <SoLuong>1</SoLuong>
+  <DonGia>18900000</DonGia>
+  <ThanhTien>18900000</ThanhTien>
+</CTHoaDon>
 ```
 
 ### b) Thiết kế lược đồ XSD chuẩn W3C
@@ -343,6 +359,42 @@ Các tệp XSLT (`XeMay.xslt`, `HoaDon.xslt`, `CTHoaDon.xslt`, `KhachHang.xslt`,
 - Tự động tổng hợp số liệu báo cáo bằng hàm XPath `count($items)` và `sum($items/ThanhTien)` / `sum($items/SoLuongTon)`.
 - Tích hợp CSS `@media print` và nút **In báo cáo (`window.print()`)** giúp in trực tiếp ra giấy hoặc xuất PDF sạch sẽ.
 
+**Trích đoạn stylesheet tiêu biểu `Data/Xslt/XeMay.xslt`:**
+
+```xml
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:output method="html" encoding="utf-8" indent="yes"/>
+  <xsl:param name="Keyword" select="''"/>
+  <xsl:variable name="lower" select="'abcdefghijklmnopqrstuvwxyzàáảãạ...ỳýỷỹỵ'"/>
+  <xsl:variable name="upper" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁẢÃẠ...ỲÝỶỸỴ'"/>
+  <xsl:variable name="kw" select="translate($Keyword, $upper, $lower)"/>
+
+  <xsl:template match="/NewDataSet">
+    <xsl:variable name="items" select="XeMay[$kw = ''
+      or contains(translate(MaXe, $upper, $lower), $kw)
+      or contains(translate(TenXe, $upper, $lower), $kw)
+      or contains(translate(HangSX, $upper, $lower), $kw)
+      or contains(translate(LoaiXe, $upper, $lower), $kw)]"/>
+
+    <!-- Duyệt từng bản ghi và định dạng tiền tệ VNĐ -->
+    <xsl:for-each select="$items">
+      <tr>
+        <td><xsl:value-of select="position()"/></td>
+        <td><xsl:value-of select="MaXe"/></td>
+        <td><xsl:value-of select="TenXe"/></td>
+        <td><xsl:value-of select="format-number(GiaBan, '#,##0')"/> ₫</td>
+      </tr>
+    </xsl:for-each>
+
+    <!-- Tổng hợp số liệu tự động bằng count() và sum() -->
+    <div class="summary">
+      Tổng số mẫu xe hiển thị: <xsl:value-of select="count($items)"/> mẫu |
+      Tổng số lượng tồn kho: <xsl:value-of select="sum($items/SoLuongTon)"/> chiếc
+    </div>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
 ---
 
 ## 2.3.5. Thuật toán đồng bộ dữ liệu hai chiều SQL Server ↔ XML
@@ -364,6 +416,37 @@ Do cơ sở dữ liệu gồm 6 bảng có ràng buộc khóa ngoại chéo nhau
 1. **Lớp bảo vệ 1 — Kiểm tra XSD bắt buộc trước khi mở giao dịch:** Gọi `_validator.ValidateAllWithReport()`. Nếu bất kỳ tệp nào trong 6 tệp XML vi phạm XSD, hệ thống **dừng ngay lập tức** và báo chi tiết tên tệp + dòng/cột lỗi, tuyệt đối không đẩy dữ liệu bẩn vào SQL Server.
 2. **Lớp bảo vệ 2 — Transaction & Rollback an toàn + Parameterized Query:** Toàn bộ quá trình xóa ngược và nạp xuôi 6 bảng (sử dụng `@Parameter` chống SQL Injection) được bọc trong một `SqlTransaction`. Nếu phát sinh bất kỳ lỗi nào giữa chừng (ví dụ lỗi khóa ngoại khi `CTHoaDon.xml` tham chiếu `MaXe` không tồn tại), khối `catch` gọi **`tx.Rollback()`**, khôi phục nguyên vẹn 100% dữ liệu cũ trên SQL Server.
 
+**Trích đoạn xử lý giao dịch trong `DatabaseSyncService.cs`:**
+
+```csharp
+var (allValid, validationResults, errorReport) = _validator.ValidateAllWithReport();
+if (!allValid)
+    throw new InvalidOperationException("ĐÃ CHẶN ĐỒNG BỘ XML → SQL SERVER DO VI PHẠM XSD!\n" + errorReport);
+
+using var conn = new SqlConnection(cfg.BuildConnectionString());
+conn.Open();
+using SqlTransaction tx = conn.BeginTransaction();
+try
+{
+    foreach (string tbl in XmlPaths.SyncDeleteOrder) // CTHoaDon -> HoaDon -> TaiKhoan -> XeMay -> KhachHang -> NhanVien
+    {
+        using var delCmd = new SqlCommand($"DELETE FROM dbo.{tbl}", conn, tx);
+        delCmd.ExecuteNonQuery();
+    }
+
+    // Nạp xuôi 3 tầng: Tầng 1 (Cha) -> Tầng 2 (Trung gian) -> Tầng 3 (Chi tiết)
+    InsertNhanVien(conn, tx);  InsertKhachHang(conn, tx);  InsertXeMay(conn, tx);
+    InsertTaiKhoan(conn, tx);  InsertHoaDon(conn, tx);     InsertCTHoaDon(conn, tx);
+
+    tx.Commit();
+}
+catch (Exception ex)
+{
+    tx.Rollback(); // Khôi phục nguyên vẹn dữ liệu cũ trên SQL Server
+    throw new InvalidOperationException("ĐỒNG BỘ THẤT BẠI — Đã tự động ROLLBACK!\n" + ex.Message, ex);
+}
+```
+
 ### c) Chiều SQL Server → XML (`ExportAllFromSqlToXmlWithVerify`)
 
 Truy vấn toàn bộ 6 bảng từ SQL Server, chuẩn hóa định dạng ngày (`yyyy-MM-dd`) và số thập phân, xuất ra 6 tệp XML chuẩn UTF-8 rồi **tự động kiểm chứng lại 6/6 tệp bằng `XmlValidatorService`** ngay sau khi xuất.
@@ -380,52 +463,79 @@ Nhằm mở rộng ứng dụng trao đổi thông tin theo đặc tả mở c�
 - **Bộ kiểm chuẩn tự động (`ValidateRss2Structure`):** Xác minh sự tồn tại của thuộc tính `version="2.0"`, các thẻ bắt buộc trong `<channel>` và từng `<item>`, đồng thời kiểm tra chuẩn thời gian **RFC 822** bằng `DateTimeOffset.TryParseExact`.
 - **Trình đọc trực quan:** Hỗ trợ lọc bảng tin theo hãng xe, tìm kiếm nhanh, bấm vào từng bản tin để đọc chi tiết và mở đọc tệp RSS `.xml` bất kỳ từ bên ngoài.
 
+**Trích đoạn tệp `Data/Xml/XeMayRss.xml`:**
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Cửa Hàng Xe Máy Đà Nẵng - Bảng Tin Xe Mới &amp; Nổi Bật</title>
+    <link>https://xemaydanang.vn/rss/xemay.xml</link>
+    <description>Bảng tin cập nhật tự động danh mục xe máy đang kinh doanh...</description>
+    <language>vi-vn</language>
+    <lastBuildDate>Wed, 16 Dec 2026 12:25:00 GMT</lastBuildDate>
+    <item>
+      <title>[XE001] Honda Vision 2025 Tiêu Chuẩn (2025) - 32.500.000 ₫</title>
+      <link>https://xemaydanang.vn/xe/xe001</link>
+      <guid isPermaLink="false">xemay-XE001</guid>
+      <category>Honda / Xe tay ga</category>
+      <pubDate>Wed, 16 Dec 2026 12:25:00 GMT</pubDate>
+      <description>Hãng sản xuất: Honda | Phân loại: Xe tay ga | Động cơ: 110 cc | Giá bán: 32.500.000 ₫ | Tồn kho: Còn 12 chiếc.</description>
+    </item>
+  </channel>
+</rss>
+```
+
 ---
 
 ## 2.3.7. Giao diện chương trình thực tế
 
-*(Hướng dẫn hoàn thiện trước khi xuất PDF: mở ứng dụng bằng phím **F5** trong Visual Studio ở chế độ toàn màn hình, chụp rõ nét từng màn hình theo đúng danh sách bên dưới và thay thế vào từng khung chú thích.)*
+*(Ghi chú đánh số hình: Mục 2.2 đã có 5 sơ đồ phân tích thiết kế `Hình 2.1` → `Hình 2.5` và Sơ đồ kiến trúc mục 2.3.1 là `Hình 2.6`; do đó ảnh chụp giao diện thực tế nối tiếp từ **`Hình 2.7`**. Khi ghép vào Word, Tín sử dụng chức năng Insert Caption để tự động đánh số thống nhất toàn chương.)*
 
 1. **Màn hình Đăng nhập (`FrmDangNhap`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH ĐĂNG NHẬP]`
-   - *Hình 2.1: Giao diện đăng nhập xác thực trực tiếp trên `TaiKhoan.xml` và phân quyền người dùng.*
+   - *Hình 2.7: Giao diện đăng nhập xác thực trực tiếp trên `TaiKhoan.xml` và phân quyền người dùng.*
 
 2. **Màn hình Tổng quan (`UcDashboard`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH DASHBOARD TOÀN MÀN HÌNH]`
-   - *Hình 2.2: Giao diện chính `FrmMain` và Dashboard thống kê mẫu xe, tồn kho, hóa đơn, doanh thu và trạng thái hợp lệ 6/6 XSD.*
+   - *Hình 2.8: Giao diện chính `FrmMain` và Dashboard thống kê mẫu xe, tồn kho, hóa đơn, doanh thu và trạng thái hợp lệ 6/6 XSD.*
 
 3. **Màn hình Quản lý Xe máy (`UcQuanLyXeMay`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH QUẢN LÝ XE MÁY]`
-   - *Hình 2.3: Giao diện Quản lý Xe máy (mã tự sinh khóa cố định, ràng buộc năm sản xuất & dung tích, lọc hãng, xuất Web XSLT).*
+   - *Hình 2.9: Giao diện Quản lý Xe máy (mã tự sinh khóa cố định, ràng buộc năm sản xuất & dung tích, lọc hãng, xuất Web XSLT).*
 
 4. **Màn hình Quản lý Khách hàng (`UcQuanLyKhachHang`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH QUẢN LÝ KHÁCH HÀNG]`
-   - *Hình 2.4: Giao diện Quản lý Khách hàng với kiểm tra định dạng & chống trùng CCCD/SĐT.*
+   - *Hình 2.10: Giao diện Quản lý Khách hàng với kiểm tra định dạng & chống trùng CCCD/SĐT.*
 
 5. **Màn hình Quản lý Nhân viên & Tài khoản phân quyền (`UcQuanLyNhanVien`, `UcQuanLyTaiKhoan`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH QUẢN LÝ NHÂN VIÊN]`
-   - *Hình 2.5: Giao diện Quản lý Nhân viên (chỉ hiển thị với quyền Admin).*
+   - *Hình 2.11: Giao diện Quản lý Nhân viên (chỉ hiển thị với quyền Admin).*
    - `[CHÈN ẢNH CHỤP MÀN HÌNH QUẢN LÝ TÀI KHOẢN]`
-   - *Hình 2.6: Giao diện Quản lý Tài khoản phân quyền Admin/Nhân viên (quan hệ 1–1, ẩn mật khẩu).*
+   - *Hình 2.12: Giao diện Quản lý Tài khoản phân quyền Admin/Nhân viên (quan hệ 1–1, ẩn mật khẩu).*
 
 6. **Màn hình Quản lý Hóa đơn bán xe (`UcQuanLyHoaDon`)**
    - `[CHÈN ẢNH CHỤP MÀN HÌNH QUẢN LÝ HÓA ĐƠN BÁN XE]`
-   - *Hình 2.7: Giao diện Lập Hóa đơn nhiều dòng xe, tự động tính tổng tiền, trừ/hoàn tồn kho và xem chi tiết hóa đơn.*
+   - *Hình 2.13: Giao diện Lập Hóa đơn nhiều dòng xe, tự động tính tổng tiền, trừ/hoàn tồn kho và xem chi tiết hóa đơn.*
 
 7. **Màn hình Tra cứu XPath & Biến đổi XSLT (`UcTimKiemXslt` — Tab 1)**
    - `[CHÈN ẢNH CHỤP TAB 1 TRA CỨU XPATH + CÂY XML GỐC]`
-   - *Hình 2.8: Giao diện tra cứu bằng biểu thức XPath tiếng Việt kèm đối chiếu mã nguồn XML gốc.*
+   - *Hình 2.14: Giao diện tra cứu bằng biểu thức XPath tiếng Việt kèm đối chiếu mã nguồn XML gốc.*
    - `[CHÈN ẢNH CHỤP TRANG HTML5 BÁO CÁO XE MÁY / HÓA ĐƠN MỞ TRÊN TRÌNH DUYỆT]`
-   - *Hình 2.9: Kết quả biến đổi XML + XSLT sang trang web HTML5 có định dạng tiền tệ VNĐ và hỗ trợ in ấn.*
+   - *Hình 2.15: Kết quả biến đổi XML + XSLT sang trang web HTML5 có định dạng tiền tệ VNĐ và hỗ trợ in ấn.*
 
 8. **Màn hình Kiểm tra hợp lệ XSD (`UcTimKiemXslt` — Tab 2)**
    - `[CHÈN ẢNH CHỤP TAB 2: 6/6 BẢNG PASS VÀ ẢNH DEMO BẮT LỖI DÒNG/CỘT FILE XeMay_Error_DataType.xml]`
-   - *Hình 2.10: Kết quả kiểm tra hợp lệ XSD (6/6 bảng chuẩn PASS và minh họa bắt lỗi dòng/cột với tệp XML lỗi).*
+   - *Hình 2.16: Kết quả kiểm tra hợp lệ XSD (6/6 bảng chuẩn PASS và minh họa bắt lỗi dòng/cột với tệp XML lỗi).*
 
 9. **Màn hình Đồng bộ hai chiều SQL Server ↔ XML (`UcTimKiemXslt` — Tab 3)**
    - `[CHÈN ẢNH CHỤP TAB 3 ĐỒNG BỘ SQL SERVER <-> XML KÈM NHẬT KÝ THÀNH CÔNG]`
-   - *Hình 2.11: Giao diện cấu hình `DbConfig.xml` và đồng bộ 2 chiều SQL Server ↔ XML theo phân cấp khóa ngoại 3 tầng.*
+   - *Hình 2.17: Giao diện cấu hình `DbConfig.xml` và đồng bộ 2 chiều SQL Server ↔ XML theo phân cấp khóa ngoại 3 tầng.*
 
 10. **Màn hình Ứng dụng RSS 2.0 XML (`UcTimKiemXslt` — Tab 4)**
     - `[CHÈN ẢNH CHỤP TAB 4 TRÌNH ĐỌC BẢNG TIN RSS 2.0 + MÃ NGUỒN XeMayRss.xml]`
-    - *Hình 2.12: Giao diện xuất, kiểm chuẩn và đọc bảng tin RSS 2.0 XML danh mục xe máy.*
+    - *Hình 2.18: Giao diện xuất, kiểm chuẩn và đọc bảng tin RSS 2.0 XML danh mục xe máy.*
+
+11. **Các màn hình nâng cao bổ sung (Tín cập nhật sau khi hoàn thiện PR #3 & PR #4)**
+    - `[CHÈN ẢNH CHỤP FORM ĐỔI MẬT KHẨU & MẪU IN HÓA ĐƠN XSLT CHUẨN A4]` — *Hình 2.19*
+    - `[CHÈN ẢNH CHỤP MÀN HÌNH THỐNG KÊ DOANH THU & TỒN KHO]` — *Hình 2.20*
