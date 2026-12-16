@@ -143,7 +143,7 @@ public class UcQuanLyHoaDon : UserControl
 
         // Bảng giỏ hàng
         _dgvCart.Dock = DockStyle.Fill;
-        UiHelper.StyleGrid(_dgvCart);
+        UiHelper.StyleGrid(_dgvCart, allowSort: false);
         leftLayout.Controls.Add(_dgvCart, 0, 3);
 
         // Tổng tiền & nút lưu

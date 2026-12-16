@@ -12,10 +12,16 @@ public class UcTimKiemXslt : UserControl
     private readonly DatabaseSyncService _dbService = new();
     private readonly RssFeedService _rssService = new();
 
+    // Modern Tab Bar
+    private readonly Panel _pnlTabHost = new();
+    private readonly Dictionary<string, (Button Btn, Control View)> _tabs = new();
+    private string _activeTabKey = "xpath";
+
     // Tab 1: XPath + XSLT
     private readonly ComboBox _cboTable = new();
     private readonly TextBox _txtKeyword = new();
     private readonly Label _lblXPathUsed = new();
+    private readonly Label _lblSortStatus = new();
     private readonly DataGridView _dgvSearchResult = new();
     private readonly TextBox _txtRawXml = new();
 
@@ -50,25 +56,101 @@ public class UcTimKiemXslt : UserControl
         BackColor = UiHelper.PageBg;
         Font = UiHelper.FontRegular;
 
-        var tabs = new TabControl
+        // Thanh chuyển mục phẳng hiện đại (thay TabControl cũ của WinForms)
+        var pnlTabBar = new Panel
         {
-            Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-            Padding = new Point(14, 6)
+            Dock = DockStyle.Top,
+            Height = 52,
+            BackColor = Color.White,
+            Padding = new Padding(12, 0, 12, 0)
+        };
+        pnlTabBar.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UiHelper.BorderColor);
+            e.Graphics.DrawLine(pen, 0, pnlTabBar.Height - 1, pnlTabBar.Width, pnlTabBar.Height - 1);
         };
 
-        tabs.TabPages.Add(BuildXPathXsltTab());
-        tabs.TabPages.Add(BuildXsdTab());
-        tabs.TabPages.Add(BuildSqlSyncTab());
-        tabs.TabPages.Add(BuildRssTab());
+        var flowTabs = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false
+        };
 
-        Controls.Add(tabs);
+        _pnlTabHost.Dock = DockStyle.Fill;
+        _pnlTabHost.BackColor = UiHelper.PageBg;
+        _pnlTabHost.Padding = new Padding(0, 12, 0, 0);
+
+        RegisterTab(flowTabs, "xpath", "1. Tra cứu XPath & Xuất Web (XSLT)", BuildXPathXsltTab());
+        RegisterTab(flowTabs, "xsd", "2. Kiểm tra hợp lệ XSD", BuildXsdTab());
+        RegisterTab(flowTabs, "sql", "3. Đồng bộ SQL Server ↔ XML", BuildSqlSyncTab());
+        RegisterTab(flowTabs, "rss", "4. Ứng dụng RSS 2.0", BuildRssTab());
+
+        pnlTabBar.Controls.Add(flowTabs);
+        Controls.Add(_pnlTabHost);
+        Controls.Add(pnlTabBar);
+
+        SelectTab("xpath");
+    }
+
+    private void RegisterTab(FlowLayoutPanel bar, string key, string title, Control view)
+    {
+        var btn = new Button
+        {
+            Text = title,
+            Height = 49,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowOnly,
+            MinimumSize = new Size(140, 49),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = UiHelper.TextMuted,
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            Padding = new Padding(16, 0, 16, 0),
+            Margin = new Padding(0, 0, 6, 0),
+            TextAlign = ContentAlignment.MiddleCenter,
+            UseVisualStyleBackColor = false,
+            Cursor = Cursors.Hand
+        };
+        btn.FlatAppearance.BorderSize = 0;
+        btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+        btn.Paint += (s, e) =>
+        {
+            if (s is Button b && _activeTabKey == key)
+            {
+                using var brush = new SolidBrush(UiHelper.Primary);
+                e.Graphics.FillRectangle(brush, 0, b.Height - 3, b.Width, 3);
+            }
+        };
+        btn.Click += (_, _) => SelectTab(key);
+
+        bar.Controls.Add(btn);
+
+        view.Dock = DockStyle.Fill;
+        view.Visible = false;
+        _pnlTabHost.Controls.Add(view);
+
+        _tabs[key] = (btn, view);
+    }
+
+    private void SelectTab(string key)
+    {
+        _activeTabKey = key;
+        foreach (var kv in _tabs)
+        {
+            bool active = kv.Key == key;
+            kv.Value.Btn.ForeColor = active ? UiHelper.Primary : UiHelper.TextMuted;
+            kv.Value.Btn.BackColor = active ? Color.FromArgb(239, 246, 255) : Color.White;
+            kv.Value.Btn.Invalidate();
+            kv.Value.View.Visible = active;
+            if (active) kv.Value.View.BringToFront();
+        }
     }
 
     // ==================== TAB 1: XPATH & XSLT ====================
-    private TabPage BuildXPathXsltTab()
+    private Panel BuildXPathXsltTab()
     {
-        var page = new TabPage("1. Tra cứu XPath & Xuất Web (XSLT)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+        var page = new Panel { BackColor = UiHelper.PageBg, Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
@@ -130,9 +212,24 @@ public class UcTimKiemXslt : UserControl
         var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 560, BackColor = UiHelper.PageBg };
         var cardGrid = UiHelper.CreateCard(new Padding(10));
         cardGrid.Dock = DockStyle.Fill;
+
+        _lblSortStatus.Text = "Kết quả truy vấn — Bấm tiêu đề cột để sắp xếp Tăng dần (▲) / Giảm dần (▼)";
+        _lblSortStatus.Font = new Font("Segoe UI", 9f, FontStyle.Italic);
+        _lblSortStatus.ForeColor = UiHelper.TextMuted;
+        _lblSortStatus.Dock = DockStyle.Top;
+        _lblSortStatus.Height = 26;
+        _lblSortStatus.TextAlign = ContentAlignment.MiddleLeft;
+        cardGrid.Controls.Add(_lblSortStatus);
+
         _dgvSearchResult.Dock = DockStyle.Fill;
-        UiHelper.StyleGrid(_dgvSearchResult);
+        UiHelper.StyleGrid(_dgvSearchResult, allowSort: true, onSortChanged: status =>
+        {
+            _lblSortStatus.Text = status == "Mặc định"
+                ? "Kết quả truy vấn — Bấm tiêu đề cột để sắp xếp Tăng dần (▲) / Giảm dần (▼)"
+                : $"Kết quả truy vấn — {status}";
+        });
         cardGrid.Controls.Add(_dgvSearchResult);
+        _dgvSearchResult.BringToFront();
         split.Panel1.Controls.Add(cardGrid);
 
         var cardRaw = UiHelper.CreateCard(new Padding(10));
@@ -154,9 +251,9 @@ public class UcTimKiemXslt : UserControl
     }
 
     // ==================== TAB 2: XSD VALIDATION ====================
-    private TabPage BuildXsdTab()
+    private Panel BuildXsdTab()
     {
-        var page = new TabPage("2. Kiểm tra hợp lệ XSD") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+        var page = new Panel { BackColor = UiHelper.PageBg, Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
@@ -191,7 +288,7 @@ public class UcTimKiemXslt : UserControl
         var cardLeft = UiHelper.CreateCard(new Padding(10));
         cardLeft.Dock = DockStyle.Fill;
         _dgvXsd.Dock = DockStyle.Fill;
-        UiHelper.StyleGrid(_dgvXsd);
+        UiHelper.StyleGrid(_dgvXsd, allowSort: false);
         _dgvXsd.CellClick += (_, e) => { if (e.RowIndex >= 0) ShowXsdSchemaAndErrors(e.RowIndex); };
         _dgvXsd.DataBindingComplete += (_, _) => HighlightXsdGridRows();
         cardLeft.Controls.Add(_dgvXsd);
@@ -216,9 +313,9 @@ public class UcTimKiemXslt : UserControl
     }
 
     // ==================== TAB 3: SQL SERVER <-> XML ====================
-    private TabPage BuildSqlSyncTab()
+    private Panel BuildSqlSyncTab()
     {
-        var page = new TabPage("3. Đồng bộ SQL Server ↔ XML") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+        var page = new Panel { BackColor = UiHelper.PageBg, Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 266));
@@ -317,9 +414,9 @@ public class UcTimKiemXslt : UserControl
     }
 
     // ==================== TAB 4: RSS 2.0 XML ====================
-    private TabPage BuildRssTab()
+    private Panel BuildRssTab()
     {
-        var page = new TabPage("4. Ứng dụng RSS 2.0 (XML Feed)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+        var page = new Panel { BackColor = UiHelper.PageBg, Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
