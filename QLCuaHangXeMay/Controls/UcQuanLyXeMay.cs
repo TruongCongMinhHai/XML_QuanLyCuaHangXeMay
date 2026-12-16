@@ -46,8 +46,8 @@ public class UcQuanLyXeMay : UserControl
             RowCount = 3,
             ColumnCount = 1
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 232));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 252));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // 1. Form nhập liệu
@@ -58,18 +58,18 @@ public class UcQuanLyXeMay : UserControl
         var gridForm = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 152,
+            Height = 160,
             ColumnCount = 6,
             RowCount = 4
         };
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
         for (int r = 0; r < 4; r++)
-            gridForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+            gridForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboHangSX.Items.AddRange(new object[] { "Honda", "Yamaha", "Suzuki", "Piaggio", "VinFast", "SYM", "Kawasaki" });
         _cboLoaiXe.Items.AddRange(new object[] { "Xe tay ga", "Xe số", "Xe côn tay", "Xe điện", "Xe phân khối lớn" });
@@ -112,14 +112,15 @@ public class UcQuanLyXeMay : UserControl
         var flowActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 44,
+            Height = 46,
+            WrapContents = false,
             Padding = new Padding(0, 6, 0, 0)
         };
-        var btnAdd = UiHelper.CreateButton("Thêm xe", UiHelper.Success, 110, 34);
-        var btnUpdate = UiHelper.CreateButton("Cập nhật", UiHelper.Primary, 110, 34);
-        var btnDelete = UiHelper.CreateButton("Xóa xe", UiHelper.Danger, 100, 34);
-        var btnReset = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 100, 34);
-        var btnXslt = UiHelper.CreateButton("Xuất Web (XSLT)", Color.FromArgb(14, 116, 144), 145, 34);
+        var btnAdd = UiHelper.CreateButton("Thêm xe", UiHelper.Success, 105, 34);
+        var btnUpdate = UiHelper.CreateButton("Cập nhật", UiHelper.Primary, 105, 34);
+        var btnDelete = UiHelper.CreateButton("Xóa xe", UiHelper.Danger, 95, 34);
+        var btnReset = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 95, 34);
+        var btnXslt = UiHelper.CreateButton("Xuất Web (XSLT)", Color.FromArgb(14, 116, 144), 140, 34);
 
         btnAdd.Click += (_, _) => HandleSave(isUpdate: false);
         btnUpdate.Click += (_, _) => HandleSave(isUpdate: true);
@@ -159,19 +160,21 @@ public class UcQuanLyXeMay : UserControl
         pnlFilter.Margin = new Padding(0, 0, 0, 10);
 
         var flowFilter = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        flowFilter.Controls.Add(new Label { Text = "Tìm kiếm (Mã / Tên xe):", AutoSize = true, Padding = new Padding(0, 7, 6, 0), Font = UiHelper.FontBold });
-        _txtSearch.Width = 250;
+        flowFilter.Controls.Add(new Label { Text = "Tìm kiếm (Mã / Tên xe):", AutoSize = true, Margin = new Padding(0, 8, 6, 0), Font = UiHelper.FontBold });
+        _txtSearch.Width = 230;
+        _txtSearch.Margin = new Padding(0, 4, 8, 0);
         _txtSearch.TextChanged += (_, _) => ApplyFilter();
         flowFilter.Controls.Add(_txtSearch);
 
-        flowFilter.Controls.Add(new Label { Text = "   Hãng:", AutoSize = true, Padding = new Padding(6, 7, 6, 0), Font = UiHelper.FontBold });
+        flowFilter.Controls.Add(new Label { Text = "Hãng:", AutoSize = true, Margin = new Padding(6, 8, 6, 0), Font = UiHelper.FontBold });
         _cboFilterHang.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboFilterHang.Width = 150;
+        _cboFilterHang.Width = 140;
+        _cboFilterHang.Margin = new Padding(0, 4, 8, 0);
         _cboFilterHang.SelectedIndexChanged += (_, _) => ApplyFilter();
         flowFilter.Controls.Add(_cboFilterHang);
 
-        var btnClearFilter = UiHelper.CreateButton("Hiện tất cả", UiHelper.Secondary, 105, 30);
-        btnClearFilter.Margin = new Padding(10, 0, 0, 0);
+        var btnClearFilter = UiHelper.CreateButton("Hiện tất cả", UiHelper.Secondary, 100, 30);
+        btnClearFilter.Margin = new Padding(4, 2, 10, 0);
         btnClearFilter.Click += (_, _) =>
         {
             _txtSearch.Text = string.Empty;
@@ -182,7 +185,7 @@ public class UcQuanLyXeMay : UserControl
         _lblCount.AutoSize = true;
         _lblCount.Font = UiHelper.FontBold;
         _lblCount.ForeColor = UiHelper.Primary;
-        _lblCount.Padding = new Padding(16, 7, 0, 0);
+        _lblCount.Margin = new Padding(6, 8, 0, 0);
         flowFilter.Controls.Add(_lblCount);
 
         pnlFilter.Controls.Add(flowFilter);

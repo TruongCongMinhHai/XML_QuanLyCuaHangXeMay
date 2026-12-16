@@ -32,19 +32,19 @@ public class UcQuanLyTaiKhoan : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 200));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlForm = UiHelper.CreateCard(new Padding(14));
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 12);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 122, ColumnCount = 4, RowCount = 3 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboQuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboQuyen.Items.AddRange(new object[] { "Admin", "NhanVien" });

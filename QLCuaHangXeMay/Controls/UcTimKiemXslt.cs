@@ -53,7 +53,8 @@ public class UcTimKiemXslt : UserControl
         var tabs = new TabControl
         {
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10f, FontStyle.Bold)
+            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            Padding = new Point(14, 6)
         };
 
         tabs.TabPages.Add(BuildXPathXsltTab());
@@ -70,18 +71,19 @@ public class UcTimKiemXslt : UserControl
         var page = new TabPage("1. Tra cứu XPath & Xuất Web (XSLT)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var pnlTop = UiHelper.CreateCard(new Padding(12));
+        var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 10));
         pnlTop.Dock = DockStyle.Fill;
         pnlTop.Margin = new Padding(0, 0, 0, 10);
 
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, WrapContents = false };
-        flow.Controls.Add(new Label { Text = "Chọn bảng XML:", AutoSize = true, Padding = new Padding(0, 7, 6, 0), Font = UiHelper.FontBold });
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, WrapContents = false };
+        flow.Controls.Add(new Label { Text = "Chọn bảng XML:", AutoSize = true, Margin = new Padding(0, 8, 6, 0), Font = UiHelper.FontBold });
 
         _cboTable.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboTable.Width = 150;
+        _cboTable.Width = 145;
+        _cboTable.Margin = new Padding(0, 4, 10, 0);
         var allowedTables = AppSession.IsAdmin
             ? XmlPaths.AllTables
             : new[] { "XeMay", "KhachHang", "HoaDon", "CTHoaDon" };
@@ -90,8 +92,9 @@ public class UcTimKiemXslt : UserControl
         _cboTable.SelectedIndexChanged += (_, _) => RunXPathSearch();
         flow.Controls.Add(_cboTable);
 
-        flow.Controls.Add(new Label { Text = "   Từ khóa:", AutoSize = true, Padding = new Padding(6, 7, 6, 0), Font = UiHelper.FontBold });
-        _txtKeyword.Width = 220;
+        flow.Controls.Add(new Label { Text = "Từ khóa:", AutoSize = true, Margin = new Padding(4, 8, 6, 0), Font = UiHelper.FontBold });
+        _txtKeyword.Width = 210;
+        _txtKeyword.Margin = new Padding(0, 4, 10, 0);
         _txtKeyword.PlaceholderText = "Để trống = hiện toàn bộ...";
         _txtKeyword.KeyDown += (_, e) =>
         {
@@ -103,20 +106,22 @@ public class UcTimKiemXslt : UserControl
         };
         flow.Controls.Add(_txtKeyword);
 
-        var btnXPath = UiHelper.CreateButton("Tìm bằng XPath", UiHelper.Primary, 130, 32);
-        btnXPath.Margin = new Padding(10, 0, 4, 0);
+        var btnXPath = UiHelper.CreateButton("Tìm bằng XPath", UiHelper.Primary, 125, 34);
+        btnXPath.Margin = new Padding(0, 1, 8, 0);
         btnXPath.Click += (_, _) => RunXPathSearch();
         flow.Controls.Add(btnXPath);
 
-        var btnXslt = UiHelper.CreateButton("Xuất trình duyệt (XSLT)", UiHelper.Success, 185, 32);
-        btnXslt.Margin = new Padding(4, 0, 4, 0);
+        var btnXslt = UiHelper.CreateButton("Xuất trình duyệt (XSLT)", UiHelper.Success, 175, 34);
+        btnXslt.Margin = new Padding(0, 1, 0, 0);
         btnXslt.Click += (_, _) => HandleExportXslt();
         flow.Controls.Add(btnXslt);
 
         pnlTop.Controls.Add(flow);
 
         _lblXPathUsed.Dock = DockStyle.Bottom;
-        _lblXPathUsed.Height = 26;
+        _lblXPathUsed.Height = 28;
+        _lblXPathUsed.TextAlign = ContentAlignment.MiddleLeft;
+        _lblXPathUsed.AutoEllipsis = true;
         _lblXPathUsed.ForeColor = Color.FromArgb(30, 64, 175);
         _lblXPathUsed.Font = new Font("Consolas", 9f, FontStyle.Bold);
         pnlTop.Controls.Add(_lblXPathUsed);
@@ -154,26 +159,28 @@ public class UcTimKiemXslt : UserControl
         var page = new TabPage("2. Kiểm tra hợp lệ XSD") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlBar = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
         pnlBar.Dock = DockStyle.Fill;
         pnlBar.Margin = new Padding(0, 0, 0, 10);
         var flowBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        var btnCheckAll = UiHelper.CreateButton("Kiểm tra 6 bảng XML với XSD", UiHelper.Primary, 230, 34);
+        var btnCheckAll = UiHelper.CreateButton("Kiểm tra 6 bảng XML với XSD", UiHelper.Primary, 215, 34);
+        btnCheckAll.Margin = new Padding(0, 1, 10, 0);
         btnCheckAll.Click += (_, _) => RunValidateAllXsd();
         flowBar.Controls.Add(btnCheckAll);
 
-        flowBar.Controls.Add(new Label { Text = "   Lược đồ XSD:", AutoSize = true, Padding = new Padding(8, 8, 6, 0), Font = UiHelper.FontBold });
+        flowBar.Controls.Add(new Label { Text = "Lược đồ XSD:", AutoSize = true, Margin = new Padding(4, 9, 6, 0), Font = UiHelper.FontBold });
         _cboXsdSchema.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboXsdSchema.Width = 125;
-        _cboXsdSchema.Margin = new Padding(0, 4, 8, 0);
+        _cboXsdSchema.Margin = new Padding(0, 5, 10, 0);
         _cboXsdSchema.Items.AddRange(XmlPaths.SyncInsertOrder.Cast<object>().ToArray());
         _cboXsdSchema.SelectedItem = "XeMay";
         flowBar.Controls.Add(_cboXsdSchema);
 
-        var btnTestCustom = UiHelper.CreateButton("Test tệp XML tùy chọn (Bắt lỗi XSD)...", UiHelper.Warning, 275, 34);
+        var btnTestCustom = UiHelper.CreateButton("Test tệp XML tùy chọn (Bắt lỗi XSD)...", UiHelper.Warning, 255, 34);
+        btnTestCustom.Margin = new Padding(0, 1, 0, 0);
         btnTestCustom.Click += (_, _) => HandleValidateCustomXmlFile();
         flowBar.Controls.Add(btnTestCustom);
 
@@ -214,30 +221,36 @@ public class UcTimKiemXslt : UserControl
         var page = new TabPage("3. Đồng bộ SQL Server ↔ XML") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 238));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 266));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var cardCfg = UiHelper.CreateCard(new Padding(14));
         cardCfg.Dock = DockStyle.Fill;
         cardCfg.Margin = new Padding(0, 0, 0, 10);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 148, ColumnCount = 4, RowCount = 4 };
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 166, ColumnCount = 4, RowCount = 4 };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 125));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 125));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 4; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
         grid.Controls.Add(MakeBoldLabel("SQL Server:"), 0, 0);
         _txtServer.Dock = DockStyle.Fill;
+        _txtServer.Margin = new Padding(0, 5, 14, 5);
         grid.Controls.Add(_txtServer, 1, 0);
 
         grid.Controls.Add(MakeBoldLabel("Database:"), 2, 0);
         _txtDatabase.Dock = DockStyle.Fill;
+        _txtDatabase.Margin = new Padding(0, 5, 0, 5);
         grid.Controls.Add(_txtDatabase, 3, 0);
 
         _chkIntegrated.Text = "Windows Authentication (Integrated Security)";
         _chkIntegrated.AutoSize = true;
+        _chkIntegrated.Margin = new Padding(0, 6, 0, 0);
         _chkIntegrated.CheckedChanged += (_, _) =>
         {
             _txtSqlUser.Enabled = !_chkIntegrated.Checked;
@@ -248,16 +261,18 @@ public class UcTimKiemXslt : UserControl
 
         grid.Controls.Add(MakeBoldLabel("SQL User:"), 0, 2);
         _txtSqlUser.Dock = DockStyle.Fill;
+        _txtSqlUser.Margin = new Padding(0, 5, 14, 5);
         grid.Controls.Add(_txtSqlUser, 1, 2);
 
         grid.Controls.Add(MakeBoldLabel("SQL Password:"), 2, 2);
         _txtSqlPass.Dock = DockStyle.Fill;
+        _txtSqlPass.Margin = new Padding(0, 5, 0, 5);
         _txtSqlPass.UseSystemPasswordChar = true;
         grid.Controls.Add(_txtSqlPass, 3, 2);
 
         var lblNote = new Label
         {
-            Text = "Thứ tự khóa ngoại 3 tầng: Tầng 1 (NhanVien, KhachHang, XeMay) → Tầng 2 (TaiKhoan, HoaDon) → Tầng 3 (CTHoaDon). Tự động kiểm tra XSD & Rollback nếu lỗi.",
+            Text = "Thứ tự khóa ngoại 3 tầng: Tầng 1 (NhanVien, KhachHang, XeMay) → Tầng 2 (TaiKhoan, HoaDon) → Tầng 3 (CTHoaDon). Tự động kiểm tra XSD & Rollback nếu có lỗi.",
             ForeColor = UiHelper.TextMuted,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft
@@ -266,11 +281,11 @@ public class UcTimKiemXslt : UserControl
         grid.SetColumnSpan(lblNote, 4);
         cardCfg.Controls.Add(grid);
 
-        var flowBtn = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 6, 0, 0) };
-        var btnSaveCfg = UiHelper.CreateButton("Lưu cấu hình XML", UiHelper.Secondary, 145, 34);
-        var btnTest = UiHelper.CreateButton("Kiểm tra kết nối", UiHelper.Primary, 140, 34);
-        var btnSqlToXml = UiHelper.CreateButton("SQL Server → XML (6 bảng)", UiHelper.Success, 205, 34);
-        var btnXmlToSql = UiHelper.CreateButton("XML → SQL Server (6 bảng)", UiHelper.Warning, 205, 34);
+        var flowBtn = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        var btnSaveCfg = UiHelper.CreateButton("Lưu cấu hình XML", UiHelper.Secondary, 140, 34);
+        var btnTest = UiHelper.CreateButton("Kiểm tra kết nối", UiHelper.Primary, 135, 34);
+        var btnSqlToXml = UiHelper.CreateButton("SQL Server → XML (6 bảng)", UiHelper.Success, 195, 34);
+        var btnXmlToSql = UiHelper.CreateButton("XML → SQL Server (6 bảng)", UiHelper.Warning, 195, 34);
 
         btnSaveCfg.Click += (_, _) => { _dbService.SaveConfig(ReadDbConfigFromUi()); AppendSyncLog("Đã lưu cấu hình kết nối vào Data/Config/DbConfig.xml."); };
         btnTest.Click += (_, _) => HandleTestConnection();
@@ -307,15 +322,15 @@ public class UcTimKiemXslt : UserControl
         var page = new TabPage("4. Ứng dụng RSS 2.0 (XML Feed)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
         pnlTop.Dock = DockStyle.Fill;
         pnlTop.Margin = new Padding(0, 0, 0, 10);
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        var btnGenRss = UiHelper.CreateButton("Xuất / Cập nhật RSS 2.0 từ XeMay.xml", UiHelper.Success, 265, 34);
-        var btnOpenRss = UiHelper.CreateButton("Mở file XeMayRss.xml", UiHelper.Primary, 165, 34);
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        var btnGenRss = UiHelper.CreateButton("Xuất / Cập nhật RSS 2.0 từ XeMay.xml", UiHelper.Success, 250, 34);
+        var btnOpenRss = UiHelper.CreateButton("Mở file XeMayRss.xml", UiHelper.Primary, 155, 34);
         btnGenRss.Click += (_, _) =>
         {
             string p = _rssService.GenerateXeMayRssFeed();

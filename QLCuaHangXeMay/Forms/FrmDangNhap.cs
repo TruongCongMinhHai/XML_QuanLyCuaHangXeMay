@@ -19,7 +19,7 @@ public class FrmDangNhap : Form
     private void InitializeUi()
     {
         Text = "Đăng nhập - Quản Lý Cửa Hàng Xe Máy (XML)";
-        Size = new Size(460, 420);
+        ClientSize = new Size(470, 425);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -31,25 +31,27 @@ public class FrmDangNhap : Form
         var pnlTop = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 105,
+            Height = 98,
             BackColor = UiHelper.SidebarBg,
-            Padding = new Padding(24, 18, 24, 12)
+            Padding = new Padding(24, 16, 24, 12)
         };
         pnlTop.Controls.Add(new Label
         {
             Text = "CỬA HÀNG XE MÁY ĐÀ NẴNG",
             ForeColor = Color.White,
-            Font = new Font("Segoe UI", 15f, FontStyle.Bold),
-            AutoSize = true,
-            Location = new Point(24, 18)
+            Font = new Font("Segoe UI", 14.5f, FontStyle.Bold),
+            Dock = DockStyle.Top,
+            Height = 36,
+            TextAlign = ContentAlignment.MiddleLeft
         });
         pnlTop.Controls.Add(new Label
         {
             Text = "Hệ thống Quản lý Bán hàng & Kho xe — Công nghệ XML",
             ForeColor = Color.FromArgb(148, 163, 184),
             Font = new Font("Segoe UI", 9.5f),
-            AutoSize = true,
-            Location = new Point(26, 52)
+            Dock = DockStyle.Bottom,
+            Height = 26,
+            TextAlign = ContentAlignment.MiddleLeft
         });
         Controls.Add(pnlTop);
 
@@ -57,62 +59,91 @@ public class FrmDangNhap : Form
         var pnlCard = new Panel
         {
             BackColor = Color.White,
-            Location = new Point(28, 125),
-            Size = new Size(388, 238),
-            BorderStyle = BorderStyle.FixedSingle
+            Location = new Point(26, 118),
+            Size = new Size(418, 260),
+            BorderStyle = BorderStyle.FixedSingle,
+            Padding = new Padding(24, 18, 24, 18)
         };
 
-        pnlCard.Controls.Add(new Label
+        var formLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 7
+        };
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+        formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+
+        formLayout.Controls.Add(new Label
         {
             Text = "Tên đăng nhập:",
             Font = UiHelper.FontBold,
             ForeColor = UiHelper.TextDark,
-            Location = new Point(24, 20),
-            AutoSize = true
-        });
-        _txtUsername.Location = new Point(24, 43);
-        _txtUsername.Size = new Size(336, 28);
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.BottomLeft
+        }, 0, 0);
+
+        _txtUsername.Dock = DockStyle.Fill;
         _txtUsername.Font = new Font("Segoe UI", 10.5f);
         _txtUsername.Text = "admin";
-        pnlCard.Controls.Add(_txtUsername);
+        formLayout.Controls.Add(_txtUsername, 0, 1);
 
-        pnlCard.Controls.Add(new Label
+        formLayout.Controls.Add(new Label
         {
             Text = "Mật khẩu:",
             Font = UiHelper.FontBold,
             ForeColor = UiHelper.TextDark,
-            Location = new Point(24, 80),
-            AutoSize = true
-        });
-        _txtPassword.Location = new Point(24, 103);
-        _txtPassword.Size = new Size(336, 28);
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.BottomLeft
+        }, 0, 2);
+
+        _txtPassword.Dock = DockStyle.Fill;
         _txtPassword.Font = new Font("Segoe UI", 10.5f);
         _txtPassword.UseSystemPasswordChar = true;
         _txtPassword.Text = "123456";
-        pnlCard.Controls.Add(_txtPassword);
+        formLayout.Controls.Add(_txtPassword, 0, 3);
 
         _chkShowPassword.Text = "Hiện mật khẩu";
-        _chkShowPassword.Location = new Point(24, 136);
-        _chkShowPassword.AutoSize = true;
+        _chkShowPassword.Dock = DockStyle.Fill;
         _chkShowPassword.CheckedChanged += (_, _) => _txtPassword.UseSystemPasswordChar = !_chkShowPassword.Checked;
-        pnlCard.Controls.Add(_chkShowPassword);
+        formLayout.Controls.Add(_chkShowPassword, 0, 4);
 
         _lblError.ForeColor = UiHelper.Danger;
-        _lblError.Location = new Point(24, 160);
-        _lblError.Size = new Size(336, 20);
+        _lblError.Dock = DockStyle.Fill;
         _lblError.Font = new Font("Segoe UI", 8.5f, FontStyle.Italic);
-        pnlCard.Controls.Add(_lblError);
+        _lblError.TextAlign = ContentAlignment.MiddleLeft;
+        formLayout.Controls.Add(_lblError, 0, 5);
 
-        var btnLogin = UiHelper.CreateButton("Đăng nhập", UiHelper.Primary, 160, 36);
-        btnLogin.Location = new Point(24, 186);
+        var btnGrid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        var btnLogin = UiHelper.CreateButton("Đăng nhập", UiHelper.Primary, 120, 36);
+        btnLogin.AutoSize = false;
+        btnLogin.Dock = DockStyle.Fill;
+        btnLogin.Margin = new Padding(0, 2, 6, 2);
         btnLogin.Click += (_, _) => HandleLogin();
-        pnlCard.Controls.Add(btnLogin);
+        btnGrid.Controls.Add(btnLogin, 0, 0);
 
-        var btnExit = UiHelper.CreateButton("Thoát", UiHelper.Secondary, 160, 36);
-        btnExit.Location = new Point(200, 186);
+        var btnExit = UiHelper.CreateButton("Thoát", UiHelper.Secondary, 120, 36);
+        btnExit.AutoSize = false;
+        btnExit.Dock = DockStyle.Fill;
+        btnExit.Margin = new Padding(6, 2, 0, 2);
         btnExit.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
-        pnlCard.Controls.Add(btnExit);
+        btnGrid.Controls.Add(btnExit, 1, 0);
 
+        formLayout.Controls.Add(btnGrid, 0, 6);
+        pnlCard.Controls.Add(formLayout);
         Controls.Add(pnlCard);
 
         Controls.Add(new Label
@@ -120,8 +151,9 @@ public class FrmDangNhap : Form
             Text = "Tài khoản mẫu: admin / 123456 (Admin)  |  nv001 / 123456 (Nhân viên)",
             ForeColor = UiHelper.TextMuted,
             Font = new Font("Segoe UI", 8.5f),
-            AutoSize = true,
-            Location = new Point(30, 368)
+            Dock = DockStyle.Bottom,
+            Height = 36,
+            TextAlign = ContentAlignment.MiddleCenter
         });
 
         AcceptButton = btnLogin;

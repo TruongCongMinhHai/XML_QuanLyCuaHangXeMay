@@ -26,7 +26,7 @@ public static class UiHelper
     public static string FormatVnd(decimal amount) =>
         string.Format(new CultureInfo("vi-VN"), "{0:#,##0} ₫", amount);
 
-    public static Button CreateButton(string text, Color backColor, int width = 115, int height = 34)
+    public static Button CreateButton(string text, Color backColor, int minWidth = 100, int height = 34)
     {
         var btn = new Button
         {
@@ -35,8 +35,14 @@ public static class UiHelper
             ForeColor = Color.White,
             FlatStyle = FlatStyle.Flat,
             Font = FontBold,
-            Width = width,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowOnly,
+            MinimumSize = new Size(minWidth, height),
             Height = height,
+            Padding = new Padding(12, 0, 12, 0),
+            Margin = new Padding(0, 0, 8, 0),
+            TextAlign = ContentAlignment.MiddleCenter,
+            UseVisualStyleBackColor = false,
             Cursor = Cursors.Hand
         };
         btn.FlatAppearance.BorderSize = 0;

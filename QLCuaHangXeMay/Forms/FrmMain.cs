@@ -31,31 +31,33 @@ public class FrmMain : Form
 
         // Sidebar
         _pnlSidebar.Dock = DockStyle.Left;
-        _pnlSidebar.Width = 235;
+        _pnlSidebar.Width = 252;
         _pnlSidebar.BackColor = UiHelper.SidebarBg;
 
         var pnlBrand = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 76,
+            Height = 78,
             BackColor = Color.FromArgb(15, 23, 42),
-            Padding = new Padding(16, 14, 12, 10)
+            Padding = new Padding(18, 12, 12, 10)
         };
         pnlBrand.Controls.Add(new Label
         {
             Text = "XE MÁY ĐÀ NẴNG",
             ForeColor = Color.White,
             Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
-            AutoSize = true,
-            Location = new Point(16, 14)
+            Dock = DockStyle.Top,
+            Height = 30,
+            TextAlign = ContentAlignment.MiddleLeft
         });
         pnlBrand.Controls.Add(new Label
         {
             Text = "XML Management System",
             ForeColor = Color.FromArgb(96, 165, 250),
             Font = new Font("Segoe UI", 8.5f),
-            AutoSize = true,
-            Location = new Point(17, 42)
+            Dock = DockStyle.Bottom,
+            Height = 22,
+            TextAlign = ContentAlignment.MiddleLeft
         });
 
         var pnlMenu = new FlowLayoutPanel
@@ -67,26 +69,28 @@ public class FrmMain : Form
             AutoScroll = true
         };
 
-        AddNavButton(pnlMenu, "dashboard", "  Tổng quan (Dashboard)");
-        AddNavButton(pnlMenu, "xemay", "  Quản lý Xe máy");
-        AddNavButton(pnlMenu, "hoadon", "  Quản lý Hóa đơn");
-        AddNavButton(pnlMenu, "khachhang", "  Quản lý Khách hàng");
+        AddNavButton(pnlMenu, "dashboard", "Tổng quan (Dashboard)");
+        AddNavButton(pnlMenu, "xemay", "Quản lý Xe máy");
+        AddNavButton(pnlMenu, "hoadon", "Quản lý Hóa đơn");
+        AddNavButton(pnlMenu, "khachhang", "Quản lý Khách hàng");
         if (AppSession.IsAdmin)
         {
-            AddNavButton(pnlMenu, "nhanvien", "  Quản lý Nhân viên");
-            AddNavButton(pnlMenu, "taikhoan", "  Quản lý Tài khoản");
+            AddNavButton(pnlMenu, "nhanvien", "Quản lý Nhân viên");
+            AddNavButton(pnlMenu, "taikhoan", "Quản lý Tài khoản");
         }
-        AddNavButton(pnlMenu, "xmltools", "  Tra cứu XSLT / XSD / DB");
+        AddNavButton(pnlMenu, "xmltools", "Tra cứu XSLT / XSD / DB");
 
         var pnlBottom = new Panel
         {
             Dock = DockStyle.Bottom,
             Height = 64,
-            Padding = new Padding(12, 12, 12, 12),
+            Padding = new Padding(12),
             BackColor = Color.FromArgb(15, 23, 42)
         };
-        var btnLogout = UiHelper.CreateButton("Đăng xuất", UiHelper.Danger, 210, 38);
+        var btnLogout = UiHelper.CreateButton("Đăng xuất", UiHelper.Danger, 180, 38);
+        btnLogout.AutoSize = false;
         btnLogout.Dock = DockStyle.Fill;
+        btnLogout.Margin = Padding.Empty;
         btnLogout.Click += (_, _) =>
         {
             if (MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
@@ -102,22 +106,32 @@ public class FrmMain : Form
         _pnlSidebar.Controls.Add(pnlBrand);
         _pnlSidebar.Controls.Add(pnlBottom);
 
-        // Header
+        // Header (dùng TableLayoutPanel để tiêu đề và tên user không bao giờ đè nhau)
         _pnlHeader.Dock = DockStyle.Top;
         _pnlHeader.Height = 62;
         _pnlHeader.BackColor = Color.White;
-        _pnlHeader.Padding = new Padding(22, 0, 22, 0);
+        _pnlHeader.Padding = new Padding(20, 0, 20, 0);
         _pnlHeader.Paint += (_, e) =>
         {
             using var pen = new Pen(UiHelper.BorderColor);
             e.Graphics.DrawLine(pen, 0, _pnlHeader.Height - 1, _pnlHeader.Width, _pnlHeader.Height - 1);
         };
 
+        var headerGrid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
         _lblPageTitle.Font = UiHelper.FontHeading;
         _lblPageTitle.ForeColor = UiHelper.TextDark;
-        _lblPageTitle.AutoSize = true;
-        _lblPageTitle.Location = new Point(22, 16);
-        _pnlHeader.Controls.Add(_lblPageTitle);
+        _lblPageTitle.Dock = DockStyle.Fill;
+        _lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
+        _lblPageTitle.AutoEllipsis = true;
+        headerGrid.Controls.Add(_lblPageTitle, 0, 0);
 
         var lblUser = new Label
         {
@@ -125,10 +139,12 @@ public class FrmMain : Form
             Font = UiHelper.FontBold,
             ForeColor = UiHelper.Primary,
             AutoSize = true,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleRight,
+            Padding = new Padding(12, 0, 0, 0)
         };
-        _pnlHeader.Controls.Add(lblUser);
-        _pnlHeader.Resize += (_, _) => lblUser.Location = new Point(_pnlHeader.Width - lblUser.Width - 24, 21);
+        headerGrid.Controls.Add(lblUser, 1, 0);
+        _pnlHeader.Controls.Add(headerGrid);
 
         // Content container
         _pnlContent.Dock = DockStyle.Fill;
@@ -146,13 +162,14 @@ public class FrmMain : Form
         {
             Text = label,
             Tag = key,
-            Width = 212,
+            Width = 228,
             Height = 44,
             FlatStyle = FlatStyle.Flat,
             BackColor = UiHelper.SidebarBg,
             ForeColor = Color.FromArgb(226, 232, 240),
             Font = new Font("Segoe UI", 10f, FontStyle.Regular),
             TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(12, 0, 8, 0),
             Margin = new Padding(0, 0, 0, 6),
             Cursor = Cursors.Hand
         };
@@ -194,7 +211,7 @@ public class FrmMain : Form
         "khachhang" => ("Quản lý Khách hàng", new UcQuanLyKhachHang()),
         "nhanvien" => ("Quản lý Nhân viên", new UcQuanLyNhanVien()),
         "taikhoan" => ("Quản lý Tài khoản & Phân quyền", new UcQuanLyTaiKhoan()),
-        "xmltools" => ("Tra cứu XPath / XSLT / Kiểm tra XSD / RSS & Đồng bộ DB", new UcTimKiemXslt()),
+        "xmltools" => ("Tra cứu XSLT / XSD / RSS & Đồng bộ DB", new UcTimKiemXslt()),
         _ => ("Tổng quan hệ thống", new UcDashboard(NavigateTo))
     };
 }

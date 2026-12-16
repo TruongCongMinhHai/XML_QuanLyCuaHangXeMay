@@ -67,24 +67,25 @@ public class UcQuanLyHoaDon : UserControl
 
         var leftLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
         leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
-        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 74));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 178));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
         leftLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
+        leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
 
         leftLayout.Controls.Add(new Label
         {
             Text = "Lập Hóa Đơn Bán Xe Mới",
             Font = UiHelper.FontSubHeading,
             ForeColor = UiHelper.Primary,
-            Dock = DockStyle.Fill
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft
         }, 0, 0);
 
         // Thông tin chung hóa đơn
         var infoGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5 };
-        infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
+        infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 5; i++) infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 33));
+        for (int i = 0; i < 5; i++) infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
 
         _txtMaHD.ReadOnly = true;
         _txtMaHD.BackColor = Color.FromArgb(241, 245, 249);
@@ -105,36 +106,40 @@ public class UcQuanLyHoaDon : UserControl
         AddRow(infoGrid, 4, "Ghi chú:", _txtGhiChu);
         leftLayout.Controls.Add(infoGrid, 0, 1);
 
-        // Chọn xe thêm vào giỏ
-        var pnlPick = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 6) };
-        pnlPick.Controls.Add(new Label { Text = "Chọn xe máy:", Font = UiHelper.FontBold, AutoSize = true, Location = new Point(0, 6) });
-        _cboXeMay.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboXeMay.Location = new Point(0, 28);
-        _cboXeMay.Width = 280;
-        _cboXeMay.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        pnlPick.Controls.Add(_cboXeMay);
+        // Chọn xe thêm vào giỏ (TableLayoutPanel 3 cột thẳng hàng, không lệch nút)
+        var pickGrid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 2,
+            Padding = new Padding(0, 4, 0, 4)
+        };
+        pickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        pickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74));
+        pickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        pickGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        pickGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
-        pnlPick.Controls.Add(new Label { Text = "SL:", Font = UiHelper.FontBold, AutoSize = true, Location = new Point(290, 6), Anchor = AnchorStyles.Top | AnchorStyles.Right });
+        pickGrid.Controls.Add(new Label { Text = "Chọn xe máy:", Font = UiHelper.FontBold, Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft }, 0, 0);
+        pickGrid.Controls.Add(new Label { Text = "SL:", Font = UiHelper.FontBold, Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft }, 1, 0);
+
+        _cboXeMay.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboXeMay.Dock = DockStyle.Fill;
+        _cboXeMay.Margin = new Padding(0, 4, 8, 0);
+        pickGrid.Controls.Add(_cboXeMay, 0, 1);
+
         _numSoLuong.Minimum = 1;
         _numSoLuong.Maximum = 100;
         _numSoLuong.Value = 1;
-        _numSoLuong.Location = new Point(290, 28);
-        _numSoLuong.Width = 60;
-        _numSoLuong.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        pnlPick.Controls.Add(_numSoLuong);
+        _numSoLuong.Dock = DockStyle.Fill;
+        _numSoLuong.Margin = new Padding(0, 4, 8, 0);
+        pickGrid.Controls.Add(_numSoLuong, 1, 1);
 
-        var btnAddCart = UiHelper.CreateButton("+ Thêm xe", UiHelper.Success, 105, 30);
-        btnAddCart.Location = new Point(360, 26);
-        btnAddCart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        var btnAddCart = UiHelper.CreateButton("+ Thêm xe", UiHelper.Success, 100, 32);
+        btnAddCart.Margin = new Padding(0, 2, 0, 0);
         btnAddCart.Click += (_, _) => HandleAddToCart();
-        pnlPick.Controls.Add(btnAddCart);
-        pnlPick.Resize += (_, _) =>
-        {
-            btnAddCart.Left = pnlPick.Width - btnAddCart.Width;
-            _numSoLuong.Left = btnAddCart.Left - _numSoLuong.Width - 8;
-            _cboXeMay.Width = Math.Max(140, _numSoLuong.Left - 10);
-        };
-        leftLayout.Controls.Add(pnlPick, 0, 2);
+        pickGrid.Controls.Add(btnAddCart, 2, 1);
+        leftLayout.Controls.Add(pickGrid, 0, 2);
 
         // Bảng giỏ hàng
         _dgvCart.Dock = DockStyle.Fill;
@@ -144,16 +149,17 @@ public class UcQuanLyHoaDon : UserControl
         // Tổng tiền & nút lưu
         var pnlFooter = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) };
         _lblTongTien.Text = "Tổng tiền: 0 ₫";
-        _lblTongTien.Font = new Font("Segoe UI", 12.5f, FontStyle.Bold);
+        _lblTongTien.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
         _lblTongTien.ForeColor = UiHelper.Danger;
-        _lblTongTien.AutoSize = true;
-        _lblTongTien.Location = new Point(0, 6);
+        _lblTongTien.Dock = DockStyle.Top;
+        _lblTongTien.Height = 32;
+        _lblTongTien.TextAlign = ContentAlignment.MiddleLeft;
         pnlFooter.Controls.Add(_lblTongTien);
 
-        var flowSave = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40 };
-        var btnSaveHD = UiHelper.CreateButton("Lưu Hóa đơn", UiHelper.Primary, 130, 35);
-        var btnRemoveLine = UiHelper.CreateButton("Xóa dòng chọn", UiHelper.Warning, 125, 35);
-        var btnClearCart = UiHelper.CreateButton("Hủy / Mới", UiHelper.Secondary, 100, 35);
+        var flowSave = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, WrapContents = false };
+        var btnSaveHD = UiHelper.CreateButton("Lưu Hóa đơn", UiHelper.Primary, 120, 35);
+        var btnRemoveLine = UiHelper.CreateButton("Xóa dòng chọn", UiHelper.Warning, 120, 35);
+        var btnClearCart = UiHelper.CreateButton("Hủy / Mới", UiHelper.Secondary, 95, 35);
 
         btnSaveHD.Click += (_, _) => HandleSaveInvoice();
         btnRemoveLine.Click += (_, _) => HandleRemoveCartLine();
@@ -176,35 +182,50 @@ public class UcQuanLyHoaDon : UserControl
         pnlInvoices.Dock = DockStyle.Fill;
         pnlInvoices.Margin = new Padding(0, 0, 0, 10);
 
-        var topInvBar = new Panel { Dock = DockStyle.Top, Height = 40 };
+        var topInvBar = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 44,
+            ColumnCount = 4,
+            RowCount = 1,
+            Padding = new Padding(0, 0, 0, 6)
+        };
+        topInvBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        topInvBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        topInvBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        topInvBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
         topInvBar.Controls.Add(new Label
         {
             Text = "Danh sách Hóa đơn:",
             Font = UiHelper.FontSubHeading,
             AutoSize = true,
-            Location = new Point(0, 8)
-        });
-        _txtSearchHD.PlaceholderText = "Tìm theo Mã HD / Khách hàng...";
-        _txtSearchHD.Location = new Point(175, 6);
-        _txtSearchHD.Width = 210;
-        _txtSearchHD.TextChanged += (_, _) => BindInvoiceGrid();
-        topInvBar.Controls.Add(_txtSearchHD);
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(0, 0, 10, 0)
+        }, 0, 0);
 
-        var btnPrintXslt = UiHelper.CreateButton("In HĐ (XSLT)", Color.FromArgb(14, 116, 144), 115, 30);
-        btnPrintXslt.Dock = DockStyle.Right;
+        _txtSearchHD.PlaceholderText = "Tìm Mã HD / Khách hàng...";
+        _txtSearchHD.Dock = DockStyle.Fill;
+        _txtSearchHD.Margin = new Padding(0, 5, 10, 0);
+        _txtSearchHD.TextChanged += (_, _) => BindInvoiceGrid();
+        topInvBar.Controls.Add(_txtSearchHD, 1, 0);
+
+        var btnPrintXslt = UiHelper.CreateButton("In HĐ (XSLT)", Color.FromArgb(14, 116, 144), 110, 32);
+        btnPrintXslt.Margin = new Padding(0, 2, 6, 0);
         btnPrintXslt.Click += (_, _) =>
         {
             string maHd = _dgvHoaDon.CurrentRow?.Cells["MaHD"].Value?.ToString() ?? string.Empty;
             try { new XsltReportService().TransformAndOpenBrowser("CTHoaDon", maHd); }
             catch (Exception ex) { MessageBox.Show($"Lỗi xuất XSLT:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         };
+        topInvBar.Controls.Add(btnPrintXslt, 2, 0);
 
-        var btnDeleteHD = UiHelper.CreateButton("Xóa HĐ", UiHelper.Danger, 85, 30);
-        btnDeleteHD.Dock = DockStyle.Right;
+        var btnDeleteHD = UiHelper.CreateButton("Xóa HĐ", UiHelper.Danger, 82, 32);
+        btnDeleteHD.Margin = new Padding(0, 2, 0, 0);
         btnDeleteHD.Enabled = AppSession.IsAdmin;
         btnDeleteHD.Click += (_, _) => HandleDeleteInvoice();
-        topInvBar.Controls.Add(btnPrintXslt);
-        topInvBar.Controls.Add(btnDeleteHD);
+        topInvBar.Controls.Add(btnDeleteHD, 3, 0);
 
         _dgvHoaDon.Dock = DockStyle.Fill;
         UiHelper.StyleGrid(_dgvHoaDon);

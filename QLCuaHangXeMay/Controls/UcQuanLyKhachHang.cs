@@ -33,20 +33,20 @@ public class UcQuanLyKhachHang : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 195));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlForm = UiHelper.CreateCard(new Padding(14));
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 122, ColumnCount = 4, RowCount = 3 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _txtMaKH.ReadOnly = true;
         _txtMaKH.BackColor = Color.FromArgb(241, 245, 249);
@@ -86,9 +86,10 @@ public class UcQuanLyKhachHang : UserControl
         var pnlSearch = UiHelper.CreateCard(new Padding(12, 8, 12, 8));
         pnlSearch.Dock = DockStyle.Fill;
         pnlSearch.Margin = new Padding(0, 0, 0, 10);
-        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        flowSearch.Controls.Add(new Label { Text = "Tìm khách hàng (Mã / Họ tên / CCCD / SĐT):", AutoSize = true, Padding = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
+        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        flowSearch.Controls.Add(new Label { Text = "Tìm khách hàng (Mã / Họ tên / CCCD / SĐT):", AutoSize = true, Margin = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
         _txtSearch.Width = 280;
+        _txtSearch.Margin = new Padding(0, 3, 0, 0);
         _txtSearch.TextChanged += (_, _) => ApplyFilter();
         flowSearch.Controls.Add(_txtSearch);
         pnlSearch.Controls.Add(flowSearch);
