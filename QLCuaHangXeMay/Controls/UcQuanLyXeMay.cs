@@ -75,7 +75,7 @@ public class UcQuanLyXeMay : UserControl
         _cboLoaiXe.Items.AddRange(new object[] { "Xe tay ga", "Xe số", "Xe côn tay", "Xe điện", "Xe phân khối lớn" });
 
         _numCC.Minimum = 0; _numCC.Maximum = 2500; _numCC.Value = 125;
-        _numNamSX.Minimum = 2000; _numNamSX.Maximum = 2035; _numNamSX.Value = DateTime.Now.Year;
+        _numNamSX.Minimum = 2000; _numNamSX.Maximum = DateTime.Now.Year; _numNamSX.Value = DateTime.Now.Year;
         _numTon.Minimum = 0; _numTon.Maximum = 10000; _numTon.Value = 5;
         _numGia.Minimum = 1000000; _numGia.Maximum = 2000000000; _numGia.Increment = 500000; _numGia.ThousandsSeparator = true; _numGia.Value = 35000000;
 
@@ -310,6 +310,12 @@ public class UcQuanLyXeMay : UserControl
         if (string.IsNullOrWhiteSpace(_cboHangSX.Text))
         {
             MessageBox.Show("Vui lòng chọn hoặc nhập Hãng sản xuất.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        int currentYear = DateTime.Now.Year;
+        if ((int)_numNamSX.Value < 2000 || (int)_numNamSX.Value > currentYear)
+        {
+            MessageBox.Show($"Năm sản xuất phải từ 2000 đến năm hiện tại ({currentYear}).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 

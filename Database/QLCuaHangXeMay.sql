@@ -61,7 +61,7 @@ CREATE TABLE dbo.XeMay (
     LoaiXe      NVARCHAR(50)   NOT NULL,
     MauSac      NVARCHAR(50)   NOT NULL,
     DungTichCC  INT            NOT NULL CHECK (DungTichCC >= 0),
-    NamSX       INT            NOT NULL CHECK (NamSX BETWEEN 2000 AND 2035),
+    NamSX       INT            NOT NULL CHECK (NamSX BETWEEN 2000 AND YEAR(GETDATE())),
     SoLuongTon  INT            NOT NULL CHECK (SoLuongTon >= 0),
     GiaBan      DECIMAL(18, 0) NOT NULL CHECK (GiaBan > 0),
     MoTa        NVARCHAR(300)  NULL
