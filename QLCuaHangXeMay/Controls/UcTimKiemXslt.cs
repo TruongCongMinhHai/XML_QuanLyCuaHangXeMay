@@ -39,8 +39,17 @@ public class UcTimKiemXslt : UserControl
     private readonly TextBox _txtSyncLog = new();
 
     // Tab 4: RSS 2.0
+    private readonly ComboBox _cboRssBrand = new();
+    private readonly TextBox _txtRssSearch = new();
+    private readonly Label _lblRssChannelInfo = new();
+    private readonly Label _lblRssStatus = new();
     private readonly DataGridView _dgvRss = new();
+    private readonly Label _lblRssItemTitle = new();
+    private readonly Label _lblRssItemMeta = new();
+    private readonly TextBox _txtRssItemDesc = new();
     private readonly TextBox _txtRssRaw = new();
+    private List<RssItemModel> _rssItems = new();
+    private string _currentRssPath = string.Empty;
 
     public UcTimKiemXslt()
     {
@@ -418,42 +427,137 @@ public class UcTimKiemXslt : UserControl
     {
         var page = new Panel { BackColor = UiHelper.PageBg, Font = UiHelper.FontRegular };
 
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
+        // 1. Thanh công cụ + Lọc RSS
         var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
         pnlTop.Dock = DockStyle.Fill;
         pnlTop.Margin = new Padding(0, 0, 0, 10);
+
         var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        var btnGenRss = UiHelper.CreateButton("Xuất / Cập nhật RSS 2.0 từ XeMay.xml", UiHelper.Success, 250, 34);
-        var btnOpenRss = UiHelper.CreateButton("Mở file XeMayRss.xml", UiHelper.Primary, 155, 34);
+        var btnGenRss = UiHelper.CreateButton("Xuất / Cập nhật RSS 2.0", UiHelper.Success, 185, 34);
+        var btnValidateRss = UiHelper.CreateButton("Kiểm chuẩn RSS 2.0", UiHelper.Primary, 155, 34);
+        var btnLoadOther = UiHelper.CreateButton("Đọc tệp RSS khác...", UiHelper.Secondary, 145, 34);
+        var btnOpenRss = UiHelper.CreateButton("Mở trình duyệt", Color.FromArgb(14, 116, 144), 125, 34);
+
         btnGenRss.Click += (_, _) =>
         {
             string p = _rssService.GenerateXeMayRssFeed();
-            LoadRssTab();
-            MessageBox.Show($"Đã sinh bảng tin RSS 2.0 thành công tại:\n{p}", "RSS 2.0 XML", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadRssTab(p);
+            var report = _rssService.ValidateRss2Structure(p);
+            MessageBox.Show($"Đã sinh bảng tin RSS 2.0 thành công tại:\n{p}\n\nKết quả kiểm chuẩn: {report.Summary}", "RSS 2.0 XML", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
+        btnValidateRss.Click += (_, _) => HandleValidateRss();
+        btnLoadOther.Click += (_, _) => HandleOpenOtherRssFile();
         btnOpenRss.Click += (_, _) =>
         {
-            if (!File.Exists(XmlPaths.RssPath)) _rssService.GenerateXeMayRssFeed();
-            XsltReportService.OpenInBrowser(XmlPaths.RssPath);
+            string path = string.IsNullOrWhiteSpace(_currentRssPath) ? XmlPaths.RssPath : _currentRssPath;
+            if (!File.Exists(path)) path = _rssService.GenerateXeMayRssFeed();
+            XsltReportService.OpenInBrowser(path);
         };
-        flow.Controls.AddRange(new Control[] { btnGenRss, btnOpenRss });
+
+        flow.Controls.AddRange(new Control[] { btnGenRss, btnValidateRss, btnLoadOther, btnOpenRss });
+
+        flow.Controls.Add(new Label { Text = "Hãng:", AutoSize = true, Margin = new Padding(10, 9, 6, 0), Font = UiHelper.FontBold });
+        _cboRssBrand.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboRssBrand.Width = 120;
+        _cboRssBrand.Margin = new Padding(0, 5, 8, 0);
+        _cboRssBrand.SelectedIndexChanged += (_, _) => ApplyRssFilter();
+        flow.Controls.Add(_cboRssBrand);
+
+        _txtRssSearch.Width = 175;
+        _txtRssSearch.Margin = new Padding(0, 5, 0, 0);
+        _txtRssSearch.PlaceholderText = "Lọc nhanh tin RSS...";
+        _txtRssSearch.TextChanged += (_, _) => ApplyRssFilter();
+        flow.Controls.Add(_txtRssSearch);
+
         pnlTop.Controls.Add(flow);
         layout.Controls.Add(pnlTop, 0, 0);
 
-        var split = CreateEqualSplit(0.55);
-        var cardLeft = UiHelper.CreateCard(new Padding(10));
-        cardLeft.Dock = DockStyle.Fill;
+        // 2. Banner thông tin kênh RSS 2.0
+        var pnlChannel = UiHelper.CreateCard(new Padding(14, 8, 14, 8));
+        pnlChannel.Dock = DockStyle.Fill;
+        pnlChannel.Margin = new Padding(0, 0, 0, 10);
+
+        var chGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        chGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        chGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        _lblRssChannelInfo.Font = UiHelper.FontBold;
+        _lblRssChannelInfo.ForeColor = UiHelper.TextDark;
+        _lblRssChannelInfo.Dock = DockStyle.Fill;
+        _lblRssChannelInfo.TextAlign = ContentAlignment.MiddleLeft;
+        _lblRssChannelInfo.AutoEllipsis = true;
+        chGrid.Controls.Add(_lblRssChannelInfo, 0, 0);
+
+        _lblRssStatus.Font = UiHelper.FontBold;
+        _lblRssStatus.AutoSize = true;
+        _lblRssStatus.Dock = DockStyle.Fill;
+        _lblRssStatus.TextAlign = ContentAlignment.MiddleRight;
+        _lblRssStatus.Padding = new Padding(12, 0, 0, 0);
+        chGrid.Controls.Add(_lblRssStatus, 1, 0);
+
+        pnlChannel.Controls.Add(chGrid);
+        layout.Controls.Add(pnlChannel, 0, 1);
+
+        // 3. Nội dung 2 cột: Trái (Danh sách + Chi tiết bản tin) | Phải (Mã nguồn RSS XML)
+        var split = CreateEqualSplit(0.56);
+
+        var leftStack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        leftStack.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        leftStack.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+
+        var cardList = UiHelper.CreateCard(new Padding(10));
+        cardList.Dock = DockStyle.Fill;
+        cardList.Margin = new Padding(0, 0, 0, 10);
+        cardList.Controls.Add(new Label { Text = "Danh sách bản tin xe máy (RSS 2.0 Feed — bấm vào dòng để đọc chi tiết)", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
         _dgvRss.Dock = DockStyle.Fill;
         UiHelper.StyleGrid(_dgvRss);
-        cardLeft.Controls.Add(_dgvRss);
-        split.Panel1.Controls.Add(cardLeft);
+        _dgvRss.CellClick += (_, e) => { if (e.RowIndex >= 0) ShowSelectedRssDetail(e.RowIndex); };
+        cardList.Controls.Add(_dgvRss);
+        _dgvRss.BringToFront();
+        leftStack.Controls.Add(cardList, 0, 0);
+
+        var cardDetail = UiHelper.CreateCard(new Padding(14, 10, 14, 10));
+        cardDetail.Dock = DockStyle.Fill;
+        var detailLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
+        detailLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        detailLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+        detailLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        _lblRssItemTitle.Font = UiHelper.FontSubHeading;
+        _lblRssItemTitle.ForeColor = UiHelper.Primary;
+        _lblRssItemTitle.Dock = DockStyle.Fill;
+        _lblRssItemTitle.TextAlign = ContentAlignment.MiddleLeft;
+        _lblRssItemTitle.AutoEllipsis = true;
+        detailLayout.Controls.Add(_lblRssItemTitle, 0, 0);
+
+        _lblRssItemMeta.Font = new Font("Segoe UI", 8.8f, FontStyle.Italic);
+        _lblRssItemMeta.ForeColor = UiHelper.TextMuted;
+        _lblRssItemMeta.Dock = DockStyle.Fill;
+        _lblRssItemMeta.TextAlign = ContentAlignment.MiddleLeft;
+        _lblRssItemMeta.AutoEllipsis = true;
+        detailLayout.Controls.Add(_lblRssItemMeta, 0, 1);
+
+        _txtRssItemDesc.Dock = DockStyle.Fill;
+        _txtRssItemDesc.Multiline = true;
+        _txtRssItemDesc.ReadOnly = true;
+        _txtRssItemDesc.BackColor = Color.FromArgb(248, 250, 252);
+        _txtRssItemDesc.BorderStyle = BorderStyle.FixedSingle;
+        _txtRssItemDesc.ScrollBars = ScrollBars.Vertical;
+        _txtRssItemDesc.Font = new Font("Segoe UI", 9.5f);
+        detailLayout.Controls.Add(_txtRssItemDesc, 0, 2);
+
+        cardDetail.Controls.Add(detailLayout);
+        leftStack.Controls.Add(cardDetail, 0, 1);
+        split.Panel1.Controls.Add(leftStack);
 
         var cardRight = UiHelper.CreateCard(new Padding(10));
         cardRight.Dock = DockStyle.Fill;
-        cardRight.Controls.Add(new Label { Text = "Mã nguồn RSS 2.0 XML (Data/Xml/XeMayRss.xml)", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
+        cardRight.Controls.Add(new Label { Text = "Mã nguồn RSS 2.0 XML (UTF-8, chuẩn RFC 822)", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
         _txtRssRaw.Dock = DockStyle.Fill;
         _txtRssRaw.Multiline = true;
         _txtRssRaw.ReadOnly = true;
@@ -464,7 +568,7 @@ public class UcTimKiemXslt : UserControl
         _txtRssRaw.BringToFront();
         split.Panel2.Controls.Add(cardRight);
 
-        layout.Controls.Add(split, 0, 1);
+        layout.Controls.Add(split, 0, 2);
         page.Controls.Add(layout);
         return page;
     }
@@ -720,17 +824,106 @@ public class UcTimKiemXslt : UserControl
         _txtSyncLog.AppendText($"[{DateTime.Now:HH:mm:ss}] {text}{Environment.NewLine}");
     }
 
-    private void LoadRssTab()
+    private void LoadRssTab(string? filePath = null)
     {
-        var items = _rssService.ReadRssFeed();
-        _dgvRss.DataSource = items.Select(i => new
+        try
         {
+            var feed = _rssService.ReadRssDocument(filePath);
+            _currentRssPath = feed.FilePath;
+            _rssItems = feed.Items;
+
+            var report = _rssService.ValidateRss2Structure(_currentRssPath);
+            _lblRssChannelInfo.Text = $"{feed.ChannelTitle}  |  Ngôn ngữ: {feed.Language}  |  Cập nhật: {feed.LastBuildDate}";
+            _lblRssStatus.Text = report.Summary;
+            _lblRssStatus.ForeColor = report.IsValid ? UiHelper.Success : UiHelper.Danger;
+
+            string currentBrand = _cboRssBrand.SelectedItem?.ToString() ?? "Tất cả";
+            _cboRssBrand.Items.Clear();
+            _cboRssBrand.Items.Add("Tất cả");
+            foreach (string brand in _rssItems.Select(x => x.Brand).Where(x => !string.IsNullOrEmpty(x)).Distinct().OrderBy(x => x))
+                _cboRssBrand.Items.Add(brand);
+            _cboRssBrand.SelectedItem = _cboRssBrand.Items.Contains(currentBrand) ? currentBrand : "Tất cả";
+
+            ApplyRssFilter();
+            _txtRssRaw.Text = File.Exists(_currentRssPath) ? File.ReadAllText(_currentRssPath, Encoding.UTF8) : string.Empty;
+        }
+        catch (Exception ex)
+        {
+            _lblRssStatus.Text = "Lỗi đọc RSS XML";
+            _lblRssStatus.ForeColor = UiHelper.Danger;
+            MessageBox.Show($"Không thể đọc tệp RSS XML:\n{ex.Message}", "Lỗi RSS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void ApplyRssFilter()
+    {
+        string brand = _cboRssBrand.SelectedItem?.ToString() ?? "Tất cả";
+        string kw = _txtRssSearch.Text.Trim();
+
+        var filtered = _rssItems.Where(i =>
+            (brand == "Tất cả" || i.Brand.Equals(brand, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(kw) ||
+             i.Title.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
+             i.Category.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
+             i.Description.Contains(kw, StringComparison.OrdinalIgnoreCase))
+        ).ToList();
+
+        _dgvRss.DataSource = filtered.Select(i => new
+        {
+            GUID = i.Guid,
             TieuDe = i.Title,
             DanhMuc = i.Category,
-            MoTa = i.Description,
             NgayDang = i.PubDate
         }).ToList();
 
-        _txtRssRaw.Text = File.Exists(XmlPaths.RssPath) ? File.ReadAllText(XmlPaths.RssPath, Encoding.UTF8) : string.Empty;
+        if (filtered.Count > 0)
+            ShowSelectedRssDetail(0);
+        else
+        {
+            _lblRssItemTitle.Text = "Không có bản tin phù hợp";
+            _lblRssItemMeta.Text = string.Empty;
+            _txtRssItemDesc.Text = string.Empty;
+        }
+    }
+
+    private void ShowSelectedRssDetail(int rowIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= _dgvRss.Rows.Count) return;
+        string? guid = _dgvRss.Rows[rowIndex].Cells["GUID"].Value?.ToString();
+        var item = _rssItems.FirstOrDefault(i => i.Guid == guid);
+        if (item == null) return;
+
+        _lblRssItemTitle.Text = item.Title;
+        _lblRssItemMeta.Text = $"Danh mục: {item.Category}  |  GUID: {item.Guid}  |  Ngày đăng (RFC 822): {item.PubDate}";
+        _txtRssItemDesc.Text = $"{item.Description}{Environment.NewLine}{Environment.NewLine}Liên kết sản phẩm: {item.Link}";
+    }
+
+    private void HandleValidateRss()
+    {
+        string path = string.IsNullOrWhiteSpace(_currentRssPath) ? XmlPaths.RssPath : _currentRssPath;
+        if (!File.Exists(path)) path = _rssService.GenerateXeMayRssFeed();
+
+        var report = _rssService.ValidateRss2Structure(path);
+        _lblRssStatus.Text = report.Summary;
+        _lblRssStatus.ForeColor = report.IsValid ? UiHelper.Success : UiHelper.Danger;
+
+        string detail = report.IsValid
+            ? $"Tệp '{Path.GetFileName(path)}' ĐẠT CHUẨN RSS 2.0!\n\n- Thẻ gốc: <rss version=\"2.0\">\n- Kênh <channel>: đủ title, link, description, lastBuildDate (RFC 822)\n- Số bản tin <item> hợp lệ: {report.ItemCount} (đủ title, link, description, guid, pubDate RFC 822)."
+            : $"Tệp '{Path.GetFileName(path)}' CHƯA ĐẠT CHUẨN RSS 2.0:\n\n- " + string.Join("\n- ", report.Issues);
+
+        MessageBox.Show(detail, report.IsValid ? "Kiểm chuẩn RSS 2.0: PASS" : "Kiểm chuẩn RSS 2.0: CÓ LỖI",
+            MessageBoxButtons.OK, report.IsValid ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    }
+
+    private void HandleOpenOtherRssFile()
+    {
+        using var ofd = new OpenFileDialog
+        {
+            Title = "Chọn tệp RSS 2.0 XML để đọc và kiểm chuẩn",
+            Filter = "RSS / XML Files (*.xml;*.rss)|*.xml;*.rss|All Files (*.*)|*.*",
+            InitialDirectory = XmlPaths.XmlDir
+        };
+        if (ofd.ShowDialog() == DialogResult.OK)
+            LoadRssTab(ofd.FileName);
     }
 }
