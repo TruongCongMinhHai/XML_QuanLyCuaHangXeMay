@@ -134,6 +134,16 @@ public class UcQuanLyTaiKhoan : UserControl
             TenNhanVien = nvMap.GetValueOrDefault(a.MaNV, ""),
             a.TrangThai
         }).ToList();
+
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["TenDangNhap"] = ("Tên đăng nhập", 120, DataGridViewContentAlignment.MiddleLeft),
+            ["MatKhau"] = ("Mật khẩu", 90, DataGridViewContentAlignment.MiddleCenter),
+            ["Quyen"] = ("Quyền hạn", 95, DataGridViewContentAlignment.MiddleCenter),
+            ["MaNV"] = ("Mã NV", 75, DataGridViewContentAlignment.MiddleCenter),
+            ["TenNhanVien"] = ("Tên nhân viên", 170, DataGridViewContentAlignment.MiddleLeft),
+            ["TrangThai"] = ("Trạng thái", 105, DataGridViewContentAlignment.MiddleCenter)
+        });
     }
 
     private void BindRow(int rowIndex)

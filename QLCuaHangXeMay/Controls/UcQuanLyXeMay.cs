@@ -76,6 +76,8 @@ public class UcQuanLyXeMay : UserControl
         _cboLoaiXe.SelectedIndexChanged += (_, _) => SyncEngineFieldByBikeType();
         _cboLoaiXe.TextChanged += (_, _) => SyncEngineFieldByBikeType();
 
+        _cboHangSX.MaxLength = 60;
+        _cboLoaiXe.MaxLength = 50;
         _txtTenXe.MaxLength = 150;
         _txtMauSac.MaxLength = 50;
         _txtMoTa.MaxLength = 300;
@@ -136,6 +138,15 @@ public class UcQuanLyXeMay : UserControl
         btnAdd.Enabled = canEdit;
         btnUpdate.Enabled = canEdit;
         btnDelete.Enabled = canEdit;
+        _txtTenXe.ReadOnly = !canEdit;
+        _txtMauSac.ReadOnly = !canEdit;
+        _txtMoTa.ReadOnly = !canEdit;
+        _cboHangSX.Enabled = canEdit;
+        _cboLoaiXe.Enabled = canEdit;
+        _numCC.Enabled = canEdit;
+        _numNamSX.Enabled = canEdit;
+        _numTon.Enabled = canEdit;
+        _numGia.Enabled = canEdit;
 
         flowActions.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnReset, btnXslt });
 
@@ -265,6 +276,20 @@ public class UcQuanLyXeMay : UserControl
             x.MoTa
         }).ToList();
 
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["MaXe"] = ("Mã xe", 68, DataGridViewContentAlignment.MiddleLeft),
+            ["TenXe"] = ("Tên xe", 175, DataGridViewContentAlignment.MiddleLeft),
+            ["HangSX"] = ("Hãng SX", 82, DataGridViewContentAlignment.MiddleLeft),
+            ["LoaiXe"] = ("Loại xe", 88, DataGridViewContentAlignment.MiddleLeft),
+            ["MauSac"] = ("Màu sắc", 85, DataGridViewContentAlignment.MiddleLeft),
+            ["DungTich"] = ("Dung tích", 78, DataGridViewContentAlignment.MiddleCenter),
+            ["NamSX"] = ("Năm SX", 68, DataGridViewContentAlignment.MiddleCenter),
+            ["TonKho"] = ("Tồn kho", 68, DataGridViewContentAlignment.MiddleRight),
+            ["GiaBan"] = ("Giá bán", 115, DataGridViewContentAlignment.MiddleRight),
+            ["MoTa"] = ("Mô tả", 175, DataGridViewContentAlignment.MiddleLeft)
+        });
+
         _lblCount.Text = $"Hiển thị: {filtered.Count}/{_allBikes.Count} mẫu xe";
     }
 
@@ -382,7 +407,7 @@ public class UcQuanLyXeMay : UserControl
         }
         else
         {
-            _numCC.Enabled = true;
+            _numCC.Enabled = AppSession.IsAdmin;
             if (_numCC.Value == 0) _numCC.Value = 125;
         }
     }

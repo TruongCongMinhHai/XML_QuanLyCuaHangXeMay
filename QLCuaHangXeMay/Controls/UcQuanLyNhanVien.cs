@@ -51,6 +51,7 @@ public class UcQuanLyNhanVien : UserControl
         for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboChucVu.Items.AddRange(new object[] { "Quản lý cửa hàng", "Nhân viên bán hàng", "Kỹ thuật viên", "Kế toán" });
+        _cboChucVu.MaxLength = 60;
 
         _txtMaNV.ReadOnly = true;
         _txtMaNV.BackColor = Color.FromArgb(241, 245, 249);
@@ -141,6 +142,16 @@ public class UcQuanLyNhanVien : UserControl
             .ToList();
 
         _dgv.DataSource = filtered;
+
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["MaNV"] = ("Mã NV", 70, DataGridViewContentAlignment.MiddleLeft),
+            ["HoTen"] = ("Họ và tên", 150, DataGridViewContentAlignment.MiddleLeft),
+            ["ChucVu"] = ("Chức vụ", 125, DataGridViewContentAlignment.MiddleLeft),
+            ["DiaChi"] = ("Địa chỉ", 200, DataGridViewContentAlignment.MiddleLeft),
+            ["SDT"] = ("Số điện thoại", 105, DataGridViewContentAlignment.MiddleCenter),
+            ["Email"] = ("Email", 155, DataGridViewContentAlignment.MiddleLeft)
+        });
     }
 
     private void BindRow(int rowIndex)
@@ -228,6 +239,11 @@ public class UcQuanLyNhanVien : UserControl
         };
 
         _xmlService.SaveNhanVien(nv, isUpdate);
+        if (isUpdate && AppSession.CurrentAccount != null &&
+            string.Equals(nv.MaNV, AppSession.CurrentAccount.MaNV, StringComparison.OrdinalIgnoreCase))
+        {
+            AppSession.SignIn(AppSession.CurrentAccount, nv);
+        }
         var check = _validator.ValidateTable("NhanVien");
         string msg = isUpdate ? $"Đã cập nhật nhân viên {ma}." : $"Đã thêm nhân viên {ma}.";
         if (!check.IsValid) msg += "\nCảnh báo XSD: " + string.Join("; ", check.Errors);

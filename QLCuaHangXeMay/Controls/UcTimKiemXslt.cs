@@ -652,7 +652,11 @@ public class UcTimKiemXslt : UserControl
             : $"/NewDataSet/{table}[{predicate}]";
         _lblXPathUsed.Text = $"XPath đang thực thi: {fullXPath}";
 
-        _dgvSearchResult.DataSource = _xmlService.SearchByXPath(table, predicate);
+        var resultDt = _xmlService.SearchByXPath(table, predicate);
+        _dgvSearchResult.DataSource = resultDt;
+        _lblSortStatus.Text = resultDt.Rows.Count == 0
+            ? $"Tìm thấy 0 bản ghi phù hợp trong {table}.xml"
+            : $"Tìm thấy {resultDt.Rows.Count} bản ghi — Bấm tiêu đề cột để sắp xếp Tăng dần (▲) / Giảm dần (▼)";
 
         string xmlPath = XmlPaths.GetXmlPath(table);
         _txtRawXml.Text = File.Exists(xmlPath) ? File.ReadAllText(xmlPath, Encoding.UTF8) : "(Không tìm thấy file XML)";
@@ -685,6 +689,14 @@ public class UcTimKiemXslt : UserControl
             FileXSD = v.XsdFileName,
             KetQua = v.Summary
         }).ToList();
+
+        UiHelper.ConfigureColumns(_dgvXsd, new()
+        {
+            ["Bang"] = ("Bảng dữ liệu", 95, DataGridViewContentAlignment.MiddleLeft),
+            ["FileXML"] = ("Tệp XML", 115, DataGridViewContentAlignment.MiddleLeft),
+            ["FileXSD"] = ("Lược đồ XSD", 115, DataGridViewContentAlignment.MiddleLeft),
+            ["KetQua"] = ("Kết quả kiểm tra", 145, DataGridViewContentAlignment.MiddleLeft)
+        });
 
         if (_lastValidation.Count > 0)
             ShowXsdSchemaAndErrors(0);
@@ -727,6 +739,13 @@ public class UcTimKiemXslt : UserControl
                 KetQua = result.Summary
             }
         }.ToList();
+        UiHelper.ConfigureColumns(_dgvXsd, new()
+        {
+            ["Bang"] = ("Bảng dữ liệu", 95, DataGridViewContentAlignment.MiddleLeft),
+            ["FileXML"] = ("Tệp XML", 115, DataGridViewContentAlignment.MiddleLeft),
+            ["FileXSD"] = ("Lược đồ XSD", 115, DataGridViewContentAlignment.MiddleLeft),
+            ["KetQua"] = ("Kết quả kiểm tra", 145, DataGridViewContentAlignment.MiddleLeft)
+        });
         ShowXsdSchemaAndErrors(0);
 
         MessageBox.Show(

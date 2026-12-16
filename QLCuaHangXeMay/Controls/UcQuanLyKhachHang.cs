@@ -138,6 +138,15 @@ public class UcQuanLyKhachHang : UserControl
             x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
             .OrderBy(x => x.MaKH, StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["MaKH"] = ("Mã KH", 75, DataGridViewContentAlignment.MiddleLeft),
+            ["HoTen"] = ("Họ và tên", 160, DataGridViewContentAlignment.MiddleLeft),
+            ["CCCD"] = ("Số CCCD", 115, DataGridViewContentAlignment.MiddleCenter),
+            ["DiaChi"] = ("Địa chỉ", 220, DataGridViewContentAlignment.MiddleLeft),
+            ["SDT"] = ("Số điện thoại", 110, DataGridViewContentAlignment.MiddleCenter)
+        });
     }
 
     private void BindRow(int rowIndex)

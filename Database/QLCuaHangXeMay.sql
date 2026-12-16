@@ -28,8 +28,8 @@ CREATE TABLE dbo.NhanVien (
     HoTen   NVARCHAR(100) NOT NULL,
     ChucVu  NVARCHAR(60)  NOT NULL,
     DiaChi  NVARCHAR(200) NOT NULL,
-    SDT     VARCHAR(15)   NOT NULL,
-    Email   VARCHAR(100)  NOT NULL
+    SDT     VARCHAR(15)   NOT NULL UNIQUE,
+    Email   VARCHAR(100)  NOT NULL UNIQUE
 );
 GO
 
@@ -38,7 +38,7 @@ CREATE TABLE dbo.TaiKhoan (
     TenDangNhap VARCHAR(50)  NOT NULL PRIMARY KEY,
     MatKhau     VARCHAR(100) NOT NULL,
     Quyen       VARCHAR(20)  NOT NULL CHECK (Quyen IN ('Admin', 'NhanVien')),
-    MaNV        VARCHAR(10)  NOT NULL REFERENCES dbo.NhanVien(MaNV),
+    MaNV        VARCHAR(10)  NOT NULL UNIQUE REFERENCES dbo.NhanVien(MaNV),
     TrangThai   NVARCHAR(30) NOT NULL DEFAULT N'Hoạt động'
 );
 GO
@@ -47,9 +47,9 @@ GO
 CREATE TABLE dbo.KhachHang (
     MaKH    VARCHAR(10)   NOT NULL PRIMARY KEY,
     HoTen   NVARCHAR(100) NOT NULL,
-    CCCD    VARCHAR(20)   NOT NULL,
+    CCCD    VARCHAR(20)   NOT NULL UNIQUE,
     DiaChi  NVARCHAR(200) NOT NULL,
-    SDT     VARCHAR(15)   NOT NULL
+    SDT     VARCHAR(15)   NOT NULL UNIQUE
 );
 GO
 
