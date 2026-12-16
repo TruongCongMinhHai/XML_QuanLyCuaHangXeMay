@@ -189,6 +189,7 @@ public class FrmMain : Form
     private (string Title, UserControl View) CreateModuleView(string key) => key switch
     {
         "dashboard" => ("Tổng quan hệ thống", new UcDashboard(NavigateTo)),
+        "xemay" => ("Quản lý Xe máy", new UcQuanLyXeMay()),
         _ => ("Đang phát triển", CreatePlaceholder(key))
     };
 
