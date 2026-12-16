@@ -109,18 +109,24 @@ public class UcQuanLyXeMay : UserControl
         var btnUpdate = UiHelper.CreateButton("Cập nhật", UiHelper.Primary, 110, 34);
         var btnDelete = UiHelper.CreateButton("Xóa xe", UiHelper.Danger, 100, 34);
         var btnReset = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 100, 34);
+        var btnXslt = UiHelper.CreateButton("Xuất Web (XSLT)", Color.FromArgb(14, 116, 144), 145, 34);
 
         btnAdd.Click += (_, _) => HandleSave(isUpdate: false);
         btnUpdate.Click += (_, _) => HandleSave(isUpdate: true);
         btnDelete.Click += (_, _) => HandleDelete();
         btnReset.Click += (_, _) => ResetForm();
+        btnXslt.Click += (_, _) =>
+        {
+            try { new XsltReportService().TransformAndOpenBrowser("XeMay", _txtSearch.Text.Trim()); }
+            catch (Exception ex) { MessageBox.Show($"Lỗi xuất XSLT:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        };
 
         bool canEdit = AppSession.IsAdmin;
         btnAdd.Enabled = canEdit;
         btnUpdate.Enabled = canEdit;
         btnDelete.Enabled = canEdit;
 
-        flowActions.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnReset });
+        flowActions.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnReset, btnXslt });
 
         if (!canEdit)
         {

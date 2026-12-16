@@ -184,10 +184,20 @@ public class UcQuanLyHoaDon : UserControl
         _txtSearchHD.TextChanged += (_, _) => BindInvoiceGrid();
         topInvBar.Controls.Add(_txtSearchHD);
 
-        var btnDeleteHD = UiHelper.CreateButton("Xóa HĐ", UiHelper.Danger, 90, 30);
+        var btnPrintXslt = UiHelper.CreateButton("In HĐ (XSLT)", Color.FromArgb(14, 116, 144), 115, 30);
+        btnPrintXslt.Dock = DockStyle.Right;
+        btnPrintXslt.Click += (_, _) =>
+        {
+            string maHd = _dgvHoaDon.CurrentRow?.Cells["MaHD"].Value?.ToString() ?? string.Empty;
+            try { new XsltReportService().TransformAndOpenBrowser("CTHoaDon", maHd); }
+            catch (Exception ex) { MessageBox.Show($"Lỗi xuất XSLT:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        };
+
+        var btnDeleteHD = UiHelper.CreateButton("Xóa HĐ", UiHelper.Danger, 85, 30);
         btnDeleteHD.Dock = DockStyle.Right;
         btnDeleteHD.Enabled = AppSession.IsAdmin;
         btnDeleteHD.Click += (_, _) => HandleDeleteInvoice();
+        topInvBar.Controls.Add(btnPrintXslt);
         topInvBar.Controls.Add(btnDeleteHD);
 
         _dgvHoaDon.Dock = DockStyle.Fill;

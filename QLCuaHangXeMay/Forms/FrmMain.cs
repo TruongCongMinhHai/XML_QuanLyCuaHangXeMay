@@ -194,20 +194,7 @@ public class FrmMain : Form
         "khachhang" => ("Quản lý Khách hàng", new UcQuanLyKhachHang()),
         "nhanvien" => ("Quản lý Nhân viên", new UcQuanLyNhanVien()),
         "taikhoan" => ("Quản lý Tài khoản & Phân quyền", new UcQuanLyTaiKhoan()),
-        _ => ("Đang phát triển", CreatePlaceholder(key))
+        "xmltools" => ("Tra cứu XPath / XSLT / Kiểm tra XSD / RSS & Đồng bộ DB", new UcTimKiemXslt()),
+        _ => ("Tổng quan hệ thống", new UcDashboard(NavigateTo))
     };
-
-    private static UserControl CreatePlaceholder(string key)
-    {
-        var uc = new UserControl { BackColor = UiHelper.PageBg };
-        uc.Controls.Add(new Label
-        {
-            Text = $"Module '{key}' sẽ được hoàn thiện ở nhánh tính năng tương ứng.",
-            Font = UiHelper.FontSubHeading,
-            ForeColor = UiHelper.TextMuted,
-            AutoSize = true,
-            Location = new Point(20, 20)
-        });
-        return uc;
-    }
 }
