@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <TaiKhoan>
+    <TenDangNhap>admin</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <Quyen>Admin</Quyen>
+    <MaNV>NV001</MaNV>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+  <TaiKhoan>
+    <TenDangNhap>nv001</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <Quyen>NhanVien</Quyen>
+    <MaNV>NV002</MaNV>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+  <TaiKhoan>
+    <TenDangNhap>nv002</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <Quyen>NhanVien</Quyen>
+    <MaNV>NV003</MaNV>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+</NewDataSet>

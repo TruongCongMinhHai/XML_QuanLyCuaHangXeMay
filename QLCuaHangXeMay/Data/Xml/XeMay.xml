@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <XeMay>
+    <MaXe>XE001</MaXe>
+    <TenXe>Honda Vision 2025 Tiêu Chuẩn</TenXe>
+    <HangSX>Honda</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Trắng đen</MauSac>
+    <DungTichCC>110</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>12</SoLuongTon>
+    <GiaBan>32500000</GiaBan>
+    <MoTa>Tiết kiệm nhiên liệu, khóa thông minh SmartKey, cốp rộng.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE002</MaXe>
+    <TenXe>Honda SH 160i ABS Thể Thao</TenXe>
+    <HangSX>Honda</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Xám đen</MauSac>
+    <DungTichCC>160</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>6</SoLuongTon>
+    <GiaBan>102500000</GiaBan>
+    <MoTa>Phanh ABS 2 kênh, động cơ eSP+ 4 van, kết nối Bluetooth.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE003</MaXe>
+    <TenXe>Honda Air Blade 160 Đặc Biệt</TenXe>
+    <HangSX>Honda</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Xanh đen</MauSac>
+    <DungTichCC>160</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>9</SoLuongTon>
+    <GiaBan>57900000</GiaBan>
+    <MoTa>Thiết kế thể thao, phanh ABS bánh trước, cổng sạc USB.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE004</MaXe>
+    <TenXe>Honda Wave Alpha 110 Cổ Điển</TenXe>
+    <HangSX>Honda</HangSX>
+    <LoaiXe>Xe số</LoaiXe>
+    <MauSac>Xám trắng</MauSac>
+    <DungTichCC>110</DungTichCC>
+    <NamSX>2024</NamSX>
+    <SoLuongTon>18</SoLuongTon>
+    <GiaBan>18900000</GiaBan>
+    <MoTa>Bền bỉ, nhỏ gọn, tiết kiệm xăng cho sinh viên và đi làm.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE005</MaXe>
+    <TenXe>Yamaha Exciter 155 VVA GP</TenXe>
+    <HangSX>Yamaha</HangSX>
+    <LoaiXe>Xe côn tay</LoaiXe>
+    <MauSac>Xanh GP</MauSac>
+    <DungTichCC>155</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>8</SoLuongTon>
+    <GiaBan>54000000</GiaBan>
+    <MoTa>Động cơ 155cc van biến thiên VVA, hộp số 6 cấp, phanh ABS.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE006</MaXe>
+    <TenXe>Yamaha Grande Hybrid Giới Hạn</TenXe>
+    <HangSX>Yamaha</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Trắng ngọc</MauSac>
+    <DungTichCC>125</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>10</SoLuongTon>
+    <GiaBan>51200000</GiaBan>
+    <MoTa>Động cơ Blue Core Hybrid siêu tiết kiệm, cốp 27 lít.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE007</MaXe>
+    <TenXe>Yamaha NVX 155 VVA Thế Hệ II</TenXe>
+    <HangSX>Yamaha</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Đen mờ</MauSac>
+    <DungTichCC>155</DungTichCC>
+    <NamSX>2024</NamSX>
+    <SoLuongTon>7</SoLuongTon>
+    <GiaBan>55300000</GiaBan>
+    <MoTa>Kiểu dáng thể thao, kết nối Y-Connect, phanh ABS.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE008</MaXe>
+    <TenXe>Suzuki Raider R150 Fi</TenXe>
+    <HangSX>Suzuki</HangSX>
+    <LoaiXe>Xe côn tay</LoaiXe>
+    <MauSac>Đỏ đen</MauSac>
+    <DungTichCC>150</DungTichCC>
+    <NamSX>2024</NamSX>
+    <SoLuongTon>5</SoLuongTon>
+    <GiaBan>51190000</GiaBan>
+    <MoTa>Động cơ DOHC 4 van làm mát bằng dung dịch, tăng tốc mạnh.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE009</MaXe>
+    <TenXe>Vespa Sprint S 125 i-Get ABS</TenXe>
+    <HangSX>Piaggio</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Vàng đồng</MauSac>
+    <DungTichCC>125</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>4</SoLuongTon>
+    <GiaBan>83300000</GiaBan>
+    <MoTa>Phong cách Ý sang trọng, thân thép nguyên khối, đèn LED.</MoTa>
+  </XeMay>
+  <XeMay>
+    <MaXe>XE010</MaXe>
+    <TenXe>VinFast Feliz S Pin LFP</TenXe>
+    <HangSX>VinFast</HangSX>
+    <LoaiXe>Xe điện</LoaiXe>
+    <MauSac>Xanh rêu</MauSac>
+    <DungTichCC>0</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>11</SoLuongTon>
+    <GiaBan>29700000</GiaBan>
+    <MoTa>Quãng đường 198km/lần sạc, chuẩn chống nước IP67.</MoTa>
+  </XeMay>
+</NewDataSet>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DatabaseConfig>
+  <Server>.</Server>
+  <Database>QLCuaHangXeMay</Database>
+  <IntegratedSecurity>true</IntegratedSecurity>
+  <UserId></UserId>
+  <Password></Password>
+  <TrustServerCertificate>true</TrustServerCertificate>
+</DatabaseConfig>
