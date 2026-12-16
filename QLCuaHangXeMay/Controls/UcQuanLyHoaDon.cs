@@ -52,18 +52,22 @@ public class UcQuanLyHoaDon : UserControl
         BackColor = UiHelper.PageBg;
         Font = UiHelper.FontRegular;
 
-        var split = new SplitContainer
+        // Chia đều 2 khu vực Trái (Lập hóa đơn) và Phải (Danh sách & Chi tiết) đúng tỉ lệ 50% / 50%
+        var mainColumns = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Orientation = Orientation.Vertical,
-            SplitterDistance = 520,
-            SplitterWidth = 8,
+            ColumnCount = 2,
+            RowCount = 1,
             BackColor = UiHelper.PageBg
         };
+        mainColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        mainColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        mainColumns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // ==================== PANEL TRÁI: LẬP HÓA ĐƠN MỚI ====================
         var leftCard = UiHelper.CreateCard(new Padding(14));
         leftCard.Dock = DockStyle.Fill;
+        leftCard.Margin = new Padding(0, 0, 6, 0);
 
         var leftLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
         leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
@@ -170,12 +174,18 @@ public class UcQuanLyHoaDon : UserControl
         leftLayout.Controls.Add(pnlFooter, 0, 4);
 
         leftCard.Controls.Add(leftLayout);
-        split.Panel1.Controls.Add(leftCard);
+        mainColumns.Controls.Add(leftCard, 0, 0);
 
         // ==================== PANEL PHẢI: DANH SÁCH & CHI TIẾT ====================
-        var rightLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 56));
-        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 44));
+        var rightLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            RowCount = 2,
+            ColumnCount = 1,
+            Margin = new Padding(6, 0, 0, 0)
+        };
+        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         // Danh sách hóa đơn
         var pnlInvoices = UiHelper.CreateCard(new Padding(12));
@@ -257,8 +267,8 @@ public class UcQuanLyHoaDon : UserControl
         _dgvChiTiet.BringToFront();
         rightLayout.Controls.Add(pnlDetails, 0, 1);
 
-        split.Panel2.Controls.Add(rightLayout);
-        Controls.Add(split);
+        mainColumns.Controls.Add(rightLayout, 1, 0);
+        Controls.Add(mainColumns);
     }
 
     private static void AddRow(TableLayoutPanel grid, int row, string label, Control ctrl)

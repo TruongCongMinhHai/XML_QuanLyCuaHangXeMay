@@ -209,7 +209,7 @@ public class UcTimKiemXslt : UserControl
         pnlTop.Controls.Add(_lblXPathUsed);
         layout.Controls.Add(pnlTop, 0, 0);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 560, BackColor = UiHelper.PageBg };
+        var split = CreateEqualSplit(0.55);
         var cardGrid = UiHelper.CreateCard(new Padding(10));
         cardGrid.Dock = DockStyle.Fill;
 
@@ -284,7 +284,7 @@ public class UcTimKiemXslt : UserControl
         pnlBar.Controls.Add(flowBar);
         layout.Controls.Add(pnlBar, 0, 0);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 470, BackColor = UiHelper.PageBg };
+        var split = CreateEqualSplit(0.50);
         var cardLeft = UiHelper.CreateCard(new Padding(10));
         cardLeft.Dock = DockStyle.Fill;
         _dgvXsd.Dock = DockStyle.Fill;
@@ -443,7 +443,7 @@ public class UcTimKiemXslt : UserControl
         pnlTop.Controls.Add(flow);
         layout.Controls.Add(pnlTop, 0, 0);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 540, BackColor = UiHelper.PageBg };
+        var split = CreateEqualSplit(0.55);
         var cardLeft = UiHelper.CreateCard(new Padding(10));
         cardLeft.Dock = DockStyle.Fill;
         _dgvRss.Dock = DockStyle.Fill;
@@ -467,6 +467,28 @@ public class UcTimKiemXslt : UserControl
         layout.Controls.Add(split, 0, 1);
         page.Controls.Add(layout);
         return page;
+    }
+
+    private static SplitContainer CreateEqualSplit(double leftRatio)
+    {
+        var split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Vertical,
+            SplitterWidth = 8,
+            BackColor = UiHelper.PageBg
+        };
+        bool initialized = false;
+        split.SizeChanged += (_, _) =>
+        {
+            if (!initialized && split.Width > 200)
+            {
+                initialized = true;
+                int dist = (int)(split.Width * leftRatio);
+                split.SplitterDistance = Math.Clamp(dist, split.Panel1MinSize, split.Width - split.Panel2MinSize - split.SplitterWidth);
+            }
+        };
+        return split;
     }
 
     private static Label MakeBoldLabel(string text) => new()
