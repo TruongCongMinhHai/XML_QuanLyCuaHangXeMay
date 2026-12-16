@@ -52,6 +52,11 @@ public class UcQuanLyKhachHang : UserControl
         _txtMaKH.BackColor = Color.FromArgb(241, 245, 249);
         _txtMaKH.TabStop = false;
 
+        _txtHoTen.MaxLength = 100;
+        _txtCCCD.MaxLength = 12;
+        _txtSDT.MaxLength = 11;
+        _txtDiaChi.MaxLength = 200;
+
         AddField(grid, 0, 0, "Mã KH (tự động):", _txtMaKH);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "CCCD (*):", _txtCCCD);
@@ -170,9 +175,15 @@ public class UcQuanLyKhachHang : UserControl
             MessageBox.Show("Vui lòng nhập họ tên khách hàng.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtCCCD.Text.Trim(), @"^[0-9]{9,12}$"))
+        string cccd = _txtCCCD.Text.Trim();
+        if (!Regex.IsMatch(cccd, @"^[0-9]{9,12}$"))
         {
             MessageBox.Show("Số CCCD/CMND phải gồm từ 9 đến 12 chữ số.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.CCCD.Equals(cccd, StringComparison.OrdinalIgnoreCase) && !x.MaKH.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số CCCD '{cccd}' đã tồn tại ở khách hàng khác!", "Trùng CCCD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))

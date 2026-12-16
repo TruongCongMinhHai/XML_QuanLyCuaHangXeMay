@@ -73,6 +73,12 @@ public class UcQuanLyXeMay : UserControl
 
         _cboHangSX.Items.AddRange(new object[] { "Honda", "Yamaha", "Suzuki", "Piaggio", "VinFast", "SYM", "Kawasaki" });
         _cboLoaiXe.Items.AddRange(new object[] { "Xe tay ga", "Xe số", "Xe côn tay", "Xe điện", "Xe phân khối lớn" });
+        _cboLoaiXe.SelectedIndexChanged += (_, _) => SyncEngineFieldByBikeType();
+        _cboLoaiXe.TextChanged += (_, _) => SyncEngineFieldByBikeType();
+
+        _txtTenXe.MaxLength = 150;
+        _txtMauSac.MaxLength = 50;
+        _txtMoTa.MaxLength = 300;
 
         _numCC.Minimum = 0; _numCC.Maximum = 2500; _numCC.Value = 125;
         _numNamSX.Minimum = 2000; _numNamSX.Maximum = DateTime.Now.Year; _numNamSX.Value = DateTime.Now.Year;
@@ -318,6 +324,12 @@ public class UcQuanLyXeMay : UserControl
             MessageBox.Show($"Năm sản xuất phải từ 2000 đến năm hiện tại ({currentYear}).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
+        bool isElectric = string.Equals(_cboLoaiXe.Text.Trim(), "Xe điện", StringComparison.OrdinalIgnoreCase);
+        if (!isElectric && (int)_numCC.Value < 50)
+        {
+            MessageBox.Show("Xe máy sử dụng động cơ xăng phải có dung tích từ 50 cc trở lên (chỉ Xe điện mới để 0 cc).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         bool exists = _xmlService.ExistsByKey("XeMay", "MaXe", maXe);
         if (!isUpdate && exists)
@@ -355,6 +367,21 @@ public class UcQuanLyXeMay : UserControl
         MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         LoadData();
         ResetForm();
+    }
+
+    private void SyncEngineFieldByBikeType()
+    {
+        bool isElectric = string.Equals(_cboLoaiXe.Text.Trim(), "Xe điện", StringComparison.OrdinalIgnoreCase);
+        if (isElectric)
+        {
+            _numCC.Value = 0;
+            _numCC.Enabled = false;
+        }
+        else
+        {
+            _numCC.Enabled = true;
+            if (_numCC.Value == 0) _numCC.Value = 125;
+        }
     }
 
     private void HandleDelete()

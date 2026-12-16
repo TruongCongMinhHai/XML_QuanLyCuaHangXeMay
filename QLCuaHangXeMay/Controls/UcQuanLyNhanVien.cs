@@ -56,6 +56,11 @@ public class UcQuanLyNhanVien : UserControl
         _txtMaNV.BackColor = Color.FromArgb(241, 245, 249);
         _txtMaNV.TabStop = false;
 
+        _txtHoTen.MaxLength = 100;
+        _txtDiaChi.MaxLength = 200;
+        _txtSDT.MaxLength = 11;
+        _txtEmail.MaxLength = 100;
+
         AddField(grid, 0, 0, "Mã NV (tự động):", _txtMaNV);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "Chức vụ:", _cboChucVu);
@@ -181,9 +186,15 @@ public class UcQuanLyNhanVien : UserControl
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, gồm 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        string email = _txtEmail.Text.Trim();
+        if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
             MessageBox.Show("Địa chỉ Email không hợp lệ.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.Email.Equals(email, StringComparison.OrdinalIgnoreCase) && !x.MaNV.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Email '{email}' đã được sử dụng cho nhân viên khác!", "Trùng Email", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 

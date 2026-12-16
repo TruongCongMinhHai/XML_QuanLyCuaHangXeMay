@@ -91,8 +91,12 @@ public class UcQuanLyHoaDon : UserControl
         _txtMaHD.TabStop = false;
         _cboKhachHang.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboNhanVien.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboNhanVien.Enabled = AppSession.IsAdmin;
         _dtpNgayLap.Format = DateTimePickerFormat.Custom;
         _dtpNgayLap.CustomFormat = "yyyy-MM-dd";
+        _dtpNgayLap.MinDate = new DateTime(2000, 1, 1);
+        _dtpNgayLap.MaxDate = DateTime.Today;
+        _txtGhiChu.MaxLength = 250;
 
         AddRow(infoGrid, 0, "Mã hóa đơn:", _txtMaHD);
         AddRow(infoGrid, 1, "Khách hàng:", _cboKhachHang);
@@ -346,6 +350,12 @@ public class UcQuanLyHoaDon : UserControl
         var bike = _bikes.FirstOrDefault(b => b.MaXe == maXe);
         if (bike == null) return;
 
+        if (bike.SoLuongTon <= 0)
+        {
+            MessageBox.Show($"Xe '{bike.TenXe}' hiện đã hết hàng (tồn kho = 0)!", "Hết hàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         int qty = (int)_numSoLuong.Value;
         var existing = _cart.FirstOrDefault(c => c.MaXe == maXe);
         int totalQty = (existing?.SoLuong ?? 0) + qty;
@@ -401,6 +411,12 @@ public class UcQuanLyHoaDon : UserControl
         if (string.IsNullOrEmpty(maKH) || string.IsNullOrEmpty(maNV))
         {
             MessageBox.Show("Vui lòng chọn Khách hàng và Nhân viên lập hóa đơn.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (_dtpNgayLap.Value.Date > DateTime.Today)
+        {
+            MessageBox.Show("Ngày lập hóa đơn không được lớn hơn ngày hiện tại.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 

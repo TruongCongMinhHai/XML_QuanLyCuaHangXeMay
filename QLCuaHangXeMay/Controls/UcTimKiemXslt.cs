@@ -82,14 +82,25 @@ public class UcTimKiemXslt : UserControl
 
         _cboTable.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboTable.Width = 150;
-        _cboTable.Items.AddRange(XmlPaths.AllTables.Cast<object>().ToArray());
-        _cboTable.SelectedIndex = 3; // XeMay mặc định
+        var allowedTables = AppSession.IsAdmin
+            ? XmlPaths.AllTables
+            : new[] { "XeMay", "KhachHang", "HoaDon", "CTHoaDon" };
+        _cboTable.Items.AddRange(allowedTables.Cast<object>().ToArray());
+        _cboTable.SelectedItem = "XeMay";
         _cboTable.SelectedIndexChanged += (_, _) => RunXPathSearch();
         flow.Controls.Add(_cboTable);
 
         flow.Controls.Add(new Label { Text = "   Từ khóa:", AutoSize = true, Padding = new Padding(6, 7, 6, 0), Font = UiHelper.FontBold });
         _txtKeyword.Width = 220;
         _txtKeyword.PlaceholderText = "Để trống = hiện toàn bộ...";
+        _txtKeyword.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                RunXPathSearch();
+            }
+        };
         flow.Controls.Add(_txtKeyword);
 
         var btnXPath = UiHelper.CreateButton("Tìm bằng XPath", UiHelper.Primary, 130, 32);
@@ -356,6 +367,9 @@ public class UcTimKiemXslt : UserControl
 
     // ==================== HANDLERS ====================
 
+    private const string ViUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬĐÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ";
+    private const string ViLower = "abcdefghijklmnopqrstuvwxyzàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ";
+
     private void RunXPathSearch()
     {
         string table = _cboTable.SelectedItem?.ToString() ?? "XeMay";
@@ -364,8 +378,8 @@ public class UcTimKiemXslt : UserControl
         string predicate = string.Empty;
         if (!string.IsNullOrEmpty(kw))
         {
-            string lit = XmlDataService.EscapeXPathLiteral(kw.ToLowerInvariant());
-            string trans = "translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')";
+            string lit = XmlDataService.EscapeXPathLiteral(kw.ToLower(new System.Globalization.CultureInfo("vi-VN")));
+            string trans = $"translate(., '{ViUpper}', '{ViLower}')";
             predicate = $"contains({trans}, {lit})";
         }
 
