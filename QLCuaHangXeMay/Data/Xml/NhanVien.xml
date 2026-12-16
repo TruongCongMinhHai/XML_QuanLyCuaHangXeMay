@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <NhanVien>
+    <MaNV>NV001</MaNV>
+    <HoTen>Nguyễn Văn Minh</HoTen>
+    <ChucVu>Quản lý cửa hàng</ChucVu>
+    <DiaChi>48 Cao Thắng, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0905111222</SDT>
+    <Email>minh.nv@xemaydanang.vn</Email>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV002</MaNV>
+    <HoTen>Trần Thị Lan Anh</HoTen>
+    <ChucVu>Nhân viên bán hàng</ChucVu>
+    <DiaChi>120 Nguyễn Văn Linh, Đà Nẵng</DiaChi>
+    <SDT>0905222333</SDT>
+    <Email>lananh.tt@xemaydanang.vn</Email>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV003</MaNV>
+    <HoTen>Lê Hoàng Phúc</HoTen>
+    <ChucVu>Nhân viên bán hàng</ChucVu>
+    <DiaChi>75 Điện Biên Phủ, Thanh Khê, Đà Nẵng</DiaChi>
+    <SDT>0905333444</SDT>
+    <Email>phuc.lh@xemaydanang.vn</Email>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV004</MaNV>
+    <HoTen>Phạm Quốc Bảo</HoTen>
+    <ChucVu>Kỹ thuật viên</ChucVu>
+    <DiaChi>210 Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</DiaChi>
+    <SDT>0905444555</SDT>
+    <Email>bao.pq@xemaydanang.vn</Email>
+  </NhanVien>
+</NewDataSet>

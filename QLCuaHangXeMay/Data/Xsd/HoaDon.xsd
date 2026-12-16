@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="HoaDon" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHD">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="HD[0-9]{3,}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="MaNV">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="NV[0-9]{3,}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="MaKH">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="KH[0-9]{3,}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="NgayLap" type="xs:date"/>
+              <xs:element name="TongTien">
+                <xs:simpleType>
+                  <xs:restriction base="xs:decimal">
+                    <xs:minInclusive value="0"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="GhiChu" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="PK_HoaDon">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaHD"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

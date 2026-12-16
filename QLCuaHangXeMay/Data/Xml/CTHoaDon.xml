@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <CTHoaDon>
+    <MaHD>HD001</MaHD>
+    <MaXe>XE001</MaXe>
+    <SoLuong>1</SoLuong>
+    <DonGia>32500000</DonGia>
+    <ThanhTien>32500000</ThanhTien>
+  </CTHoaDon>
+  <CTHoaDon>
+    <MaHD>HD002</MaHD>
+    <MaXe>XE002</MaXe>
+    <SoLuong>1</SoLuong>
+    <DonGia>102500000</DonGia>
+    <ThanhTien>102500000</ThanhTien>
+  </CTHoaDon>
+  <CTHoaDon>
+    <MaHD>HD003</MaHD>
+    <MaXe>XE005</MaXe>
+    <SoLuong>1</SoLuong>
+    <DonGia>54000000</DonGia>
+    <ThanhTien>54000000</ThanhTien>
+  </CTHoaDon>
+  <CTHoaDon>
+    <MaHD>HD003</MaHD>
+    <MaXe>XE004</MaXe>
+    <SoLuong>1</SoLuong>
+    <DonGia>18900000</DonGia>
+    <ThanhTien>18900000</ThanhTien>
+  </CTHoaDon>
+</NewDataSet>

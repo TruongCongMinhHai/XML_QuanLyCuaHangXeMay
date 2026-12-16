@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <KhachHang>
+    <MaKH>KH001</MaKH>
+    <HoTen>Đặng Quang Huy</HoTen>
+    <CCCD>048098001234</CCCD>
+    <DiaChi>15 Lê Duẩn, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0914100200</SDT>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH002</MaKH>
+    <HoTen>Võ Thị Mỹ Linh</HoTen>
+    <CCCD>048199005678</CCCD>
+    <DiaChi>88 Ngô Quyền, Sơn Trà, Đà Nẵng</DiaChi>
+    <SDT>0914200300</SDT>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH003</MaKH>
+    <HoTen>Huỳnh Tấn Phát</HoTen>
+    <CCCD>048095009012</CCCD>
+    <DiaChi>32 Phan Châu Trinh, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0914300400</SDT>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH004</MaKH>
+    <HoTen>Ngô Thị Thanh Thảo</HoTen>
+    <CCCD>048201003456</CCCD>
+    <DiaChi>64 Nguyễn Hữu Thọ, Cẩm Lệ, Đà Nẵng</DiaChi>
+    <SDT>0914400500</SDT>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH005</MaKH>
+    <HoTen>Bùi Đức Anh</HoTen>
+    <CCCD>048097007890</CCCD>
+    <DiaChi>19 Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng</DiaChi>
+    <SDT>0914500600</SDT>
+  </KhachHang>
+</NewDataSet>

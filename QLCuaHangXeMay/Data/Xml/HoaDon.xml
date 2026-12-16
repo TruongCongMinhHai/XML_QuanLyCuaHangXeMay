@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <HoaDon>
+    <MaHD>HD001</MaHD>
+    <MaNV>NV002</MaNV>
+    <MaKH>KH001</MaKH>
+    <NgayLap>2026-12-01</NgayLap>
+    <TongTien>32500000</TongTien>
+    <GhiChu>Khách thanh toán chuyển khoản, tặng 2 mũ bảo hiểm</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD002</MaHD>
+    <MaNV>NV002</MaNV>
+    <MaKH>KH002</MaKH>
+    <NgayLap>2026-12-05</NgayLap>
+    <TongTien>102500000</TongTien>
+    <GhiChu>Khách mua trọn gói bao biển số Đà Nẵng</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD003</MaHD>
+    <MaNV>NV003</MaNV>
+    <MaKH>KH003</MaKH>
+    <NgayLap>2026-12-10</NgayLap>
+    <TongTien>72900000</TongTien>
+    <GhiChu>Mua 2 xe cho gia đình (1 Exciter + 1 Wave Alpha)</GhiChu>
+  </HoaDon>
+</NewDataSet>
