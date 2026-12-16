@@ -182,9 +182,15 @@ public class UcQuanLyNhanVien : UserControl
             MessageBox.Show("Vui lòng nhập họ tên nhân viên.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))
+        string sdt = _txtSDT.Text.Trim();
+        if (!Regex.IsMatch(sdt, @"^0[0-9]{9,10}$"))
         {
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, gồm 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.SDT.Equals(sdt, StringComparison.OrdinalIgnoreCase) && !x.MaNV.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số điện thoại '{sdt}' đã được sử dụng cho nhân viên khác!", "Trùng số điện thoại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         string email = _txtEmail.Text.Trim();

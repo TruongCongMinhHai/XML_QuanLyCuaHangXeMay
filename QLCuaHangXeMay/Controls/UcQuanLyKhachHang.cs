@@ -77,6 +77,7 @@ public class UcQuanLyKhachHang : UserControl
         btnAdd.Click += (_, _) => HandleSave(false);
         btnUpdate.Click += (_, _) => HandleSave(true);
         btnDelete.Click += (_, _) => HandleDelete();
+        btnDelete.Enabled = AppSession.IsAdmin;
         btnReset.Click += (_, _) => ResetForm();
 
         flowBtn.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnReset });
@@ -187,9 +188,15 @@ public class UcQuanLyKhachHang : UserControl
             MessageBox.Show($"Số CCCD '{cccd}' đã tồn tại ở khách hàng khác!", "Trùng CCCD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))
+        string sdt = _txtSDT.Text.Trim();
+        if (!Regex.IsMatch(sdt, @"^0[0-9]{9,10}$"))
         {
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.SDT.Equals(sdt, StringComparison.OrdinalIgnoreCase) && !x.MaKH.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số điện thoại '{sdt}' đã tồn tại ở khách hàng khác!", "Trùng số điện thoại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 

@@ -56,12 +56,22 @@ public class UcQuanLyTaiKhoan : UserControl
 
         _txtUsername.MaxLength = 50;
         _txtPassword.MaxLength = 100;
+        _txtPassword.UseSystemPasswordChar = true;
 
         AddField(grid, 0, 0, "Tên đăng nhập:", _txtUsername);
         AddField(grid, 0, 2, "Mật khẩu:", _txtPassword);
         AddField(grid, 1, 0, "Quyền hạn:", _cboQuyen);
         AddField(grid, 1, 2, "Nhân viên:", _cboNhanVien);
         AddField(grid, 2, 0, "Trạng thái:", _cboTrangThai);
+        var chkShowPass = new CheckBox
+        {
+            Text = "Hiện mật khẩu",
+            AutoSize = true,
+            Dock = DockStyle.Left,
+            Margin = new Padding(0, 8, 0, 0)
+        };
+        chkShowPass.CheckedChanged += (_, _) => _txtPassword.UseSystemPasswordChar = !chkShowPass.Checked;
+        grid.Controls.Add(chkShowPass, 3, 2);
         pnlForm.Controls.Add(grid);
 
         var flowBtn = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 6, 0, 0) };
@@ -181,6 +191,14 @@ public class UcQuanLyTaiKhoan : UserControl
             MessageBox.Show("Vui lòng chọn nhân viên sở hữu tài khoản.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
+        var otherAccount = _accounts.FirstOrDefault(a =>
+            a.MaNV.Equals(maNV, StringComparison.OrdinalIgnoreCase) &&
+            !a.TenDangNhap.Equals(user, StringComparison.OrdinalIgnoreCase));
+        if (otherAccount != null)
+        {
+            MessageBox.Show($"Nhân viên {maNV} đã có tài khoản '{otherAccount.TenDangNhap}'. Mỗi nhân viên chỉ được cấp 1 tài khoản.", "Trùng nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         bool exists = _xmlService.ExistsByKey("TaiKhoan", "TenDangNhap", user);
         if (!isUpdate && exists)
@@ -204,6 +222,8 @@ public class UcQuanLyTaiKhoan : UserControl
         };
 
         _xmlService.SaveTaiKhoan(tk, isUpdate);
+        if (isUpdate && string.Equals(user, AppSession.CurrentAccount?.TenDangNhap, StringComparison.OrdinalIgnoreCase))
+            AppSession.SignIn(tk, _xmlService.GetNhanVienByMa(tk.MaNV));
         var check = _validator.ValidateTable("TaiKhoan");
         string msg = isUpdate ? $"Đã cập nhật tài khoản '{user}'." : $"Đã tạo tài khoản '{user}'.";
         if (!check.IsValid) msg += "\nCảnh báo XSD: " + string.Join("; ", check.Errors);

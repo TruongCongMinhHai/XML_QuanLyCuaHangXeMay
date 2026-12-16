@@ -243,6 +243,11 @@ public class UcQuanLyHoaDon : UserControl
         {
             if (e.RowIndex >= 0) ShowInvoiceDetails(e.RowIndex);
         };
+        _dgvHoaDon.SelectionChanged += (_, _) =>
+        {
+            if (_dgvHoaDon.CurrentRow != null && _dgvHoaDon.CurrentRow.Index >= 0)
+                ShowInvoiceDetails(_dgvHoaDon.CurrentRow.Index);
+        };
 
         pnlInvoices.Controls.Add(_dgvHoaDon);
         pnlInvoices.Controls.Add(topInvBar);
@@ -367,7 +372,7 @@ public class UcQuanLyHoaDon : UserControl
 
     private void ResetNewInvoice()
     {
-        _txtMaHD.Text = _xmlService.GenerateNextId("HoaDon", "MaHD", "HD");
+        _txtMaHD.Text = _xmlService.GenerateSequentialId("HoaDon", "MaHD", "HD");
         _dtpNgayLap.Value = DateTime.Today;
         _txtGhiChu.Text = string.Empty;
         _numSoLuong.Value = 1;
@@ -449,6 +454,19 @@ public class UcQuanLyHoaDon : UserControl
         {
             MessageBox.Show("Ngày lập hóa đơn không được lớn hơn ngày hiện tại.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
+        }
+
+        // Kiểm tra lại tồn kho thực tế từ XeMay.xml ngay trước khi lưu để đảm bảo không âm kho
+        foreach (var item in _cart)
+        {
+            var latestBike = _xmlService.GetXeMayByMa(item.MaXe);
+            if (latestBike == null || latestBike.SoLuongTon < item.SoLuong)
+            {
+                int avail = latestBike?.SoLuongTon ?? 0;
+                MessageBox.Show($"Xe '{item.TenXe}' chỉ còn tồn {avail} chiếc trong kho, không đủ bán {item.SoLuong} chiếc!", "Không đủ tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ReloadMasterData();
+                return;
+            }
         }
 
         var hd = new HoaDon

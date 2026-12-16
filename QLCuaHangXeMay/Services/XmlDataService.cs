@@ -102,6 +102,28 @@ public class XmlDataService
         return $"{prefix}{next:D3}";
     }
 
+    /// <summary>
+    /// Sinh mã tăng dần liên tục (max + 1), KHÔNG tái sử dụng mã đã xóa.
+    /// Dùng cho chứng từ như Hóa đơn để đảm bảo tính truy vết (số hóa đơn không bao giờ lặp lại).
+    /// </summary>
+    public string GenerateSequentialId(string tableName, string keyField, string prefix)
+    {
+        var doc = LoadDocument(tableName);
+        var nodes = doc.SelectNodes($"/NewDataSet/{tableName}/{keyField}");
+        int max = 0;
+        if (nodes != null)
+        {
+            foreach (XmlNode node in nodes)
+            {
+                string text = node.InnerText.Trim();
+                if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(text[prefix.Length..], out int num) && num > max)
+                    max = num;
+            }
+        }
+        return $"{prefix}{max + 1:D3}";
+    }
+
     public void InsertRecord(string tableName, Dictionary<string, string> fields, string? orderByKeyField = null)
     {
         var doc = LoadDocument(tableName);
