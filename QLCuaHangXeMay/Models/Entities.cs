@@ -83,6 +83,8 @@ public class DbConfig
 public class ValidationResultItem
 {
     public string TableName { get; set; } = string.Empty;
+    public string XmlFileName { get; set; } = string.Empty;
+    public string XsdFileName { get; set; } = string.Empty;
     public bool IsValid { get; set; }
     public List<string> Errors { get; set; } = new();
     public string Summary => IsValid ? "Hợp lệ (0 lỗi)" : $"Không hợp lệ ({Errors.Count} lỗi)";

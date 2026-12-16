@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FILE MAU TEST TC-06: Co tinh sai dinh dang MaXe, SoLuongTon am va GiaBan la chuoi 'abc' -->
+<NewDataSet>
+  <XeMay>
+    <MaXe>SAI01</MaXe>
+    <TenXe>Honda SH Test Loi Kieu Du Lieu</TenXe>
+    <HangSX>Honda</HangSX>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <MauSac>Đỏ đen</MauSac>
+    <DungTichCC>160</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>-5</SoLuongTon>
+    <GiaBan>abc</GiaBan>
+    <MoTa>File test kiểm tra XmlSchemaSet bắt lỗi sai kiểu và miền giá trị.</MoTa>
+  </XeMay>
+</NewDataSet>

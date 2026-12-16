@@ -20,6 +20,7 @@ public class UcTimKiemXslt : UserControl
     private readonly TextBox _txtRawXml = new();
 
     // Tab 2: XSD Validation
+    private readonly ComboBox _cboXsdSchema = new();
     private readonly DataGridView _dgvXsd = new();
     private readonly TextBox _txtXsdDetail = new();
 
@@ -148,9 +149,24 @@ public class UcTimKiemXslt : UserControl
         var pnlBar = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
         pnlBar.Dock = DockStyle.Fill;
         pnlBar.Margin = new Padding(0, 0, 0, 10);
-        var btnCheckAll = UiHelper.CreateButton("Kiểm tra toàn bộ 6 bảng XML với XSD", UiHelper.Primary, 270, 34);
+        var flowBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        var btnCheckAll = UiHelper.CreateButton("Kiểm tra 6 bảng XML với XSD", UiHelper.Primary, 230, 34);
         btnCheckAll.Click += (_, _) => RunValidateAllXsd();
-        pnlBar.Controls.Add(btnCheckAll);
+        flowBar.Controls.Add(btnCheckAll);
+
+        flowBar.Controls.Add(new Label { Text = "   Lược đồ XSD:", AutoSize = true, Padding = new Padding(8, 8, 6, 0), Font = UiHelper.FontBold });
+        _cboXsdSchema.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboXsdSchema.Width = 125;
+        _cboXsdSchema.Margin = new Padding(0, 4, 8, 0);
+        _cboXsdSchema.Items.AddRange(XmlPaths.SyncInsertOrder.Cast<object>().ToArray());
+        _cboXsdSchema.SelectedItem = "XeMay";
+        flowBar.Controls.Add(_cboXsdSchema);
+
+        var btnTestCustom = UiHelper.CreateButton("Test tệp XML tùy chọn (Bắt lỗi XSD)...", UiHelper.Warning, 275, 34);
+        btnTestCustom.Click += (_, _) => HandleValidateCustomXmlFile();
+        flowBar.Controls.Add(btnTestCustom);
+
+        pnlBar.Controls.Add(flowBar);
         layout.Controls.Add(pnlBar, 0, 0);
 
         var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 470, BackColor = UiHelper.PageBg };
@@ -159,6 +175,7 @@ public class UcTimKiemXslt : UserControl
         _dgvXsd.Dock = DockStyle.Fill;
         UiHelper.StyleGrid(_dgvXsd);
         _dgvXsd.CellClick += (_, e) => { if (e.RowIndex >= 0) ShowXsdSchemaAndErrors(e.RowIndex); };
+        _dgvXsd.DataBindingComplete += (_, _) => HighlightXsdGridRows();
         cardLeft.Controls.Add(_dgvXsd);
         split.Panel1.Controls.Add(cardLeft);
 
@@ -229,7 +246,7 @@ public class UcTimKiemXslt : UserControl
 
         var lblNote = new Label
         {
-            Text = "Lưu ý: Chạy script Database/QLCuaHangXeMay.sql trong SSMS trước khi đồng bộ. Cấu hình được lưu tại Data/Config/DbConfig.xml.",
+            Text = "Thứ tự khóa ngoại 3 tầng: Tầng 1 (NhanVien, KhachHang, XeMay) → Tầng 2 (TaiKhoan, HoaDon) → Tầng 3 (CTHoaDon). Tự động kiểm tra XSD & Rollback nếu lỗi.",
             ForeColor = UiHelper.TextMuted,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft
@@ -386,8 +403,8 @@ public class UcTimKiemXslt : UserControl
         _dgvXsd.DataSource = _lastValidation.Select(v => new
         {
             Bang = v.TableName,
-            FileXML = $"{v.TableName}.xml",
-            FileXSD = $"{v.TableName}.xsd",
+            FileXML = v.XmlFileName,
+            FileXSD = v.XsdFileName,
             KetQua = v.Summary
         }).ToList();
 
@@ -395,20 +412,68 @@ public class UcTimKiemXslt : UserControl
             ShowXsdSchemaAndErrors(0);
     }
 
+    private void HighlightXsdGridRows()
+    {
+        for (int i = 0; i < _dgvXsd.Rows.Count && i < _lastValidation.Count; i++)
+        {
+            bool ok = _lastValidation[i].IsValid;
+            var row = _dgvXsd.Rows[i];
+            row.Cells["KetQua"].Style.ForeColor = ok ? UiHelper.Success : UiHelper.Danger;
+            row.Cells["KetQua"].Style.Font = UiHelper.FontBold;
+            if (!ok)
+                row.DefaultCellStyle.BackColor = Color.FromArgb(254, 242, 242);
+        }
+    }
+
+    private void HandleValidateCustomXmlFile()
+    {
+        string table = _cboXsdSchema.SelectedItem?.ToString() ?? "XeMay";
+        using var ofd = new OpenFileDialog
+        {
+            Title = $"Chọn tệp XML cần kiểm tra đối chiếu với {table}.xsd",
+            Filter = "XML Files (*.xml)|*.xml|All Files (*.*)|*.*",
+            InitialDirectory = Directory.Exists(XmlPaths.TestSampleDir) ? XmlPaths.TestSampleDir : XmlPaths.XmlDir
+        };
+        if (ofd.ShowDialog() != DialogResult.OK) return;
+
+        string xsdPath = XmlPaths.GetXsdPath(table);
+        var result = _validator.ValidateFileAgainstSchema(table, ofd.FileName, xsdPath);
+        _lastValidation = new List<ValidationResultItem> { result };
+        _dgvXsd.DataSource = new[]
+        {
+            new
+            {
+                Bang = result.TableName,
+                FileXML = result.XmlFileName,
+                FileXSD = result.XsdFileName,
+                KetQua = result.Summary
+            }
+        }.ToList();
+        ShowXsdSchemaAndErrors(0);
+
+        MessageBox.Show(
+            result.IsValid
+                ? $"Tệp '{result.XmlFileName}' HỢP LỆ 100% theo lược đồ {result.XsdFileName}!"
+                : $"Tệp '{result.XmlFileName}' KHÔNG HỢP LỆ ({result.Errors.Count} lỗi):\n\n" + string.Join("\n", result.Errors),
+            result.IsValid ? "Kiểm tra XSD: PASS" : "Kiểm tra XSD: PHÁT HIỆN LỖI",
+            MessageBoxButtons.OK,
+            result.IsValid ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    }
+
     private void ShowXsdSchemaAndErrors(int rowIndex)
     {
         if (rowIndex < 0 || rowIndex >= _lastValidation.Count) return;
         var item = _lastValidation[rowIndex];
         var sb = new StringBuilder();
-        sb.AppendLine($"=== KẾT QUẢ KIỂM TRA XSD: {item.TableName}.xml ===");
+        sb.AppendLine($"=== KẾT QUẢ KIỂM TRA XSD: {item.XmlFileName} ↔ {item.XsdFileName} ===");
         sb.AppendLine($"Trạng thái: {item.Summary}");
         if (item.Errors.Count > 0)
         {
-            sb.AppendLine("Danh sách lỗi:");
+            sb.AppendLine("Danh sách lỗi chi tiết (Tên file / Dòng / Cột):");
             foreach (string err in item.Errors) sb.AppendLine("  - " + err);
         }
         sb.AppendLine();
-        sb.AppendLine($"=== NỘI DUNG LƯỢC ĐỒ {item.TableName}.xsd ===");
+        sb.AppendLine($"=== NỘI DUNG LƯỢC ĐỒ {item.XsdFileName} ===");
         string xsdPath = XmlPaths.GetXsdPath(item.TableName);
         sb.AppendLine(File.Exists(xsdPath) ? File.ReadAllText(xsdPath, Encoding.UTF8) : "(Không tìm thấy file XSD)");
         _txtXsdDetail.Text = sb.ToString();
@@ -451,13 +516,21 @@ public class UcTimKiemXslt : UserControl
         _dbService.SaveConfig(cfg);
         try
         {
-            var counts = _dbService.ExportAllFromSqlToXml(cfg);
-            AppendSyncLog("Xuất dữ liệu SQL Server → XML thành công:");
-            foreach (var kv in counts)
+            var syncRes = _dbService.ExportAllFromSqlToXmlWithVerify(cfg);
+            AppendSyncLog("Xuất dữ liệu SQL Server → XML thành công (định dạng UTF-8):");
+            foreach (var kv in syncRes.TableCounts)
                 AppendSyncLog($"  - {kv.Key}.xml: {kv.Value} bản ghi");
+
+            int validCount = syncRes.ValidationResults.Count(v => v.IsValid);
+            AppendSyncLog($"Kiểm chứng XSD sau khi xuất: {validCount}/{syncRes.ValidationResults.Count} bảng hợp lệ.");
             RunValidateAllXsd();
             RunXPathSearch();
-            MessageBox.Show("Đã xuất toàn bộ 6 bảng từ SQL Server sang XML thành công!", "SQL → XML", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            MessageBox.Show(
+                $"Đã xuất toàn bộ 6 bảng từ SQL Server sang XML thành công!\nKiểm tra XSD: {validCount}/{syncRes.ValidationResults.Count} bảng hợp lệ.",
+                "SQL → XML",
+                MessageBoxButtons.OK,
+                syncRes.AllXsdValid ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
@@ -470,22 +543,27 @@ public class UcTimKiemXslt : UserControl
     {
         var cfg = ReadDbConfigFromUi();
         _dbService.SaveConfig(cfg);
-        if (MessageBox.Show("Thao tác này sẽ cập nhật toàn bộ 6 bảng trên SQL Server theo dữ liệu XML hiện tại. Tiếp tục?",
-            "Xác nhận đồng bộ XML → SQL Server", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (MessageBox.Show(
+            "Hệ thống sẽ kiểm tra hợp lệ XSD 6 bảng trước, sau đó đồng bộ theo thứ tự khóa ngoại 3 tầng trong 1 SqlTransaction (tự Rollback nếu lỗi).\nTiếp tục?",
+            "Xác nhận đồng bộ XML → SQL Server",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         try
         {
-            var counts = _dbService.SyncAllXmlToSql(cfg);
-            AppendSyncLog("Cập nhật dữ liệu XML → SQL Server thành công:");
-            foreach (var kv in counts)
+            var syncRes = _dbService.SyncAllXmlToSqlStrict(cfg);
+            AppendSyncLog("Kiểm tra XSD 6/6 bảng PASS. Đồng bộ XML → SQL Server thành công (Commit Transaction):");
+            foreach (var kv in syncRes.TableCounts)
                 AppendSyncLog($"  - dbo.{kv.Key}: {kv.Value} bản ghi");
-            MessageBox.Show("Đã đồng bộ toàn bộ 6 bảng từ XML lên SQL Server thành công!", "XML → SQL", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Đã đồng bộ toàn bộ 6 bảng từ XML lên SQL Server thành công (qua kiểm tra XSD & FK 3 tầng)!", "XML → SQL", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            AppendSyncLog("LỖI XML → SQL: " + ex.Message);
-            MessageBox.Show($"Lỗi đồng bộ XML → SQL:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            AppendSyncLog("ĐỒNG BỘ XML → SQL BỊ CHẶN / ROLLBACK:");
+            AppendSyncLog(ex.Message);
+            RunValidateAllXsd();
+            MessageBox.Show(ex.Message, "Chặn đồng bộ / Rollback an toàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

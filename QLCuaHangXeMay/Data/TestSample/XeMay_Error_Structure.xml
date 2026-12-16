@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FILE MAU TEST TC-07: Co tinh thieu the bat buoc <TenXe> va dao thu tu <LoaiXe> truoc <HangSX> -->
+<NewDataSet>
+  <XeMay>
+    <MaXe>XE999</MaXe>
+    <LoaiXe>Xe tay ga</LoaiXe>
+    <HangSX>Honda</HangSX>
+    <MauSac>Trắng</MauSac>
+    <DungTichCC>125</DungTichCC>
+    <NamSX>2025</NamSX>
+    <SoLuongTon>3</SoLuongTon>
+    <GiaBan>42000000</GiaBan>
+    <MoTa>File test kiểm tra XmlSchemaSet bắt lỗi thiếu thẻ bắt buộc và sai thứ tự xs:sequence.</MoTa>
+  </XeMay>
+</NewDataSet>

@@ -1,19 +1,28 @@
 using System.Data;
 using System.Globalization;
-using System.Text;
 using System.Xml;
 using Microsoft.Data.SqlClient;
 using QLCuaHangXeMay.Models;
 
 namespace QLCuaHangXeMay.Services;
 
+public class SyncOperationResult
+{
+    public Dictionary<string, int> TableCounts { get; set; } = new();
+    public List<ValidationResultItem> ValidationResults { get; set; } = new();
+    public bool AllXsdValid => ValidationResults.All(v => v.IsValid);
+}
+
 /// <summary>
-/// Dịch vụ đồng bộ dữ liệu hai chiều giữa Microsoft SQL Server và các tệp XML.
-/// Lưu cấu hình kết nối tại Data/Config/DbConfig.xml.
+/// Dịch vụ đồng bộ dữ liệu hai chiều giữa Microsoft SQL Server và 6 tệp XML.
+/// - Chiều XML -> SQL Server: Bắt buộc kiểm tra XSD 6 bảng trước, sau đó đồng bộ theo thứ tự khóa ngoại 3 tầng
+///   trong 1 SqlTransaction có cơ chế Rollback tự động nếu gặp lỗi.
+/// - Chiều SQL Server -> XML: Xuất UTF-8 chuẩn và tự động kiểm chứng lại bằng XSD sau khi xuất.
 /// </summary>
 public class DatabaseSyncService
 {
     private readonly XmlDataService _xmlService = new();
+    private readonly XmlValidatorService _validator = new();
 
     public DbConfig LoadConfig()
     {
@@ -37,7 +46,7 @@ public class DatabaseSyncService
         }
         catch
         {
-            // Giữ cấu hình mặc định nếu file bị lỗi
+            // Giữ cấu hình mặc định nếu file cấu hình bị lỗi
         }
         return cfg;
     }
@@ -72,7 +81,26 @@ public class DatabaseSyncService
         {
             using var conn = new SqlConnection(cfg.BuildConnectionString());
             conn.Open();
-            return (true, $"Kết nối thành công tới SQL Server ({cfg.Server} / {cfg.Database}).");
+
+            // Kiểm tra sự tồn tại của đủ 6 bảng nghiệp vụ
+            var missing = new List<string>();
+            foreach (string table in XmlPaths.SyncInsertOrder)
+            {
+                using var cmd = new SqlCommand(
+                    "SELECT CASE WHEN OBJECT_ID(@TableName, N'U') IS NOT NULL THEN 1 ELSE 0 END", conn);
+                cmd.Parameters.AddWithValue("@TableName", $"dbo.{table}");
+                int exists = Convert.ToInt32(cmd.ExecuteScalar());
+                if (exists == 0) missing.Add(table);
+            }
+
+            if (missing.Count > 0)
+            {
+                return (false,
+                    $"Kết nối SQL Server thành công nhưng thiếu {missing.Count} bảng: {string.Join(", ", missing)}.\n" +
+                    "Vui lòng chạy script Database/QLCuaHangXeMay.sql trong SSMS trước khi đồng bộ.");
+            }
+
+            return (true, $"Kết nối thành công tới SQL Server ({cfg.Server} / {cfg.Database}) — đã sẵn sàng đủ 6 bảng.");
         }
         catch (Exception ex)
         {
@@ -81,7 +109,7 @@ public class DatabaseSyncService
     }
 
     /// <summary>
-    /// Xuất dữ liệu từ bảng SQL Server ra file XML chuẩn tương thích XSD (Database -> XML).
+    /// Xuất dữ liệu từ 1 bảng SQL Server ra file XML UTF-8 chuẩn tương thích XSD (Database -> XML).
     /// </summary>
     public int ExportTableFromSqlToXml(DbConfig cfg, string tableName)
     {
@@ -131,53 +159,95 @@ public class DatabaseSyncService
         return dt.Rows.Count;
     }
 
-    public Dictionary<string, int> ExportAllFromSqlToXml(DbConfig cfg)
+    /// <summary>
+    /// Xuất toàn bộ 6 bảng SQL Server -> XML và tự động kiểm tra hợp lệ XSD sau khi xuất.
+    /// </summary>
+    public SyncOperationResult ExportAllFromSqlToXmlWithVerify(DbConfig cfg)
     {
-        var counts = new Dictionary<string, int>();
-        foreach (string table in XmlPaths.AllTables)
+        var result = new SyncOperationResult();
+        foreach (string table in XmlPaths.SyncInsertOrder)
         {
-            counts[table] = ExportTableFromSqlToXml(cfg, table);
+            result.TableCounts[table] = ExportTableFromSqlToXml(cfg, table);
         }
-        return counts;
+        result.ValidationResults = _validator.ValidateAllTables();
+        return result;
     }
 
+    public Dictionary<string, int> ExportAllFromSqlToXml(DbConfig cfg) =>
+        ExportAllFromSqlToXmlWithVerify(cfg).TableCounts;
+
     /// <summary>
-    /// Đồng bộ toàn bộ 6 file XML ngược về SQL Server theo đúng thứ tự khóa ngoại trong 1 Transaction an toàn.
+    /// Đồng bộ toàn bộ 6 file XML -> SQL Server an toàn:
+    /// 1) Bắt buộc validate XSD 6 bảng trước (chặn dữ liệu bẩn).
+    /// 2) Xóa ngược khóa ngoại 3 tầng -> Nạp xuôi khóa ngoại 3 tầng trong 1 SqlTransaction.
+    /// 3) Tự động Rollback toàn bộ nếu gặp bất kỳ lỗi khóa ngoại/SQL nào.
     /// </summary>
-    public Dictionary<string, int> SyncAllXmlToSql(DbConfig cfg)
+    public SyncOperationResult SyncAllXmlToSqlStrict(DbConfig cfg)
     {
-        var counts = new Dictionary<string, int>();
+        // Bước 1: Bắt buộc kiểm tra hợp lệ XSD toàn bộ 6 bảng trước khi mở giao dịch SQL
+        var (allValid, validationResults, errorReport) = _validator.ValidateAllWithReport();
+        if (!allValid)
+        {
+            throw new InvalidOperationException(
+                "ĐÃ CHẶN ĐỒNG BỘ XML → SQL SERVER DO VI PHẠM LƯỢC ĐỒ XSD!\n" +
+                "Dữ liệu hiện có trên SQL Server hoàn toàn không bị thay đổi.\n\n" +
+                errorReport);
+        }
+
+        var result = new SyncOperationResult { ValidationResults = validationResults };
+
         using var conn = new SqlConnection(cfg.BuildConnectionString());
         conn.Open();
         using SqlTransaction tx = conn.BeginTransaction();
 
+        string currentStep = "Khởi tạo giao dịch";
         try
         {
-            // Xóa dữ liệu cũ theo thứ tự ngược khóa ngoại
-            string[] deleteOrder = { "CTHoaDon", "HoaDon", "TaiKhoan", "XeMay", "KhachHang", "NhanVien" };
-            foreach (string tbl in deleteOrder)
+            // Bước 2: Xóa dữ liệu cũ theo thứ tự ngược khóa ngoại 3 tầng (Con -> Trung gian -> Cha)
+            foreach (string tbl in XmlPaths.SyncDeleteOrder)
             {
+                currentStep = $"Xóa dữ liệu cũ bảng dbo.{tbl}";
                 using var delCmd = new SqlCommand($"DELETE FROM dbo.{tbl}", conn, tx);
                 delCmd.ExecuteNonQuery();
             }
 
-            // Nạp lại theo thứ tự xuôi khóa ngoại
-            counts["NhanVien"] = InsertNhanVien(conn, tx);
-            counts["TaiKhoan"] = InsertTaiKhoan(conn, tx);
-            counts["KhachHang"] = InsertKhachHang(conn, tx);
-            counts["XeMay"] = InsertXeMay(conn, tx);
-            counts["HoaDon"] = InsertHoaDon(conn, tx);
-            counts["CTHoaDon"] = InsertCTHoaDon(conn, tx);
+            // Bước 3: Nạp dữ liệu theo đúng phân cấp khóa ngoại 3 tầng
+            // Tầng 1 (Bảng cha độc lập)
+            currentStep = "Tầng 1 - Nạp dbo.NhanVien";
+            result.TableCounts["NhanVien"] = InsertNhanVien(conn, tx);
+
+            currentStep = "Tầng 1 - Nạp dbo.KhachHang";
+            result.TableCounts["KhachHang"] = InsertKhachHang(conn, tx);
+
+            currentStep = "Tầng 1 - Nạp dbo.XeMay";
+            result.TableCounts["XeMay"] = InsertXeMay(conn, tx);
+
+            // Tầng 2 (Bảng trung gian phụ thuộc Tầng 1)
+            currentStep = "Tầng 2 - Nạp dbo.TaiKhoan";
+            result.TableCounts["TaiKhoan"] = InsertTaiKhoan(conn, tx);
+
+            currentStep = "Tầng 2 - Nạp dbo.HoaDon";
+            result.TableCounts["HoaDon"] = InsertHoaDon(conn, tx);
+
+            // Tầng 3 (Bảng chi tiết phụ thuộc Tầng 1 & Tầng 2)
+            currentStep = "Tầng 3 - Nạp dbo.CTHoaDon";
+            result.TableCounts["CTHoaDon"] = InsertCTHoaDon(conn, tx);
 
             tx.Commit();
-            return counts;
+            return result;
         }
-        catch
+        catch (Exception ex)
         {
-            tx.Rollback();
-            throw;
+            try { tx.Rollback(); } catch { /* ignore secondary rollback error */ }
+            throw new InvalidOperationException(
+                $"ĐỒNG BỘ THẤT BẠI tại bước [{currentStep}].\n" +
+                "Hệ thống đã tự động ROLLBACK toàn bộ SqlTransaction — dữ liệu cũ trên SQL Server được bảo toàn nguyên vẹn!\n\n" +
+                $"Chi tiết lỗi: {ex.Message}", ex);
         }
     }
+
+    public Dictionary<string, int> SyncAllXmlToSql(DbConfig cfg) =>
+        SyncAllXmlToSqlStrict(cfg).TableCounts;
 
     private int InsertNhanVien(SqlConnection conn, SqlTransaction tx)
     {
