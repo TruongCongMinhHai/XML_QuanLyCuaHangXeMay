@@ -44,15 +44,19 @@ public class UcQuanLyNhanVien : UserControl
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 
         var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
 
         _cboChucVu.Items.AddRange(new object[] { "Quản lý cửa hàng", "Nhân viên bán hàng", "Kỹ thuật viên", "Kế toán" });
 
-        AddField(grid, 0, 0, "Mã NV (*):", _txtMaNV);
+        _txtMaNV.ReadOnly = true;
+        _txtMaNV.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaNV.TabStop = false;
+
+        AddField(grid, 0, 0, "Mã NV (tự động):", _txtMaNV);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "Chức vụ:", _cboChucVu);
         AddField(grid, 1, 2, "Số ĐT (*):", _txtSDT);
@@ -126,7 +130,9 @@ public class UcQuanLyNhanVien : UserControl
             string.IsNullOrEmpty(kw) ||
             x.MaNV.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.HoTen.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase)).ToList();
+            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.MaNV, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         _dgv.DataSource = filtered;
     }
@@ -148,7 +154,7 @@ public class UcQuanLyNhanVien : UserControl
 
     private void ResetForm()
     {
-        _txtMaNV.ReadOnly = false;
+        _txtMaNV.ReadOnly = true;
         _txtMaNV.Text = _xmlService.GenerateNextId("NhanVien", "MaNV", "NV");
         _txtHoTen.Text = string.Empty;
         _cboChucVu.SelectedIndex = 1;
@@ -184,7 +190,7 @@ public class UcQuanLyNhanVien : UserControl
         bool exists = _xmlService.ExistsByKey("NhanVien", "MaNV", ma);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã nhân viên '{ma}' đã tồn tại!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã nhân viên '{ma}' đang tồn tại!\nHãy nhấn 'Làm mới' để sinh mã mới trước khi thêm, hoặc nhấn 'Cập nhật' để sửa.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)

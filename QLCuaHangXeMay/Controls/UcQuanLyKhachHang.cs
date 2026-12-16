@@ -42,13 +42,17 @@ public class UcQuanLyKhachHang : UserControl
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 
         var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
 
-        AddField(grid, 0, 0, "Mã KH (*):", _txtMaKH);
+        _txtMaKH.ReadOnly = true;
+        _txtMaKH.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaKH.TabStop = false;
+
+        AddField(grid, 0, 0, "Mã KH (tự động):", _txtMaKH);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "CCCD (*):", _txtCCCD);
         AddField(grid, 1, 2, "Số ĐT (*):", _txtSDT);
@@ -124,7 +128,9 @@ public class UcQuanLyKhachHang : UserControl
             x.MaKH.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.HoTen.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.CCCD.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase)).ToList();
+            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.MaKH, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     private void BindRow(int rowIndex)
@@ -143,7 +149,7 @@ public class UcQuanLyKhachHang : UserControl
 
     private void ResetForm()
     {
-        _txtMaKH.ReadOnly = false;
+        _txtMaKH.ReadOnly = true;
         _txtMaKH.Text = _xmlService.GenerateNextId("KhachHang", "MaKH", "KH");
         _txtHoTen.Text = string.Empty;
         _txtCCCD.Text = string.Empty;
@@ -178,7 +184,7 @@ public class UcQuanLyKhachHang : UserControl
         bool exists = _xmlService.ExistsByKey("KhachHang", "MaKH", ma);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã khách hàng '{ma}' đã tồn tại!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã khách hàng '{ma}' đang tồn tại!\nHãy nhấn 'Làm mới' để sinh mã mới trước khi thêm, hoặc nhấn 'Cập nhật' để sửa.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)

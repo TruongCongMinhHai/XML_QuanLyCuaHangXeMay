@@ -87,6 +87,8 @@ public class UcQuanLyHoaDon : UserControl
         for (int i = 0; i < 5; i++) infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 33));
 
         _txtMaHD.ReadOnly = true;
+        _txtMaHD.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaHD.TabStop = false;
         _cboKhachHang.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboNhanVien.DropDownStyle = ComboBoxStyle.DropDownList;
         _dtpNgayLap.Format = DateTimePickerFormat.Custom;

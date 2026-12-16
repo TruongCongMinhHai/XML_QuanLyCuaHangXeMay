@@ -71,11 +71,16 @@ public class XmlDataService
         return doc.SelectSingleNode(xpath) != null;
     }
 
+    /// <summary>
+    /// Sinh mã tự động theo quy tắc lấp khoảng trống nhỏ nhất >= 1 (gap-filling):
+    /// Ví dụ đang có XE001..XE010 mà xóa XE008 -> lần thêm kế tiếp tự động sinh XE008;
+    /// nếu không có khoảng trống -> tăng +1 (XE011).
+    /// </summary>
     public string GenerateNextId(string tableName, string keyField, string prefix)
     {
         var doc = LoadDocument(tableName);
         var nodes = doc.SelectNodes($"/NewDataSet/{tableName}/{keyField}");
-        int maxNumber = 0;
+        var usedNumbers = new HashSet<int>();
         if (nodes != null)
         {
             foreach (XmlNode node in nodes)
@@ -84,15 +89,20 @@ public class XmlDataService
                 if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 {
                     string numPart = text[prefix.Length..];
-                    if (int.TryParse(numPart, out int num) && num > maxNumber)
-                        maxNumber = num;
+                    if (int.TryParse(numPart, out int num) && num > 0)
+                        usedNumbers.Add(num);
                 }
             }
         }
-        return $"{prefix}{(maxNumber + 1):D3}";
+
+        int next = 1;
+        while (usedNumbers.Contains(next))
+            next++;
+
+        return $"{prefix}{next:D3}";
     }
 
-    public void InsertRecord(string tableName, Dictionary<string, string> fields)
+    public void InsertRecord(string tableName, Dictionary<string, string> fields, string? orderByKeyField = null)
     {
         var doc = LoadDocument(tableName);
         XmlElement root = doc.DocumentElement ?? (XmlElement)doc.AppendChild(doc.CreateElement("NewDataSet"))!;
@@ -103,7 +113,28 @@ public class XmlDataService
             cell.InnerText = kv.Value ?? string.Empty;
             row.AppendChild(cell);
         }
-        root.AppendChild(row);
+
+        XmlNode? insertBeforeNode = null;
+        if (!string.IsNullOrEmpty(orderByKeyField) && fields.TryGetValue(orderByKeyField, out string? newKey))
+        {
+            foreach (XmlNode child in root.ChildNodes)
+            {
+                if (child.NodeType != XmlNodeType.Element || child.Name != tableName)
+                    continue;
+                string existingKey = child[orderByKeyField]?.InnerText.Trim() ?? string.Empty;
+                if (string.Compare(newKey, existingKey, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    insertBeforeNode = child;
+                    break;
+                }
+            }
+        }
+
+        if (insertBeforeNode != null)
+            root.InsertBefore(row, insertBeforeNode);
+        else
+            root.AppendChild(row);
+
         SaveDocument(doc, XmlPaths.GetXmlPath(tableName));
     }
 
@@ -288,7 +319,7 @@ public class XmlDataService
         };
 
         if (isUpdate) UpdateRecord("XeMay", "MaXe", xe.MaXe.Trim(), fields);
-        else InsertRecord("XeMay", fields);
+        else InsertRecord("XeMay", fields, "MaXe");
     }
 
     public void SaveNhanVien(NhanVien nv, bool isUpdate)
@@ -304,7 +335,7 @@ public class XmlDataService
         };
 
         if (isUpdate) UpdateRecord("NhanVien", "MaNV", nv.MaNV.Trim(), fields);
-        else InsertRecord("NhanVien", fields);
+        else InsertRecord("NhanVien", fields, "MaNV");
     }
 
     public void SaveTaiKhoan(TaiKhoan tk, bool isUpdate)
@@ -334,7 +365,7 @@ public class XmlDataService
         };
 
         if (isUpdate) UpdateRecord("KhachHang", "MaKH", kh.MaKH.Trim(), fields);
-        else InsertRecord("KhachHang", fields);
+        else InsertRecord("KhachHang", fields, "MaKH");
     }
 
     public void CreateHoaDonWithDetails(HoaDon hd, List<CTHoaDon> details)
@@ -348,7 +379,7 @@ public class XmlDataService
             ["TongTien"] = hd.TongTien.ToString("0", CultureInfo.InvariantCulture),
             ["GhiChu"] = hd.GhiChu.Trim()
         };
-        InsertRecord("HoaDon", hdFields);
+        InsertRecord("HoaDon", hdFields, "MaHD");
 
         foreach (var ct in details)
         {

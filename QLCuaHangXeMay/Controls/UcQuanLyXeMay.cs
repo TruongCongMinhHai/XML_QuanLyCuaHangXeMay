@@ -62,9 +62,9 @@ public class UcQuanLyXeMay : UserControl
             ColumnCount = 6,
             RowCount = 4
         };
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
@@ -79,7 +79,11 @@ public class UcQuanLyXeMay : UserControl
         _numTon.Minimum = 0; _numTon.Maximum = 10000; _numTon.Value = 5;
         _numGia.Minimum = 1000000; _numGia.Maximum = 2000000000; _numGia.Increment = 500000; _numGia.ThousandsSeparator = true; _numGia.Value = 35000000;
 
-        AddField(gridForm, 0, 0, "Mã xe (*):", _txtMaXe);
+        _txtMaXe.ReadOnly = true;
+        _txtMaXe.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaXe.TabStop = false;
+
+        AddField(gridForm, 0, 0, "Mã xe (tự động):", _txtMaXe);
         AddField(gridForm, 0, 2, "Tên xe (*):", _txtTenXe);
         AddField(gridForm, 0, 4, "Hãng SX (*):", _cboHangSX);
 
@@ -236,7 +240,7 @@ public class UcQuanLyXeMay : UserControl
              x.TenXe.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
              x.LoaiXe.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
              x.MauSac.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-        ).ToList();
+        ).OrderBy(x => x.MaXe, StringComparer.OrdinalIgnoreCase).ToList();
 
         _dgv.DataSource = filtered.Select(x => new
         {
@@ -277,7 +281,7 @@ public class UcQuanLyXeMay : UserControl
 
     private void ResetForm()
     {
-        _txtMaXe.ReadOnly = false;
+        _txtMaXe.ReadOnly = true;
         _txtMaXe.Text = _xmlService.GenerateNextId("XeMay", "MaXe", "XE");
         _txtTenXe.Text = string.Empty;
         _cboHangSX.SelectedIndex = 0;
@@ -312,7 +316,7 @@ public class UcQuanLyXeMay : UserControl
         bool exists = _xmlService.ExistsByKey("XeMay", "MaXe", maXe);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã xe '{maXe}' đã tồn tại trong XeMay.xml!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã xe '{maXe}' đang tồn tại trong hệ thống!\nHãy nhấn 'Làm mới' để sinh mã tự động mới khi thêm, hoặc nhấn 'Cập nhật' để sửa xe đang chọn.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)
