@@ -1,0 +1,510 @@
+using System.Text;
+using QLCuaHangXeMay.Models;
+using QLCuaHangXeMay.Services;
+
+namespace QLCuaHangXeMay.Controls;
+
+public class UcTimKiemXslt : UserControl
+{
+    private readonly XmlDataService _xmlService = new();
+    private readonly XmlValidatorService _validator = new();
+    private readonly XsltReportService _xsltService = new();
+    private readonly DatabaseSyncService _dbService = new();
+    private readonly RssFeedService _rssService = new();
+
+    // Tab 1: XPath + XSLT
+    private readonly ComboBox _cboTable = new();
+    private readonly TextBox _txtKeyword = new();
+    private readonly Label _lblXPathUsed = new();
+    private readonly DataGridView _dgvSearchResult = new();
+    private readonly TextBox _txtRawXml = new();
+
+    // Tab 2: XSD Validation
+    private readonly DataGridView _dgvXsd = new();
+    private readonly TextBox _txtXsdDetail = new();
+
+    // Tab 3: SQL Server <-> XML
+    private readonly TextBox _txtServer = new();
+    private readonly TextBox _txtDatabase = new();
+    private readonly CheckBox _chkIntegrated = new();
+    private readonly TextBox _txtSqlUser = new();
+    private readonly TextBox _txtSqlPass = new();
+    private readonly TextBox _txtSyncLog = new();
+
+    // Tab 4: RSS 2.0
+    private readonly DataGridView _dgvRss = new();
+    private readonly TextBox _txtRssRaw = new();
+
+    public UcTimKiemXslt()
+    {
+        InitializeUi();
+        LoadDbConfigToUi();
+        RunXPathSearch();
+        RunValidateAllXsd();
+        LoadRssTab();
+    }
+
+    private void InitializeUi()
+    {
+        BackColor = UiHelper.PageBg;
+        Font = UiHelper.FontRegular;
+
+        var tabs = new TabControl
+        {
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 10f, FontStyle.Bold)
+        };
+
+        tabs.TabPages.Add(BuildXPathXsltTab());
+        tabs.TabPages.Add(BuildXsdTab());
+        tabs.TabPages.Add(BuildSqlSyncTab());
+        tabs.TabPages.Add(BuildRssTab());
+
+        Controls.Add(tabs);
+    }
+
+    // ==================== TAB 1: XPATH & XSLT ====================
+    private TabPage BuildXPathXsltTab()
+    {
+        var page = new TabPage("1. Tra cứu XPath & Xuất Web (XSLT)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var pnlTop = UiHelper.CreateCard(new Padding(12));
+        pnlTop.Dock = DockStyle.Fill;
+        pnlTop.Margin = new Padding(0, 0, 0, 10);
+
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, WrapContents = false };
+        flow.Controls.Add(new Label { Text = "Chọn bảng XML:", AutoSize = true, Padding = new Padding(0, 7, 6, 0), Font = UiHelper.FontBold });
+
+        _cboTable.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboTable.Width = 150;
+        _cboTable.Items.AddRange(XmlPaths.AllTables.Cast<object>().ToArray());
+        _cboTable.SelectedIndex = 3; // XeMay mặc định
+        _cboTable.SelectedIndexChanged += (_, _) => RunXPathSearch();
+        flow.Controls.Add(_cboTable);
+
+        flow.Controls.Add(new Label { Text = "   Từ khóa:", AutoSize = true, Padding = new Padding(6, 7, 6, 0), Font = UiHelper.FontBold });
+        _txtKeyword.Width = 220;
+        _txtKeyword.PlaceholderText = "Để trống = hiện toàn bộ...";
+        flow.Controls.Add(_txtKeyword);
+
+        var btnXPath = UiHelper.CreateButton("Tìm bằng XPath", UiHelper.Primary, 130, 32);
+        btnXPath.Margin = new Padding(10, 0, 4, 0);
+        btnXPath.Click += (_, _) => RunXPathSearch();
+        flow.Controls.Add(btnXPath);
+
+        var btnXslt = UiHelper.CreateButton("Xuất trình duyệt (XSLT)", UiHelper.Success, 185, 32);
+        btnXslt.Margin = new Padding(4, 0, 4, 0);
+        btnXslt.Click += (_, _) => HandleExportXslt();
+        flow.Controls.Add(btnXslt);
+
+        pnlTop.Controls.Add(flow);
+
+        _lblXPathUsed.Dock = DockStyle.Bottom;
+        _lblXPathUsed.Height = 26;
+        _lblXPathUsed.ForeColor = Color.FromArgb(30, 64, 175);
+        _lblXPathUsed.Font = new Font("Consolas", 9f, FontStyle.Bold);
+        pnlTop.Controls.Add(_lblXPathUsed);
+        layout.Controls.Add(pnlTop, 0, 0);
+
+        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 560, BackColor = UiHelper.PageBg };
+        var cardGrid = UiHelper.CreateCard(new Padding(10));
+        cardGrid.Dock = DockStyle.Fill;
+        _dgvSearchResult.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvSearchResult);
+        cardGrid.Controls.Add(_dgvSearchResult);
+        split.Panel1.Controls.Add(cardGrid);
+
+        var cardRaw = UiHelper.CreateCard(new Padding(10));
+        cardRaw.Dock = DockStyle.Fill;
+        cardRaw.Controls.Add(new Label { Text = "Nội dung tệp XML gốc (UTF-8)", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
+        _txtRawXml.Dock = DockStyle.Fill;
+        _txtRawXml.Multiline = true;
+        _txtRawXml.ReadOnly = true;
+        _txtRawXml.ScrollBars = ScrollBars.Both;
+        _txtRawXml.WordWrap = false;
+        _txtRawXml.Font = new Font("Consolas", 9.5f);
+        cardRaw.Controls.Add(_txtRawXml);
+        _txtRawXml.BringToFront();
+        split.Panel2.Controls.Add(cardRaw);
+
+        layout.Controls.Add(split, 0, 1);
+        page.Controls.Add(layout);
+        return page;
+    }
+
+    // ==================== TAB 2: XSD VALIDATION ====================
+    private TabPage BuildXsdTab()
+    {
+        var page = new TabPage("2. Kiểm tra hợp lệ XSD") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var pnlBar = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
+        pnlBar.Dock = DockStyle.Fill;
+        pnlBar.Margin = new Padding(0, 0, 0, 10);
+        var btnCheckAll = UiHelper.CreateButton("Kiểm tra toàn bộ 6 bảng XML với XSD", UiHelper.Primary, 270, 34);
+        btnCheckAll.Click += (_, _) => RunValidateAllXsd();
+        pnlBar.Controls.Add(btnCheckAll);
+        layout.Controls.Add(pnlBar, 0, 0);
+
+        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 470, BackColor = UiHelper.PageBg };
+        var cardLeft = UiHelper.CreateCard(new Padding(10));
+        cardLeft.Dock = DockStyle.Fill;
+        _dgvXsd.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvXsd);
+        _dgvXsd.CellClick += (_, e) => { if (e.RowIndex >= 0) ShowXsdSchemaAndErrors(e.RowIndex); };
+        cardLeft.Controls.Add(_dgvXsd);
+        split.Panel1.Controls.Add(cardLeft);
+
+        var cardRight = UiHelper.CreateCard(new Padding(10));
+        cardRight.Dock = DockStyle.Fill;
+        cardRight.Controls.Add(new Label { Text = "Chi tiết kiểm tra & Mã lược đồ XSD tương ứng", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
+        _txtXsdDetail.Dock = DockStyle.Fill;
+        _txtXsdDetail.Multiline = true;
+        _txtXsdDetail.ReadOnly = true;
+        _txtXsdDetail.ScrollBars = ScrollBars.Both;
+        _txtXsdDetail.WordWrap = false;
+        _txtXsdDetail.Font = new Font("Consolas", 9.5f);
+        cardRight.Controls.Add(_txtXsdDetail);
+        _txtXsdDetail.BringToFront();
+        split.Panel2.Controls.Add(cardRight);
+
+        layout.Controls.Add(split, 0, 1);
+        page.Controls.Add(layout);
+        return page;
+    }
+
+    // ==================== TAB 3: SQL SERVER <-> XML ====================
+    private TabPage BuildSqlSyncTab()
+    {
+        var page = new TabPage("3. Đồng bộ SQL Server ↔ XML") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 238));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var cardCfg = UiHelper.CreateCard(new Padding(14));
+        cardCfg.Dock = DockStyle.Fill;
+        cardCfg.Margin = new Padding(0, 0, 0, 10);
+
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 148, ColumnCount = 4, RowCount = 4 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 125));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        for (int i = 0; i < 4; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+
+        grid.Controls.Add(MakeBoldLabel("SQL Server:"), 0, 0);
+        _txtServer.Dock = DockStyle.Fill;
+        grid.Controls.Add(_txtServer, 1, 0);
+
+        grid.Controls.Add(MakeBoldLabel("Database:"), 2, 0);
+        _txtDatabase.Dock = DockStyle.Fill;
+        grid.Controls.Add(_txtDatabase, 3, 0);
+
+        _chkIntegrated.Text = "Windows Authentication (Integrated Security)";
+        _chkIntegrated.AutoSize = true;
+        _chkIntegrated.CheckedChanged += (_, _) =>
+        {
+            _txtSqlUser.Enabled = !_chkIntegrated.Checked;
+            _txtSqlPass.Enabled = !_chkIntegrated.Checked;
+        };
+        grid.Controls.Add(_chkIntegrated, 1, 1);
+        grid.SetColumnSpan(_chkIntegrated, 3);
+
+        grid.Controls.Add(MakeBoldLabel("SQL User:"), 0, 2);
+        _txtSqlUser.Dock = DockStyle.Fill;
+        grid.Controls.Add(_txtSqlUser, 1, 2);
+
+        grid.Controls.Add(MakeBoldLabel("SQL Password:"), 2, 2);
+        _txtSqlPass.Dock = DockStyle.Fill;
+        _txtSqlPass.UseSystemPasswordChar = true;
+        grid.Controls.Add(_txtSqlPass, 3, 2);
+
+        var lblNote = new Label
+        {
+            Text = "Lưu ý: Chạy script Database/QLCuaHangXeMay.sql trong SSMS trước khi đồng bộ. Cấu hình được lưu tại Data/Config/DbConfig.xml.",
+            ForeColor = UiHelper.TextMuted,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        grid.Controls.Add(lblNote, 0, 3);
+        grid.SetColumnSpan(lblNote, 4);
+        cardCfg.Controls.Add(grid);
+
+        var flowBtn = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 6, 0, 0) };
+        var btnSaveCfg = UiHelper.CreateButton("Lưu cấu hình XML", UiHelper.Secondary, 145, 34);
+        var btnTest = UiHelper.CreateButton("Kiểm tra kết nối", UiHelper.Primary, 140, 34);
+        var btnSqlToXml = UiHelper.CreateButton("SQL Server → XML (6 bảng)", UiHelper.Success, 205, 34);
+        var btnXmlToSql = UiHelper.CreateButton("XML → SQL Server (6 bảng)", UiHelper.Warning, 205, 34);
+
+        btnSaveCfg.Click += (_, _) => { _dbService.SaveConfig(ReadDbConfigFromUi()); AppendSyncLog("Đã lưu cấu hình kết nối vào Data/Config/DbConfig.xml."); };
+        btnTest.Click += (_, _) => HandleTestConnection();
+        btnSqlToXml.Click += (_, _) => HandleSqlToXml();
+        btnXmlToSql.Click += (_, _) => HandleXmlToSql();
+
+        bool isAdmin = AppSession.IsAdmin;
+        btnSqlToXml.Enabled = isAdmin;
+        btnXmlToSql.Enabled = isAdmin;
+
+        flowBtn.Controls.AddRange(new Control[] { btnSaveCfg, btnTest, btnSqlToXml, btnXmlToSql });
+        cardCfg.Controls.Add(flowBtn);
+        layout.Controls.Add(cardCfg, 0, 0);
+
+        var cardLog = UiHelper.CreateCard(new Padding(12));
+        cardLog.Dock = DockStyle.Fill;
+        cardLog.Controls.Add(new Label { Text = "Nhật ký đồng bộ Database ↔ XML", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
+        _txtSyncLog.Dock = DockStyle.Fill;
+        _txtSyncLog.Multiline = true;
+        _txtSyncLog.ReadOnly = true;
+        _txtSyncLog.ScrollBars = ScrollBars.Vertical;
+        _txtSyncLog.Font = new Font("Consolas", 9.5f);
+        cardLog.Controls.Add(_txtSyncLog);
+        _txtSyncLog.BringToFront();
+        layout.Controls.Add(cardLog, 0, 1);
+
+        page.Controls.Add(layout);
+        return page;
+    }
+
+    // ==================== TAB 4: RSS 2.0 XML ====================
+    private TabPage BuildRssTab()
+    {
+        var page = new TabPage("4. Ứng dụng RSS 2.0 (XML Feed)") { BackColor = UiHelper.PageBg, Padding = new Padding(10), Font = UiHelper.FontRegular };
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
+        pnlTop.Dock = DockStyle.Fill;
+        pnlTop.Margin = new Padding(0, 0, 0, 10);
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill };
+        var btnGenRss = UiHelper.CreateButton("Xuất / Cập nhật RSS 2.0 từ XeMay.xml", UiHelper.Success, 265, 34);
+        var btnOpenRss = UiHelper.CreateButton("Mở file XeMayRss.xml", UiHelper.Primary, 165, 34);
+        btnGenRss.Click += (_, _) =>
+        {
+            string p = _rssService.GenerateXeMayRssFeed();
+            LoadRssTab();
+            MessageBox.Show($"Đã sinh bảng tin RSS 2.0 thành công tại:\n{p}", "RSS 2.0 XML", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
+        btnOpenRss.Click += (_, _) =>
+        {
+            if (!File.Exists(XmlPaths.RssPath)) _rssService.GenerateXeMayRssFeed();
+            XsltReportService.OpenInBrowser(XmlPaths.RssPath);
+        };
+        flow.Controls.AddRange(new Control[] { btnGenRss, btnOpenRss });
+        pnlTop.Controls.Add(flow);
+        layout.Controls.Add(pnlTop, 0, 0);
+
+        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 540, BackColor = UiHelper.PageBg };
+        var cardLeft = UiHelper.CreateCard(new Padding(10));
+        cardLeft.Dock = DockStyle.Fill;
+        _dgvRss.Dock = DockStyle.Fill;
+        UiHelper.StyleGrid(_dgvRss);
+        cardLeft.Controls.Add(_dgvRss);
+        split.Panel1.Controls.Add(cardLeft);
+
+        var cardRight = UiHelper.CreateCard(new Padding(10));
+        cardRight.Dock = DockStyle.Fill;
+        cardRight.Controls.Add(new Label { Text = "Mã nguồn RSS 2.0 XML (Data/Xml/XeMayRss.xml)", Font = UiHelper.FontBold, Dock = DockStyle.Top, Height = 26 });
+        _txtRssRaw.Dock = DockStyle.Fill;
+        _txtRssRaw.Multiline = true;
+        _txtRssRaw.ReadOnly = true;
+        _txtRssRaw.ScrollBars = ScrollBars.Both;
+        _txtRssRaw.WordWrap = false;
+        _txtRssRaw.Font = new Font("Consolas", 9.5f);
+        cardRight.Controls.Add(_txtRssRaw);
+        _txtRssRaw.BringToFront();
+        split.Panel2.Controls.Add(cardRight);
+
+        layout.Controls.Add(split, 0, 1);
+        page.Controls.Add(layout);
+        return page;
+    }
+
+    private static Label MakeBoldLabel(string text) => new()
+    {
+        Text = text,
+        Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleLeft,
+        Font = UiHelper.FontBold
+    };
+
+    // ==================== HANDLERS ====================
+
+    private void RunXPathSearch()
+    {
+        string table = _cboTable.SelectedItem?.ToString() ?? "XeMay";
+        string kw = _txtKeyword.Text.Trim();
+
+        string predicate = string.Empty;
+        if (!string.IsNullOrEmpty(kw))
+        {
+            string lit = XmlDataService.EscapeXPathLiteral(kw.ToLowerInvariant());
+            string trans = "translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')";
+            predicate = $"contains({trans}, {lit})";
+        }
+
+        string fullXPath = string.IsNullOrEmpty(predicate)
+            ? $"/NewDataSet/{table}"
+            : $"/NewDataSet/{table}[{predicate}]";
+        _lblXPathUsed.Text = $"XPath đang thực thi: {fullXPath}";
+
+        _dgvSearchResult.DataSource = _xmlService.SearchByXPath(table, predicate);
+
+        string xmlPath = XmlPaths.GetXmlPath(table);
+        _txtRawXml.Text = File.Exists(xmlPath) ? File.ReadAllText(xmlPath, Encoding.UTF8) : "(Không tìm thấy file XML)";
+    }
+
+    private void HandleExportXslt()
+    {
+        string table = _cboTable.SelectedItem?.ToString() ?? "XeMay";
+        string kw = _txtKeyword.Text.Trim();
+        try
+        {
+            string htmlPath = _xsltService.TransformAndOpenBrowser(table, kw);
+            MessageBox.Show($"Đã biến đổi {table}.xml + {table}.xslt thành HTML và mở trình duyệt!\nTệp xuất: {htmlPath}", "XSLT Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Lỗi biến đổi XSLT:\n{ex.Message}", "Lỗi XSLT", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private List<ValidationResultItem> _lastValidation = new();
+
+    private void RunValidateAllXsd()
+    {
+        _lastValidation = _validator.ValidateAllTables();
+        _dgvXsd.DataSource = _lastValidation.Select(v => new
+        {
+            Bang = v.TableName,
+            FileXML = $"{v.TableName}.xml",
+            FileXSD = $"{v.TableName}.xsd",
+            KetQua = v.Summary
+        }).ToList();
+
+        if (_lastValidation.Count > 0)
+            ShowXsdSchemaAndErrors(0);
+    }
+
+    private void ShowXsdSchemaAndErrors(int rowIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= _lastValidation.Count) return;
+        var item = _lastValidation[rowIndex];
+        var sb = new StringBuilder();
+        sb.AppendLine($"=== KẾT QUẢ KIỂM TRA XSD: {item.TableName}.xml ===");
+        sb.AppendLine($"Trạng thái: {item.Summary}");
+        if (item.Errors.Count > 0)
+        {
+            sb.AppendLine("Danh sách lỗi:");
+            foreach (string err in item.Errors) sb.AppendLine("  - " + err);
+        }
+        sb.AppendLine();
+        sb.AppendLine($"=== NỘI DUNG LƯỢC ĐỒ {item.TableName}.xsd ===");
+        string xsdPath = XmlPaths.GetXsdPath(item.TableName);
+        sb.AppendLine(File.Exists(xsdPath) ? File.ReadAllText(xsdPath, Encoding.UTF8) : "(Không tìm thấy file XSD)");
+        _txtXsdDetail.Text = sb.ToString();
+    }
+
+    private void LoadDbConfigToUi()
+    {
+        var cfg = _dbService.LoadConfig();
+        _txtServer.Text = cfg.Server;
+        _txtDatabase.Text = cfg.Database;
+        _chkIntegrated.Checked = cfg.IntegratedSecurity;
+        _txtSqlUser.Text = cfg.UserId;
+        _txtSqlPass.Text = cfg.Password;
+        _txtSqlUser.Enabled = !cfg.IntegratedSecurity;
+        _txtSqlPass.Enabled = !cfg.IntegratedSecurity;
+    }
+
+    private DbConfig ReadDbConfigFromUi() => new()
+    {
+        Server = _txtServer.Text.Trim(),
+        Database = _txtDatabase.Text.Trim(),
+        IntegratedSecurity = _chkIntegrated.Checked,
+        UserId = _txtSqlUser.Text.Trim(),
+        Password = _txtSqlPass.Text,
+        TrustServerCertificate = true
+    };
+
+    private void HandleTestConnection()
+    {
+        var cfg = ReadDbConfigFromUi();
+        _dbService.SaveConfig(cfg);
+        var (ok, msg) = _dbService.TestConnection(cfg);
+        AppendSyncLog(msg);
+        MessageBox.Show(msg, ok ? "Kết nối thành công" : "Kết nối thất bại", MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+    }
+
+    private void HandleSqlToXml()
+    {
+        var cfg = ReadDbConfigFromUi();
+        _dbService.SaveConfig(cfg);
+        try
+        {
+            var counts = _dbService.ExportAllFromSqlToXml(cfg);
+            AppendSyncLog("Xuất dữ liệu SQL Server → XML thành công:");
+            foreach (var kv in counts)
+                AppendSyncLog($"  - {kv.Key}.xml: {kv.Value} bản ghi");
+            RunValidateAllXsd();
+            RunXPathSearch();
+            MessageBox.Show("Đã xuất toàn bộ 6 bảng từ SQL Server sang XML thành công!", "SQL → XML", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            AppendSyncLog("LỖI SQL → XML: " + ex.Message);
+            MessageBox.Show($"Lỗi xuất SQL → XML:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void HandleXmlToSql()
+    {
+        var cfg = ReadDbConfigFromUi();
+        _dbService.SaveConfig(cfg);
+        if (MessageBox.Show("Thao tác này sẽ cập nhật toàn bộ 6 bảng trên SQL Server theo dữ liệu XML hiện tại. Tiếp tục?",
+            "Xác nhận đồng bộ XML → SQL Server", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return;
+
+        try
+        {
+            var counts = _dbService.SyncAllXmlToSql(cfg);
+            AppendSyncLog("Cập nhật dữ liệu XML → SQL Server thành công:");
+            foreach (var kv in counts)
+                AppendSyncLog($"  - dbo.{kv.Key}: {kv.Value} bản ghi");
+            MessageBox.Show("Đã đồng bộ toàn bộ 6 bảng từ XML lên SQL Server thành công!", "XML → SQL", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            AppendSyncLog("LỖI XML → SQL: " + ex.Message);
+            MessageBox.Show($"Lỗi đồng bộ XML → SQL:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void AppendSyncLog(string text)
+    {
+        _txtSyncLog.AppendText($"[{DateTime.Now:HH:mm:ss}] {text}{Environment.NewLine}");
+    }
+
+    private void LoadRssTab()
+    {
+        var items = _rssService.ReadRssFeed();
+        _dgvRss.DataSource = items.Select(i => new
+        {
+            TieuDe = i.Title,
+            DanhMuc = i.Category,
+            MoTa = i.Description,
+            NgayDang = i.PubDate
+        }).ToList();
+
+        _txtRssRaw.Text = File.Exists(XmlPaths.RssPath) ? File.ReadAllText(XmlPaths.RssPath, Encoding.UTF8) : string.Empty;
+    }
+}
