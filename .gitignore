@@ -1,0 +1,28 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+bld/
+[Oo]ut/
+Output/
+TestResults/
+*.log
+
+# NuGet
+packages/
+*.nupkg
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
