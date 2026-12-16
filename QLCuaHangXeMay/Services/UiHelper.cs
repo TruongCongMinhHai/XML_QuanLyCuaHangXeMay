@@ -38,6 +38,7 @@ public static class UiHelper
         public bool IsApplyingSort { get; set; }
         public int HoveredRowIndex { get; set; } = -1;
         public Dictionary<string, string> BaseHeaders { get; } = new();
+        public Dictionary<string, float> FillWeights { get; } = new();
     }
 
     public static string FormatVnd(decimal amount) =>
@@ -141,6 +142,9 @@ public static class UiHelper
                     col.HeaderText = $"{baseText} {(state.Ascending ? "▲" : "▼")}";
                 else
                     col.HeaderText = baseText;
+
+                if (state.IsApplyingSort && state.FillWeights.TryGetValue(col.Name, out float fw) && fw > 0)
+                    col.FillWeight = fw;
             }
         };
 
@@ -182,6 +186,13 @@ public static class UiHelper
         {
             if (e.ColumnIndex < 0 || e.ColumnIndex >= dgv.Columns.Count || dgv.Rows.Count <= 1)
                 return;
+
+            // Lưu lại tiêu đề tiếng Việt và FillWeight hiện tại trước khi rebind dữ liệu đã sắp xếp
+            foreach (DataGridViewColumn c in dgv.Columns)
+            {
+                state.BaseHeaders[c.Name] = c.HeaderText.Replace(" ▲", "").Replace(" ▼", "");
+                state.FillWeights[c.Name] = c.FillWeight;
+            }
 
             var col = dgv.Columns[e.ColumnIndex];
             string colName = col.Name;
