@@ -95,8 +95,8 @@ GO
 -- ============================================================================
 
 INSERT INTO dbo.NhanVien (MaNV, HoTen, ChucVu, DiaChi, SDT, Email) VALUES
-('NV001', N'Nguyễn Văn Minh',  N'Quản lý cửa hàng',   N'48 Cao Thắng, Hải Châu, Đà Nẵng',     '0905111222', 'minh.nv@xemaydanang.vn'),
-('NV002', N'Trần Thị Lan Anh', N'Nhân viên bán hàng', N'120 Nguyễn Văn Linh, Đà Nẵng',        '0905222333', 'lananh.tt@xemaydanang.vn'),
+('NV001', N'Trương Công Minh Hải', N'Quản lý cửa hàng',   N'48 Cao Thắng, Hải Châu, Đà Nẵng',       '0905111222', 'hai.tcm@xemaydanang.vn'),
+('NV002', N'Lê Trọng Tín',         N'Nhân viên bán hàng', N'120 Nguyễn Văn Linh, Đà Nẵng',          '0905222333', 'tin.lt@xemaydanang.vn'),
 ('NV003', N'Lê Hoàng Phúc',    N'Nhân viên bán hàng', N'75 Điện Biên Phủ, Thanh Khê, Đà Nẵng','0905333444', 'phuc.lh@xemaydanang.vn'),
 ('NV004', N'Phạm Quốc Bảo',    N'Kỹ thuật viên',      N'210 Tôn Đức Thắng, Liên Chiểu, Đà Nẵng','0905444555','bao.pq@xemaydanang.vn');
 GO
