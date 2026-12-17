@@ -1,20 +1,25 @@
 @{
     var current = (ViewContext.RouteData.Values["controller"] as string) ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+    var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "Khách";
+    var roleLabel = User.FindFirst("RoleLabel")?.Value ?? (isAdmin ? "Chủ cửa hàng (Admin)" : "Nhân viên bán hàng");
 
     // Menu sidebar. Ready = true khi module đã được cài đặt; các module còn lại hiển thị mờ
     // và sẽ được bật (Ready = true) ở các commit tiếp theo.
-    var menu = new (string Group, string Icon, string Text, string Controller, bool Ready)[]
+    var menu = new (string Group, string Icon, string Text, string Controller, bool Ready, bool AdminOnly)[]
     {
-        ("Tổng quan",       "bi-speedometer2",      "Trang chủ",            "Home",       true),
-        ("Nghiệp vụ",       "bi-bicycle",           "Xe máy",               "XeMay",      false),
-        ("Nghiệp vụ",       "bi-people",            "Khách hàng",           "KhachHang",  false),
-        ("Nghiệp vụ",       "bi-receipt",           "Hóa đơn",              "HoaDon",     false),
-        ("Nghiệp vụ",       "bi-bar-chart-line",    "Thống kê doanh thu",   "ThongKe",    false),
-        ("Quản trị",        "bi-person-badge",      "Nhân viên",            "NhanVien",   false),
-        ("Quản trị",        "bi-shield-lock",       "Tài khoản",            "TaiKhoan",   false),
-        ("XML & Hệ thống",  "bi-file-earmark-code", "XSLT / XSD / RSS",     "TraCuu",     false),
-        ("XML & Hệ thống",  "bi-arrow-left-right",  "Đồng bộ SQL Server",   "DongBo",     false),
+        ("Tổng quan",       "bi-speedometer2",      "Trang chủ",            "Home",       true,  false),
+        ("Nghiệp vụ",       "bi-bicycle",           "Xe máy",               "XeMay",      false, false),
+        ("Nghiệp vụ",       "bi-people",            "Khách hàng",           "KhachHang",  false, false),
+        ("Nghiệp vụ",       "bi-receipt",           "Hóa đơn",              "HoaDon",     false, false),
+        ("Nghiệp vụ",       "bi-bar-chart-line",    "Thống kê doanh thu",   "ThongKe",    false, false),
+        ("Quản trị",        "bi-person-badge",      "Nhân viên",            "NhanVien",   false, true),
+        ("Quản trị",        "bi-shield-lock",       "Tài khoản",            "TaiKhoan",   false, true),
+        ("XML & Hệ thống",  "bi-file-earmark-code", "XSLT / XSD / RSS",     "TraCuu",     false, false),
+        ("XML & Hệ thống",  "bi-arrow-left-right",  "Đồng bộ SQL Server",   "DongBo",     false, true),
     };
+
+    var visibleMenu = menu.Where(m => !m.AdminOnly || isAdmin);
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -38,7 +43,7 @@
             </div>
 
             <nav class="sidebar-nav">
-                @foreach (var group in menu.GroupBy(m => m.Group))
+                @foreach (var group in visibleMenu.GroupBy(m => m.Group))
                 {
                     <div class="sidebar-heading">@group.Key</div>
                     foreach (var item in group)
@@ -71,9 +76,31 @@
                     <i class="bi bi-list"></i>
                 </button>
                 <h1 class="topbar-title">@ViewData["Title"]</h1>
-                <div class="topbar-user">
-                    <i class="bi bi-person-circle"></i>
-                    <span>Khách</span>
+                <div class="dropdown ms-auto">
+                    <button class="topbar-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span>@displayName</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold small">@displayName</div>
+                            <div class="text-secondary small">@roleLabel</div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" asp-controller="Account" asp-action="ChangePassword">
+                                <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </header>
 
