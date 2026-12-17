@@ -20,7 +20,7 @@ public class FrmDangNhap : Form
     private void InitializeUi()
     {
         Text = "Đăng nhập — Quản Lý Cửa Hàng Xe Máy (Công Nghệ XML)";
-        ClientSize = new Size(920, 560);
+        ClientSize = new Size(1080, 660);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -36,7 +36,7 @@ public class FrmDangNhap : Form
             Margin = Padding.Empty,
             Padding = Padding.Empty
         };
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 430));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 460));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
@@ -49,7 +49,8 @@ public class FrmDangNhap : Form
         {
             Dock = DockStyle.Fill,
             BackColor = Color.White,
-            Padding = new Padding(48, 36, 48, 28)
+            Padding = new Padding(44, 34, 44, 26),
+            AutoScroll = true
         };
 
         var formStack = new TableLayoutPanel
@@ -58,15 +59,15 @@ public class FrmDangNhap : Form
             ColumnCount = 1,
             RowCount = 10
         };
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));  // 0: Heading
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));  // 1: Subheading
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));  // 2: Label User
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));  // 3: Input User
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));  // 4: Label Pass
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));  // 5: Input Pass
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));  // 6: Checkbox
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));  // 7: Error
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 8: Buttons
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));  // 0: Heading
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));  // 1: Subheading
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));  // 2: Label User
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 3: Input User
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));  // 4: Label Pass
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 5: Input Pass
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));  // 6: Checkbox
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));  // 7: Error
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));  // 8: Buttons
         formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 100));  // 9: Quick demo box
 
         formStack.Controls.Add(new Label
@@ -154,13 +155,13 @@ public class FrmDangNhap : Form
         btnGrid.Controls.Add(btnExit, 1, 0);
         formStack.Controls.Add(btnGrid, 0, 8);
 
-        // Hộp chọn nhanh tài khoản demo (tiện lúc bảo vệ trước giảng viên)
+        // Hộp chọn nhanh tài khoản demo (TableLayoutPanel 50/50 không bao giờ bị tràn nút)
         var pnlDemo = new Panel
         {
             Dock = DockStyle.Bottom,
-            Height = 96,
+            Height = 106,
             BackColor = Color.FromArgb(239, 246, 255),
-            Padding = new Padding(14, 10, 14, 10)
+            Padding = new Padding(16, 12, 16, 12)
         };
         pnlDemo.Paint += (_, e) =>
         {
@@ -175,31 +176,42 @@ public class FrmDangNhap : Form
         pnlDemo.Controls.Add(new Label
         {
             Text = "Tài khoản dùng thử nhanh (dữ liệu TaiKhoan.xml):",
-            Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
             ForeColor = UiHelper.PrimaryDark,
             BackColor = Color.Transparent,
             Dock = DockStyle.Top,
-            Height = 24
+            Height = 26
         });
 
-        var quickFlow = new FlowLayoutPanel
+        var quickGrid = new TableLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 42,
+            Height = 44,
+            ColumnCount = 2,
+            RowCount = 1,
             BackColor = Color.Transparent,
-            WrapContents = false,
             Padding = new Padding(0, 4, 0, 0)
         };
-        var btnFillAdmin = UiHelper.CreateButton("Admin (admin / 123456)", UiHelper.Primary, 165, 32);
-        btnFillAdmin.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        var btnFillAdmin = UiHelper.CreateButton("Admin (admin / 123456)", UiHelper.Primary, 120, 36);
+        btnFillAdmin.AutoSize = false;
+        btnFillAdmin.Dock = DockStyle.Fill;
+        btnFillAdmin.Margin = new Padding(0, 0, 6, 0);
+        btnFillAdmin.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
         btnFillAdmin.Click += (_, _) => { _txtUsername.Text = "admin"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
 
-        var btnFillStaff = UiHelper.CreateButton("Nhân viên (nv001 / 123456)", UiHelper.Success, 175, 32);
-        btnFillStaff.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        var btnFillStaff = UiHelper.CreateButton("Nhân viên (nv001 / 123456)", UiHelper.Success, 120, 36);
+        btnFillStaff.AutoSize = false;
+        btnFillStaff.Dock = DockStyle.Fill;
+        btnFillStaff.Margin = new Padding(6, 0, 0, 0);
+        btnFillStaff.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
         btnFillStaff.Click += (_, _) => { _txtUsername.Text = "nv001"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
 
-        quickFlow.Controls.AddRange(new Control[] { btnFillAdmin, btnFillStaff });
-        pnlDemo.Controls.Add(quickFlow);
+        quickGrid.Controls.Add(btnFillAdmin, 0, 0);
+        quickGrid.Controls.Add(btnFillStaff, 1, 0);
+        pnlDemo.Controls.Add(quickGrid);
 
         var demoHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
         demoHost.Controls.Add(pnlDemo);
@@ -353,14 +365,14 @@ public class FrmDangNhap : Form
                 g.DrawString("HỆ THỐNG CÔNG NGHỆ XML", tagFont, tagBrush, pillRect, sf);
 
             // Tiêu đề Showroom lớn
-            using (var titleFont = new Font("Segoe UI", 22f, FontStyle.Bold))
-                g.DrawString("SHOWROOM XE MÁY\nĐÀ NẴNG", titleFont, Brushes.White, new RectangleF(36, 166, Width - 72, 86));
+            using (var titleFont = new Font("Segoe UI", 21f, FontStyle.Bold))
+                g.DrawString("SHOWROOM XE MÁY\nĐÀ NẴNG", titleFont, Brushes.White, new RectangleF(36, 170, Width - 72, 92));
 
             // Phụ đề
             using (var subFont = new Font("Segoe UI", 10f))
             using (var subBrush = new SolidBrush(Color.FromArgb(203, 213, 225)))
                 g.DrawString("Quản lý kho xe, hóa đơn bán hàng, thống kê doanh thu\nvà đồng bộ dữ liệu XML / SQL Server toàn diện.",
-                    subFont, subBrush, new RectangleF(38, 254, Width - 76, 48));
+                    subFont, subBrush, new RectangleF(38, 272, Width - 76, 56));
 
             // 3 thẻ tính năng nổi bật bán trong suốt
             string[] features =
@@ -369,25 +381,26 @@ public class FrmDangNhap : Form
                 "✦  Truy vấn XPath & In hóa đơn XSLT chuẩn A4",
                 "✦  Đồng bộ 2 chiều SQL Server & RSS 2.0 XML"
             };
-            int y = 324;
+            int y = 354;
             using var featFont = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             using var featBg = new SolidBrush(Color.FromArgb(28, 255, 255, 255));
             using var featBorder = new Pen(Color.FromArgb(55, 255, 255, 255), 1f);
             using var featText = new SolidBrush(Color.FromArgb(241, 245, 249));
+            using var featSf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center };
             foreach (string f in features)
             {
-                var cardRect = new Rectangle(38, y, Width - 76, 42);
+                var cardRect = new Rectangle(38, y, Width - 76, 48);
                 using var cardPath = UiHelper.CreateRoundedRectPath(cardRect, 10);
                 g.FillPath(featBg, cardPath);
                 g.DrawPath(featBorder, cardPath);
-                g.DrawString(f, featFont, featText, new RectangleF(52, y + 11, cardRect.Width - 20, 24));
-                y += 52;
+                g.DrawString(f, featFont, featText, new RectangleF(52, y, cardRect.Width - 24, cardRect.Height), featSf);
+                y += 60;
             }
 
             // Footer
-            using var footFont = new Font("Segoe UI", 8.5f);
+            using var footFont = new Font("Segoe UI", 9f);
             using var footBrush = new SolidBrush(Color.FromArgb(148, 163, 184));
-            g.DrawString("Đồ án môn Công nghệ XML  •  Nhóm Hải & Tín", footFont, footBrush, new PointF(38, Height - 38));
+            g.DrawString("Đồ án môn Công nghệ XML  •  Nhóm Hải & Tín", footFont, footBrush, new PointF(38, Height - 42));
         }
     }
 }
