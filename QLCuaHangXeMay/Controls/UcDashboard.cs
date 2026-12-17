@@ -150,8 +150,8 @@ public class UcDashboard : UserControl
         int validCount = xsdResults.Count(r => r.IsValid);
         bool allOk = validCount == xsdResults.Count;
         _lblXsdStatus.Text = allOk
-            ? $"✓  Trạng thái XML/XSD: Hợp lệ {validCount}/{xsdResults.Count} bảng dữ liệu"
-            : $"⚠  Cảnh báo XSD: Chỉ {validCount}/{xsdResults.Count} bảng hợp lệ — vào mục XSLT/XSD để kiểm tra!";
+            ? $"✓  XML/XSD hợp lệ: {validCount}/{xsdResults.Count} bảng dữ liệu"
+            : $"⚠  Cảnh báo XSD: {validCount}/{xsdResults.Count} bảng hợp lệ — kiểm tra ngay!";
         _lblXsdStatus.ForeColor = allOk ? Color.FromArgb(5, 150, 105) : UiHelper.Danger;
         _pnlQuick.BackColor = allOk ? Color.FromArgb(236, 253, 245) : Color.FromArgb(254, 242, 242);
         _pnlQuick.Invalidate();

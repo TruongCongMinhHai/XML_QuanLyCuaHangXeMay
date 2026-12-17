@@ -36,7 +36,7 @@ public class FrmMain : Form
 
         // ==================== SIDEBAR GRADIENT HIỆN ĐẠI ====================
         _pnlSidebar.Dock = DockStyle.Left;
-        _pnlSidebar.Width = 258;
+        _pnlSidebar.Width = 272;
         _pnlSidebar.BackColor = UiHelper.SidebarBg;
         _pnlSidebar.Paint += (_, e) =>
         {
@@ -89,17 +89,24 @@ public class FrmMain : Form
             AutoScroll = true
         };
 
-        AddNavButton(pnlMenu, "dashboard", "■   Tổng quan (Dashboard)");
-        AddNavButton(pnlMenu, "xemay", "◈   Quản lý Xe máy");
-        AddNavButton(pnlMenu, "hoadon", "▤   Quản lý Hóa đơn");
-        AddNavButton(pnlMenu, "khachhang", "◉   Quản lý Khách hàng");
-        AddNavButton(pnlMenu, "thongke", "▥   Thống kê Doanh thu");
+        AddNavButton(pnlMenu, "dashboard", "■  Tổng quan");
+        AddNavButton(pnlMenu, "xemay", "◈  Quản lý Xe máy");
+        AddNavButton(pnlMenu, "hoadon", "▤  Quản lý Hóa đơn");
+        AddNavButton(pnlMenu, "khachhang", "◉  Quản lý Khách hàng");
+        AddNavButton(pnlMenu, "thongke", "▥  Thống kê Doanh thu");
         if (AppSession.IsAdmin)
         {
-            AddNavButton(pnlMenu, "nhanvien", "◎   Quản lý Nhân viên");
-            AddNavButton(pnlMenu, "taikhoan", "◐   Quản lý Tài khoản");
+            AddNavButton(pnlMenu, "nhanvien", "◎  Quản lý Nhân viên");
+            AddNavButton(pnlMenu, "taikhoan", "◐  Quản lý Tài khoản");
         }
-        AddNavButton(pnlMenu, "xmltools", "✦   Tra cứu XSLT / XSD / DB");
+        AddNavButton(pnlMenu, "xmltools", "✦  Tra cứu XSLT / XSD");
+
+        pnlMenu.SizeChanged += (_, _) =>
+        {
+            int targetW = Math.Max(180, pnlMenu.ClientSize.Width - pnlMenu.Padding.Horizontal - 4);
+            foreach (Control c in pnlMenu.Controls)
+                c.Width = targetW;
+        };
 
         var pnlBottom = new Panel
         {
@@ -224,14 +231,14 @@ public class FrmMain : Form
         {
             Text = label,
             Tag = key,
-            Width = 232,
+            Width = 244,
             Height = 44,
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.Transparent,
             ForeColor = Color.FromArgb(203, 213, 225),
-            Font = new Font("Segoe UI", 9.8f, FontStyle.Regular),
+            Font = new Font("Segoe UI", 9.6f, FontStyle.Regular),
             TextAlign = ContentAlignment.MiddleLeft,
-            Padding = new Padding(14, 0, 8, 0),
+            Padding = new Padding(12, 0, 8, 0),
             Margin = new Padding(0, 0, 0, 6),
             Cursor = Cursors.Hand
         };
@@ -276,7 +283,7 @@ public class FrmMain : Form
             bool active = kv.Key == moduleKey;
             kv.Value.BackColor = active ? UiHelper.SidebarActive : Color.Transparent;
             kv.Value.ForeColor = active ? Color.White : Color.FromArgb(203, 213, 225);
-            kv.Value.Font = new Font("Segoe UI", 9.8f, active ? FontStyle.Bold : FontStyle.Regular);
+            kv.Value.Font = new Font("Segoe UI", 9.6f, active ? FontStyle.Bold : FontStyle.Regular);
             kv.Value.Invalidate();
         }
 
