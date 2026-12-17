@@ -1,0 +1,64 @@
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@if (!Model.CoDuLieu)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Chưa đọc được dữ liệu XML. Hãy kiểm tra thư mục <code>Data</code> đã được copy ra thư mục chạy của project Web.
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-bicycle"></i></div>
+            <div>
+                <div class="stat-value">@Model.SoXeMay</div>
+                <div class="stat-label">Xe máy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-value">@Model.SoKhachHang</div>
+                <div class="stat-label">Khách hàng</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-person-badge"></i></div>
+            <div>
+                <div class="stat-value">@Model.SoNhanVien</div>
+                <div class="stat-label">Nhân viên</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-receipt"></i></div>
+            <div>
+                <div class="stat-value">@Model.SoHoaDon</div>
+                <div class="stat-label">Hóa đơn</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Bản Web của hệ thống</h2>
+        <p class="mb-2">
+            Giao diện web dùng chung <strong>QLCuaHangXeMay.Core</strong> với bản WinForms: cùng dữ liệu XML,
+            lược đồ XSD, XPath, XSLT, RSS 2.0 và đồng bộ hai chiều với SQL Server.
+        </p>
+        <p class="text-muted mb-0">
+            Các module nghiệp vụ (xe máy, khách hàng, hóa đơn, thống kê...) sẽ lần lượt được bật trên menu bên trái.
+        </p>
+    </div>
+</div>

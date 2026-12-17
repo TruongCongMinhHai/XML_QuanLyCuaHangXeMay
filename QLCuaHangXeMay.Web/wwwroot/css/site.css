@@ -1,0 +1,235 @@
+:root {
+    --sidebar-width: 260px;
+    --navy: #0f172a;
+    --navy-end: #172554;
+    --primary: #2563eb;
+    --page-bg: #eef2f9;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    background: var(--page-bg);
+    color: #0f172a;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    background: linear-gradient(180deg, var(--navy), var(--navy-end));
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1.25rem 1.25rem 1rem;
+    color: #fff;
+}
+
+.sidebar-brand > .bi {
+    font-size: 1.9rem;
+    color: #60a5fa;
+}
+
+.brand-title {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.brand-sub {
+    font-size: .75rem;
+    color: #93c5fd;
+}
+
+.sidebar-nav {
+    flex: 1 1 auto;
+    padding: .5rem .75rem;
+}
+
+.sidebar-heading {
+    margin: 1rem .5rem .35rem;
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.nav-item-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .75rem;
+    margin-bottom: .15rem;
+    border-radius: .5rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: .95rem;
+}
+
+.nav-item-link .bi {
+    font-size: 1.1rem;
+    width: 1.25rem;
+    text-align: center;
+}
+
+.nav-item-link:hover {
+    background: #1e3a8a;
+    color: #fff;
+}
+
+.nav-item-link.active {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.nav-item-link.disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.nav-item-link.disabled:hover {
+    background: transparent;
+    color: #cbd5e1;
+}
+
+.nav-item-link .badge {
+    font-size: .65rem;
+    font-weight: 500;
+}
+
+.sidebar-footer {
+    padding: .9rem 1.25rem;
+    font-size: .75rem;
+    color: #64748b;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+/* ---------- Khu vực chính ---------- */
+.main-area {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1.5rem;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.topbar-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.topbar-user {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1d4ed8;
+    font-size: .9rem;
+}
+
+.content {
+    flex: 1 1 auto;
+    padding: 1.5rem;
+}
+
+.page-footer {
+    padding: .9rem 1.5rem;
+    font-size: .8rem;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+/* ---------- Thẻ thống kê ---------- */
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    border-radius: .75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+
+.stat-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: .9rem;
+}
+
+/* ---------- Responsive: sidebar dạng ngăn kéo trên màn hình nhỏ ---------- */
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: calc(-1 * var(--sidebar-width) - 10px);
+        z-index: 1040;
+        transition: left .25s ease;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1030;
+        background: rgba(15, 23, 42, .5);
+    }
+
+    .content {
+        padding: 1rem;
+    }
+}
