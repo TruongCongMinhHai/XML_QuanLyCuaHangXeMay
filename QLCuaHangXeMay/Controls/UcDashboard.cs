@@ -13,6 +13,7 @@ public class UcDashboard : UserControl
     private readonly Label _lblSoHoaDon = new();
     private readonly Label _lblTongDoanhThu = new();
     private readonly Label _lblXsdStatus = new();
+    private Panel _pnlQuick = new();
     private readonly DataGridView _dgvRecent = new();
 
     public UcDashboard(Action<string> navigate)
@@ -34,10 +35,10 @@ public class UcDashboard : UserControl
             ColumnCount = 1
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        // Hàng 1: 4 thẻ KPI
+        // Hàng 1: 4 thẻ KPI rực rỡ màu sắc
         var kpiRow = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -48,27 +49,39 @@ public class UcDashboard : UserControl
         for (int i = 0; i < 4; i++)
             kpiRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
 
-        kpiRow.Controls.Add(BuildKpiCard("MẪU XE ĐANG KINH DOANH", _lblSoDongXe, Color.FromArgb(37, 99, 235)), 0, 0);
-        kpiRow.Controls.Add(BuildKpiCard("TỔNG XE TỒN KHO", _lblTongTonKho, Color.FromArgb(22, 163, 74)), 1, 0);
-        kpiRow.Controls.Add(BuildKpiCard("TỔNG HÓA ĐƠN BÁN", _lblSoHoaDon, Color.FromArgb(217, 119, 6)), 2, 0);
-        kpiRow.Controls.Add(BuildKpiCard("TỔNG DOANH THU", _lblTongDoanhThu, Color.FromArgb(147, 51, 234)), 3, 0);
+        kpiRow.Controls.Add(UiHelper.CreateKpiCard(
+            "MẪU XE ĐANG KINH DOANH", _lblSoDongXe,
+            UiHelper.Primary, Color.FromArgb(239, 246, 255), Color.FromArgb(219, 234, 254), "◈"), 0, 0);
+        kpiRow.Controls.Add(UiHelper.CreateKpiCard(
+            "TỔNG XE TỒN KHO", _lblTongTonKho,
+            UiHelper.Success, Color.FromArgb(236, 253, 245), Color.FromArgb(209, 250, 229), "■"), 1, 0);
+        kpiRow.Controls.Add(UiHelper.CreateKpiCard(
+            "TỔNG HÓA ĐƠN BÁN", _lblSoHoaDon,
+            UiHelper.Warning, Color.FromArgb(255, 251, 235), Color.FromArgb(254, 243, 199), "▤"), 2, 0);
+        var revenueCard = UiHelper.CreateKpiCard(
+            "TỔNG DOANH THU", _lblTongDoanhThu,
+            UiHelper.Purple, Color.FromArgb(245, 243, 255), Color.FromArgb(237, 233, 254), "₫");
+        revenueCard.Margin = Padding.Empty;
+        kpiRow.Controls.Add(revenueCard, 3, 0);
         layout.Controls.Add(kpiRow, 0, 0);
 
-        // Hàng 2: Thanh trạng thái XSD + nút thao tác nhanh (TableLayoutPanel không đè chữ)
-        var pnlQuick = UiHelper.CreateCard(new Padding(14, 10, 14, 10));
-        pnlQuick.Dock = DockStyle.Fill;
-        pnlQuick.Margin = new Padding(0, 0, 0, 12);
+        // Hàng 2: Thanh trạng thái XSD + nút thao tác nhanh
+        _pnlQuick = UiHelper.CreateCard(new Padding(14, 10, 14, 10));
+        _pnlQuick.Dock = DockStyle.Fill;
+        _pnlQuick.Margin = new Padding(0, 0, 0, 12);
 
         var quickGrid = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            RowCount = 1
+            RowCount = 1,
+            BackColor = Color.Transparent
         };
         quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
         _lblXsdStatus.Font = UiHelper.FontBold;
+        _lblXsdStatus.BackColor = Color.Transparent;
         _lblXsdStatus.Dock = DockStyle.Fill;
         _lblXsdStatus.TextAlign = ContentAlignment.MiddleLeft;
         _lblXsdStatus.AutoEllipsis = true;
@@ -80,31 +93,34 @@ public class UcDashboard : UserControl
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false,
             Dock = DockStyle.Fill,
+            BackColor = Color.Transparent,
             Padding = new Padding(8, 5, 0, 0)
         };
-        var btnManageBikes = UiHelper.CreateButton("Quản lý Xe", Color.FromArgb(14, 116, 144), 105, 34);
+        var btnManageBikes = UiHelper.CreateButton("Quản lý Xe", UiHelper.Accent, 105, 34);
         btnManageBikes.Click += (_, _) => _navigate("xemay");
         var btnNewInvoice = UiHelper.CreateButton("Lập hóa đơn", UiHelper.Success, 110, 34);
         btnNewInvoice.Click += (_, _) => _navigate("hoadon");
+        var btnStats = UiHelper.CreateButton("Thống kê", UiHelper.Purple, 100, 34);
+        btnStats.Click += (_, _) => _navigate("thongke");
         var btnTools = UiHelper.CreateButton("XSLT / XSD / DB", UiHelper.Primary, 130, 34);
         btnTools.Click += (_, _) => _navigate("xmltools");
         var btnRefresh = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 90, 34);
         btnRefresh.Margin = Padding.Empty;
         btnRefresh.Click += (_, _) => LoadSummary();
 
-        flowBtn.Controls.AddRange(new Control[] { btnManageBikes, btnNewInvoice, btnTools, btnRefresh });
+        flowBtn.Controls.AddRange(new Control[] { btnManageBikes, btnNewInvoice, btnStats, btnTools, btnRefresh });
         quickGrid.Controls.Add(flowBtn, 1, 0);
-        pnlQuick.Controls.Add(quickGrid);
-        layout.Controls.Add(pnlQuick, 0, 1);
+        _pnlQuick.Controls.Add(quickGrid);
+        layout.Controls.Add(_pnlQuick, 0, 1);
 
         // Hàng 3: Danh sách hóa đơn gần đây
-        var pnlTable = UiHelper.CreateCard(new Padding(14));
+        var pnlTable = UiHelper.CreateCard(new Padding(14), UiHelper.Primary);
         pnlTable.Dock = DockStyle.Fill;
         pnlTable.Controls.Add(new Label
         {
             Text = "Hóa đơn bán xe gần đây (đọc trực tiếp từ HoaDon.xml)",
             Font = UiHelper.FontSubHeading,
-            ForeColor = UiHelper.TextDark,
+            ForeColor = UiHelper.PrimaryDark,
             Dock = DockStyle.Top,
             Height = 32
         });
@@ -116,52 +132,6 @@ public class UcDashboard : UserControl
         layout.Controls.Add(pnlTable, 0, 2);
 
         Controls.Add(layout);
-    }
-
-    private static Panel BuildKpiCard(string title, Label valueLabel, Color accentColor)
-    {
-        var card = UiHelper.CreateCard(new Padding(0));
-        card.Dock = DockStyle.Fill;
-        card.Margin = new Padding(0, 0, 10, 0);
-
-        var bar = new Panel
-        {
-            Dock = DockStyle.Left,
-            Width = 5,
-            BackColor = accentColor
-        };
-
-        var inner = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 2,
-            Padding = new Padding(14, 12, 12, 10)
-        };
-        inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
-        inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-        inner.Controls.Add(new Label
-        {
-            Text = title,
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-            ForeColor = UiHelper.TextMuted,
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.BottomLeft,
-            AutoEllipsis = true
-        }, 0, 0);
-
-        valueLabel.Font = new Font("Segoe UI", 14.5f, FontStyle.Bold);
-        valueLabel.ForeColor = UiHelper.TextDark;
-        valueLabel.Dock = DockStyle.Fill;
-        valueLabel.TextAlign = ContentAlignment.MiddleLeft;
-        valueLabel.AutoEllipsis = true;
-        inner.Controls.Add(valueLabel, 0, 1);
-
-        card.Controls.Add(inner);
-        card.Controls.Add(bar);
-
-        return card;
     }
 
     private void LoadSummary()
@@ -180,9 +150,11 @@ public class UcDashboard : UserControl
         int validCount = xsdResults.Count(r => r.IsValid);
         bool allOk = validCount == xsdResults.Count;
         _lblXsdStatus.Text = allOk
-            ? $"Trạng thái XML/XSD: Hợp lệ {validCount}/{xsdResults.Count} bảng dữ liệu"
-            : $"Cảnh báo XSD: Chỉ {validCount}/{xsdResults.Count} bảng hợp lệ — vào mục XSLT/XSD để kiểm tra!";
-        _lblXsdStatus.ForeColor = allOk ? UiHelper.Success : UiHelper.Danger;
+            ? $"✓  Trạng thái XML/XSD: Hợp lệ {validCount}/{xsdResults.Count} bảng dữ liệu"
+            : $"⚠  Cảnh báo XSD: Chỉ {validCount}/{xsdResults.Count} bảng hợp lệ — vào mục XSLT/XSD để kiểm tra!";
+        _lblXsdStatus.ForeColor = allOk ? Color.FromArgb(5, 150, 105) : UiHelper.Danger;
+        _pnlQuick.BackColor = allOk ? Color.FromArgb(236, 253, 245) : Color.FromArgb(254, 242, 242);
+        _pnlQuick.Invalidate();
 
         _dgvRecent.DataSource = invoices
             .OrderByDescending(h => h.NgayLap)

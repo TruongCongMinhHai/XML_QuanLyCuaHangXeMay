@@ -35,7 +35,7 @@ public class UcQuanLyTaiKhoan : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var pnlForm = UiHelper.CreateCard(new Padding(14));
+        var pnlForm = UiHelper.CreateCard(new Padding(14), UiHelper.Warning);
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 12);
 

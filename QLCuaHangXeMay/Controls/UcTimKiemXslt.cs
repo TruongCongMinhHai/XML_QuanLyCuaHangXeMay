@@ -166,7 +166,7 @@ public class UcTimKiemXslt : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 10));
+        var pnlTop = UiHelper.CreateCard(new Padding(12, 10, 12, 10), UiHelper.Primary);
         pnlTop.Dock = DockStyle.Fill;
         pnlTop.Margin = new Padding(0, 0, 0, 10);
 
@@ -271,7 +271,7 @@ public class UcTimKiemXslt : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var pnlBar = UiHelper.CreateCard(new Padding(12, 10, 12, 8));
+        var pnlBar = UiHelper.CreateCard(new Padding(12, 10, 12, 8), UiHelper.Warning);
         pnlBar.Dock = DockStyle.Fill;
         pnlBar.Margin = new Padding(0, 0, 0, 10);
         var flowBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
@@ -335,7 +335,7 @@ public class UcTimKiemXslt : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 266));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var cardCfg = UiHelper.CreateCard(new Padding(14));
+        var cardCfg = UiHelper.CreateCard(new Padding(14), UiHelper.Success);
         cardCfg.Dock = DockStyle.Fill;
         cardCfg.Margin = new Padding(0, 0, 0, 10);
 
@@ -438,7 +438,7 @@ public class UcTimKiemXslt : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // 1. Thanh công cụ (Hàng 1: 4 nút hành động | Hàng 2: Bộ lọc Hãng + tìm nhanh)
-        var pnlTop = UiHelper.CreateCard(new Padding(12, 8, 12, 8));
+        var pnlTop = UiHelper.CreateCard(new Padding(12, 8, 12, 8), UiHelper.Accent);
         pnlTop.Dock = DockStyle.Fill;
         pnlTop.Margin = new Padding(0, 0, 0, 10);
 

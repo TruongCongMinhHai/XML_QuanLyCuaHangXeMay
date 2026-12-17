@@ -31,12 +31,36 @@ public class FrmDoiMatKhau : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(440, 230);
+        ClientSize = new Size(460, 290);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5, Padding = new Padding(16) };
+        var pnlHeader = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 58,
+            BackColor = UiHelper.SidebarBg,
+            Padding = new Padding(18, 10, 18, 8)
+        };
+        pnlHeader.Controls.Add(new Label
+        {
+            Text = "ĐỔI MẬT KHẨU TÀI KHOẢN",
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+            Dock = DockStyle.Top,
+            Height = 24
+        });
+        pnlHeader.Controls.Add(new Label
+        {
+            Text = $"Tài khoản: {AppSession.CurrentAccount?.TenDangNhap} ({AppSession.DisplayName})",
+            ForeColor = Color.FromArgb(147, 197, 253),
+            Font = new Font("Segoe UI", 8.5f),
+            Dock = DockStyle.Bottom,
+            Height = 18
+        });
+
+        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5, Padding = new Padding(18) };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 165));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 4; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 4; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         AddField(grid, 0, "Mật khẩu cũ:", _txtOld);
@@ -53,7 +77,7 @@ public class FrmDoiMatKhau : Form
 
         var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
         var btnCancel = UiHelper.CreateButton("Hủy", UiHelper.Secondary, 90, 34);
-        var btnSave = UiHelper.CreateButton("Lưu", UiHelper.Primary, 90, 34);
+        var btnSave = UiHelper.CreateButton("Lưu mật khẩu", UiHelper.Primary, 125, 34);
         btnCancel.DialogResult = DialogResult.Cancel;
         btnSave.Click += (_, _) => HandleSave();
         flow.Controls.AddRange(new Control[] { btnCancel, btnSave });
@@ -61,6 +85,7 @@ public class FrmDoiMatKhau : Form
         grid.SetColumnSpan(flow, 2);
 
         Controls.Add(grid);
+        Controls.Add(pnlHeader);
         AcceptButton = btnSave;
         CancelButton = btnCancel;
     }

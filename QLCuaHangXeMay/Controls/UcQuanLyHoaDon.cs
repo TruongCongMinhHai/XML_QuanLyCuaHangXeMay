@@ -65,7 +65,7 @@ public class UcQuanLyHoaDon : UserControl
         mainColumns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // ==================== PANEL TRÁI: LẬP HÓA ĐƠN MỚI ====================
-        var leftCard = UiHelper.CreateCard(new Padding(14));
+        var leftCard = UiHelper.CreateCard(new Padding(14), UiHelper.Success);
         leftCard.Dock = DockStyle.Fill;
         leftCard.Margin = new Padding(0, 0, 6, 0);
 
@@ -188,7 +188,7 @@ public class UcQuanLyHoaDon : UserControl
         rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         // Danh sách hóa đơn
-        var pnlInvoices = UiHelper.CreateCard(new Padding(12));
+        var pnlInvoices = UiHelper.CreateCard(new Padding(12), UiHelper.Primary);
         pnlInvoices.Dock = DockStyle.Fill;
         pnlInvoices.Margin = new Padding(0, 0, 0, 10);
 

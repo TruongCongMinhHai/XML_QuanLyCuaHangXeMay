@@ -19,6 +19,10 @@ public class UcThongKe : UserControl
     private readonly DataGridView _dgvXe = new();
     private readonly DataGridView _dgvTon = new();
 
+    private readonly Panel _pnlTabHost = new();
+    private readonly Dictionary<string, (Button Btn, Control View)> _tabs = new();
+    private string _activeTabKey = "thang";
+
     private BaoCaoThongKe? _baoCao;
 
     public UcThongKe()
@@ -33,48 +37,54 @@ public class UcThongKe : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 114));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        // Hàng 1: bộ lọc và nút xuất báo cáo
+        // Hàng 1: bộ lọc và nút xuất báo cáo trong thẻ bo góc nhấn tím
+        var barCard = UiHelper.CreateCard(new Padding(12, 10, 12, 8), UiHelper.Purple);
+        barCard.Dock = DockStyle.Fill;
+        barCard.Margin = new Padding(0, 0, 0, 12);
+
         var bar = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
-            AutoSize = true,
-            BackColor = UiHelper.CardBg,
-            Padding = new Padding(10),
-            Margin = new Padding(0, 0, 0, 12)
+            WrapContents = false,
+            BackColor = Color.Transparent
         };
         var today = DateTime.Today;
         _dtTu.Value = new DateTime(today.Year, today.Month, 1);
         _dtDen.Value = today;
         _dtTu.Enabled = _dtDen.Enabled = false;
         _chkLoc.Margin = new Padding(0, 7, 12, 0);
+        _chkLoc.Font = UiHelper.FontBold;
         _chkLoc.CheckedChanged += (_, _) =>
         {
             _dtTu.Enabled = _dtDen.Enabled = _chkLoc.Checked;
             LoadReport();
         };
 
-        var btnView = UiHelper.CreateButton("Xem thống kê", UiHelper.Primary, 120, 32);
+        var btnView = UiHelper.CreateButton("Xem thống kê", UiHelper.Primary, 120, 34);
         btnView.Click += (_, _) => LoadReport();
-        var btnExport = UiHelper.CreateButton("Xuất HTML5 (XSLT)", UiHelper.Success, 160, 32);
+        var btnExport = UiHelper.CreateButton("Xuất HTML5 (XSLT)", UiHelper.Success, 160, 34);
         btnExport.Click += (_, _) => ExportReport();
 
         bar.Controls.AddRange(new Control[]
         {
             _chkLoc, CreateBarLabel("Từ"), _dtTu, CreateBarLabel("Đến"), _dtDen, btnView, btnExport
         });
-        layout.Controls.Add(bar, 0, 0);
+        barCard.Controls.Add(bar);
+        layout.Controls.Add(barCard, 0, 0);
 
         var kpi = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0, 0, 0, 12) };
-        kpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // thẻ không cao quá hàng, không mất viền dưới
+        kpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         for (int i = 0; i < 4; i++) kpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-        kpi.Controls.Add(BuildCard("SỐ HÓA ĐƠN", _lblHoaDon), 0, 0);
-        kpi.Controls.Add(BuildCard("SỐ XE ĐÃ BÁN", _lblXeBan), 1, 0);
-        kpi.Controls.Add(BuildCard("DOANH THU", _lblDoanhThu), 2, 0);
-        kpi.Controls.Add(BuildCard("TỒN KHO HIỆN TẠI", _lblTonKho), 3, 0);
+        kpi.Controls.Add(UiHelper.CreateKpiCard("SỐ HÓA ĐƠN", _lblHoaDon, UiHelper.Primary, Color.FromArgb(239, 246, 255), Color.FromArgb(219, 234, 254), "▤"), 0, 0);
+        kpi.Controls.Add(UiHelper.CreateKpiCard("SỐ XE ĐÃ BÁN", _lblXeBan, UiHelper.Success, Color.FromArgb(236, 253, 245), Color.FromArgb(209, 250, 229), "◈"), 1, 0);
+        kpi.Controls.Add(UiHelper.CreateKpiCard("DOANH THU", _lblDoanhThu, UiHelper.Purple, Color.FromArgb(245, 243, 255), Color.FromArgb(237, 233, 254), "₫"), 2, 0);
+        var tonCard = UiHelper.CreateKpiCard("TỒN KHO HIỆN TẠI", _lblTonKho, UiHelper.Warning, Color.FromArgb(255, 251, 235), Color.FromArgb(254, 243, 199), "■");
+        tonCard.Margin = Padding.Empty;
+        kpi.Controls.Add(tonCard, 3, 0);
         layout.Controls.Add(kpi, 0, 1);
 
         SetupGrid(_dgvThang,
@@ -92,16 +102,97 @@ public class UcThongKe : UserControl
         {
             if (e.RowIndex < 0 || _dgvTon.Rows[e.RowIndex].DataBoundItem is not TonKhoXe xe) return;
             if (xe.SoLuongTon <= ThongKeService.NguongSapHet && e.CellStyle != null)
+            {
                 e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = UiHelper.Danger;
+                e.CellStyle.BackColor = Color.FromArgb(254, 242, 242);
+            }
         };
 
-        var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(16, 6) };
-        tabs.TabPages.Add(CreateTab("Doanh thu theo tháng", _dgvThang));
-        tabs.TabPages.Add(CreateTab("Doanh thu theo xe", _dgvXe));
-        tabs.TabPages.Add(CreateTab("Tồn kho", _dgvTon));
-        layout.Controls.Add(tabs, 0, 2);
+        // Thanh chuyển tab phẳng hiện đại (thay TabControl cũ)
+        var tabCard = UiHelper.CreateCard(new Padding(0));
+        tabCard.Dock = DockStyle.Fill;
+
+        var pnlTabBar = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 48,
+            BackColor = Color.White,
+            Padding = new Padding(12, 0, 12, 0)
+        };
+        pnlTabBar.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UiHelper.BorderColor);
+            e.Graphics.DrawLine(pen, 0, pnlTabBar.Height - 1, pnlTabBar.Width, pnlTabBar.Height - 1);
+        };
+        var flowTabs = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        _pnlTabHost.Dock = DockStyle.Fill;
+        _pnlTabHost.Padding = new Padding(12);
+        _pnlTabHost.BackColor = Color.White;
+
+        RegisterTab(flowTabs, "thang", "Doanh thu theo tháng", _dgvThang);
+        RegisterTab(flowTabs, "xe", "Doanh thu theo xe", _dgvXe);
+        RegisterTab(flowTabs, "ton", "Tồn kho xe máy", _dgvTon);
+
+        pnlTabBar.Controls.Add(flowTabs);
+        tabCard.Controls.Add(_pnlTabHost);
+        tabCard.Controls.Add(pnlTabBar);
+        SelectTab("thang");
+
+        layout.Controls.Add(tabCard, 0, 2);
 
         Controls.Add(layout);
+    }
+
+    private void RegisterTab(FlowLayoutPanel bar, string key, string title, DataGridView grid)
+    {
+        var btn = new Button
+        {
+            Text = title,
+            Height = 46,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowOnly,
+            MinimumSize = new Size(150, 46),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = UiHelper.TextMuted,
+            Font = UiHelper.FontBold,
+            Padding = new Padding(16, 0, 16, 0),
+            Margin = new Padding(0, 0, 6, 0),
+            TextAlign = ContentAlignment.MiddleCenter,
+            UseVisualStyleBackColor = false,
+            Cursor = Cursors.Hand
+        };
+        btn.FlatAppearance.BorderSize = 0;
+        btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+        btn.Paint += (s, e) =>
+        {
+            if (s is Button b && _activeTabKey == key)
+            {
+                using var brush = new SolidBrush(UiHelper.Purple);
+                e.Graphics.FillRectangle(brush, 0, b.Height - 3, b.Width, 3);
+            }
+        };
+        btn.Click += (_, _) => SelectTab(key);
+        bar.Controls.Add(btn);
+
+        grid.Dock = DockStyle.Fill;
+        grid.Visible = false;
+        _pnlTabHost.Controls.Add(grid);
+        _tabs[key] = (btn, grid);
+    }
+
+    private void SelectTab(string key)
+    {
+        _activeTabKey = key;
+        foreach (var kv in _tabs)
+        {
+            bool active = kv.Key == key;
+            kv.Value.Btn.ForeColor = active ? UiHelper.Purple : UiHelper.TextMuted;
+            kv.Value.Btn.BackColor = active ? Color.FromArgb(245, 243, 255) : Color.White;
+            kv.Value.Btn.Invalidate();
+            kv.Value.View.Visible = active;
+            if (active) kv.Value.View.BringToFront();
+        }
     }
 
     private void LoadReport()
@@ -163,40 +254,9 @@ public class UcThongKe : UserControl
     {
         Text = text,
         AutoSize = true,
+        Font = UiHelper.FontBold,
         Margin = new Padding(0, 8, 6, 0)
     };
-
-    private static Panel BuildCard(string title, Label value)
-    {
-        var card = UiHelper.CreateCard(new Padding(12, 8, 12, 8));
-        card.Dock = DockStyle.Fill;
-        card.Margin = new Padding(0, 0, 10, 0);
-
-        value.Dock = DockStyle.Fill;
-        value.Font = new Font("Segoe UI", 14.5f, FontStyle.Bold);
-        value.ForeColor = UiHelper.TextDark;
-        value.TextAlign = ContentAlignment.MiddleLeft;
-        value.AutoEllipsis = true;
-
-        card.Controls.Add(value);
-        card.Controls.Add(new Label
-        {
-            Text = title,
-            Dock = DockStyle.Top,
-            Height = 22,
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-            ForeColor = UiHelper.TextMuted
-        });
-        return card;
-    }
-
-    private static TabPage CreateTab(string title, DataGridView grid)
-    {
-        var page = new TabPage(title) { BackColor = UiHelper.CardBg, Padding = new Padding(8) };
-        grid.Dock = DockStyle.Fill;
-        page.Controls.Add(grid);
-        return page;
-    }
 
     private static void SetupGrid(DataGridView grid, params (string Property, string Header, int Weight, bool Number)[] columns)
     {
