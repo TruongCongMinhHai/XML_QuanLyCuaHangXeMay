@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>QLCuaHangXeMay.Web</RootNamespace>
+    <AssemblyName>QLCuaHangXeMay.Web</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    Thư mục Data (Xml, Xsd, Xslt, Config) nằm trong QLCuaHangXeMay.Core và được khai báo
+    <Content CopyToOutputDirectory="PreserveNewest"> ở project Core, nên khi build project Web
+    sẽ tự động được copy ra bin\...\Data (cùng cơ chế với bản WinForms).
+    XmlPaths.BaseDataDir đọc dữ liệu từ AppContext.BaseDirectory\Data.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\QLCuaHangXeMay.Core\QLCuaHangXeMay.Core.csproj" />
+  </ItemGroup>
+
+</Project>

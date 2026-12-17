@@ -1,0 +1,92 @@
+@model XeMayFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? $"Sửa xe máy {Model.MaXe}" : "Thêm xe máy";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">@ViewData["Title"]</h2>
+
+                @if (Model.XsdErrors.Count > 0)
+                {
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        <div class="fw-bold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Lỗi kiểm tra lược đồ XSD:</div>
+                        <ul class="mb-0 ps-3">
+                            @foreach (var err in Model.XsdErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="IsEdit" />
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="MaXe" class="form-label fw-semibold"></label>
+                            <input asp-for="MaXe" class="form-control" readonly="@Model.IsEdit" />
+                            <span asp-validation-for="MaXe" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label asp-for="TenXe" class="form-label fw-semibold"></label>
+                            <input asp-for="TenXe" class="form-control" />
+                            <span asp-validation-for="TenXe" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="HangSX" class="form-label fw-semibold"></label>
+                            <input asp-for="HangSX" class="form-control" placeholder="Honda, Yamaha, Suzuki..." />
+                            <span asp-validation-for="HangSX" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="LoaiXe" class="form-label fw-semibold"></label>
+                            <input asp-for="LoaiXe" class="form-control" placeholder="Xe ga, Xe số, Côn tay..." />
+                            <span asp-validation-for="LoaiXe" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="MauSac" class="form-label fw-semibold"></label>
+                            <input asp-for="MauSac" class="form-control" />
+                            <span asp-validation-for="MauSac" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="DungTichCC" class="form-label fw-semibold"></label>
+                            <input asp-for="DungTichCC" type="number" class="form-control" />
+                            <span asp-validation-for="DungTichCC" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="NamSX" class="form-label fw-semibold"></label>
+                            <input asp-for="NamSX" type="number" class="form-control" />
+                            <span asp-validation-for="NamSX" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="SoLuongTon" class="form-label fw-semibold"></label>
+                            <input asp-for="SoLuongTon" type="number" class="form-control" />
+                            <span asp-validation-for="SoLuongTon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="GiaBan" class="form-label fw-semibold"></label>
+                            <input asp-for="GiaBan" type="number" step="1000" class="form-control" />
+                            <span asp-validation-for="GiaBan" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="MoTa" class="form-label fw-semibold"></label>
+                            <textarea asp-for="MoTa" rows="3" class="form-control"></textarea>
+                            <span asp-validation-for="MoTa" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-check2 me-1"></i>@(Model.IsEdit ? "Cập nhật" : "Thêm mới")
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

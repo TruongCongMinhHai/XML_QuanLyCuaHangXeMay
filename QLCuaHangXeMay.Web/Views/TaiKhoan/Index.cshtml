@@ -1,0 +1,103 @@
+@model List<TaiKhoan>
+@{
+    ViewData["Title"] = "Quản lý Tài khoản";
+    var nvMap = ViewBag.NhanVienMap as Dictionary<string, string> ?? new();
+}
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+        <i class="bi bi-check-circle me-1"></i>@ok
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+        <i class="bi bi-exclamation-circle me-1"></i>@err
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+                <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên đăng nhập, mã NV..." />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Quyền</label>
+                <select name="quyen" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Admin" selected="@(string.Equals(ViewBag.Quyen as string, "Admin", StringComparison.OrdinalIgnoreCase))">Admin</option>
+                    <option value="NhanVien" selected="@(string.Equals(ViewBag.Quyen as string, "NhanVien", StringComparison.OrdinalIgnoreCase))">NhanVien</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="trangThai" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Hoạt động" selected="@(string.Equals(ViewBag.TrangThai as string, "Hoạt động", StringComparison.OrdinalIgnoreCase))">Hoạt động</option>
+                    <option value="Khóa" selected="@(string.Equals(ViewBag.TrangThai as string, "Khóa", StringComparison.OrdinalIgnoreCase))">Khóa</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                <a asp-action="Create" class="btn btn-success ms-auto"><i class="bi bi-plus-lg me-1"></i>Thêm TK</a>
+            </div>
+        </form>
+        <div class="mt-2 small text-secondary">
+            XPath: <code>@ViewBag.XPathUsed</code> &middot; Kết quả: <strong>@Model.Count</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên đăng nhập</th>
+                    <th>Quyền</th>
+                    <th>Nhân viên</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">Không tìm thấy tài khoản phù hợp.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        var nvName = nvMap.TryGetValue(item.MaNV, out var name) ? name : "";
+                        <tr>
+                            <td class="fw-semibold">@item.TenDangNhap</td>
+                            <td>
+                                <span class="badge @(item.Quyen == "Admin" ? "text-bg-primary" : "text-bg-secondary")">@item.Quyen</span>
+                            </td>
+                            <td>@item.MaNV @(string.IsNullOrEmpty(nvName) ? "" : $"— {nvName}")</td>
+                            <td>
+                                <span class="badge @(item.TrangThai == "Hoạt động" ? "text-bg-success-subtle text-success" : "text-bg-danger-subtle text-danger")">@item.TrangThai</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@item.TenDangNhap" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@item.TenDangNhap" method="post" class="d-inline" onsubmit="return confirm('Xóa tài khoản @item.TenDangNhap?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

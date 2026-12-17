@@ -1,0 +1,72 @@
+@model NhanVienFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? $"Sửa nhân viên {Model.MaNV}" : "Thêm nhân viên";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">@ViewData["Title"]</h2>
+
+                @if (Model.XsdErrors.Count > 0)
+                {
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        <div class="fw-bold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Lỗi kiểm tra lược đồ XSD:</div>
+                        <ul class="mb-0 ps-3">
+                            @foreach (var err in Model.XsdErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="IsEdit" />
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="MaNV" class="form-label fw-semibold"></label>
+                            <input asp-for="MaNV" class="form-control" readonly="@Model.IsEdit" />
+                            <span asp-validation-for="MaNV" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label asp-for="HoTen" class="form-label fw-semibold"></label>
+                            <input asp-for="HoTen" class="form-control" />
+                            <span asp-validation-for="HoTen" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="ChucVu" class="form-label fw-semibold"></label>
+                            <input asp-for="ChucVu" class="form-control" placeholder="Quản lý, Nhân viên bán hàng..." />
+                            <span asp-validation-for="ChucVu" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="SDT" class="form-label fw-semibold"></label>
+                            <input asp-for="SDT" class="form-control" />
+                            <span asp-validation-for="SDT" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="DiaChi" class="form-label fw-semibold"></label>
+                            <input asp-for="DiaChi" class="form-control" />
+                            <span asp-validation-for="DiaChi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-check2 me-1"></i>@(Model.IsEdit ? "Cập nhật" : "Thêm mới")
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,218 @@
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var maxRev = Model.TopBanChay.Count > 0 ? Model.TopBanChay.Max(x => x.DoanhThu) : 0m;
+}
+
+@if (!Model.CoDuLieu)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Chưa đọc được dữ liệu XML. Hãy kiểm tra thư mục <code>Data</code> đã được copy ra thư mục chạy của project Web.
+    </div>
+}
+
+<section class="hero-banner mb-4">
+    <svg class="sparkle sparkle-1"><use href="#icon-sparkle"></use></svg>
+    <svg class="sparkle sparkle-2"><use href="#icon-sparkle"></use></svg>
+    <svg class="sparkle sparkle-3"><use href="#icon-sparkle"></use></svg>
+    <div class="hero-banner-content">
+        <div>
+            <div class="hero-pill">
+                <svg style="width:12px;height:12px"><use href="#icon-sparkle"></use></svg>
+                <span>@(User.FindFirst("RoleLabel")?.Value ?? (User.IsInRole("Admin") ? "Chủ cửa hàng (Admin)" : "Nhân viên bán hàng")) &middot; @DateTime.Now.ToString("dd/MM/yyyy")</span>
+            </div>
+            <h2 class="hero-title">Xin chào, @(User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "Bạn")</h2>
+            <p class="hero-subtitle">Tổng quan hoạt động kinh doanh, kho xe máy và chứng từ XML theo thời gian thực.</p>
+        </div>
+        <div class="hero-actions">
+            <a asp-controller="HoaDon" asp-action="Create" class="btn btn-hero-primary">
+                <i class="bi bi-plus-circle me-1"></i>Lập hóa đơn mới
+            </a>
+            <a asp-controller="XeMay" asp-action="Index" class="btn btn-hero-glass">
+                <svg class="moto-icon me-1"><use href="#icon-motorbike"></use></svg>Kho xe máy
+            </a>
+            <a asp-controller="ThongKe" asp-action="Index" class="btn btn-hero-glass">
+                <i class="bi bi-bar-chart-line me-1"></i>Thống kê
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-primary">
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <svg class="moto-icon"><use href="#icon-motorbike"></use></svg>
+            </div>
+            <div class="stat-body">
+                <div class="stat-top-row">
+                    <div class="stat-value">@Model.SoXeMay</div>
+                    <span class="micro-badge bg-primary-subtle text-primary">@Model.TongTonKho tồn kho</span>
+                </div>
+                <div class="stat-label">Mẫu xe máy đang kinh doanh</div>
+            </div>
+            <svg class="stat-watermark moto-icon"><use href="#icon-motorbike"></use></svg>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-success">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+            <div class="stat-body">
+                <div class="stat-top-row">
+                    <div class="stat-value">@FormatHelper.FormatVnd(Model.TongDoanhThu)</div>
+                    <span class="micro-badge bg-success-subtle text-success">Tích lũy</span>
+                </div>
+                <div class="stat-label">Tổng doanh thu (@Model.SoHoaDon hóa đơn)</div>
+            </div>
+            <i class="bi bi-cash-stack stat-watermark"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-danger">
+            <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-diamond"></i></div>
+            <div class="stat-body">
+                <div class="stat-top-row">
+                    <div class="stat-value">@Model.SoXeSapHet</div>
+                    <span class="micro-badge bg-danger-subtle text-danger">Cần nhập</span>
+                </div>
+                <div class="stat-label">Xe sắp hết / hết hàng (&le; @ThongKeService.NguongSapHet)</div>
+            </div>
+            <i class="bi bi-exclamation-diamond stat-watermark"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-info">
+            <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@Model.SoKhachHang</div>
+                <div class="stat-label">Khách hàng</div>
+            </div>
+            <i class="bi bi-people stat-watermark"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-warning">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-person-badge"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@Model.SoNhanVien</div>
+                <div class="stat-label">Nhân viên</div>
+            </div>
+            <i class="bi bi-person-badge stat-watermark"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card accent-secondary">
+            <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-receipt"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@Model.SoHoaDon</div>
+                <div class="stat-label">Hóa đơn đã lập</div>
+            </div>
+            <i class="bi bi-receipt stat-watermark"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <div class="panel-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+                    <h2 class="h6 fw-bold mb-0">Hóa đơn gần đây</h2>
+                </div>
+                <a asp-controller="HoaDon" asp-action="Index" class="small fw-semibold text-decoration-none">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Ngày lập</th>
+                            <th>Khách hàng</th>
+                            <th class="text-end">Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.HoaDonGanDay.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-4">Chưa có hóa đơn nào.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var hd in Model.HoaDonGanDay)
+                            {
+                                <tr>
+                                    <td><a asp-controller="HoaDon" asp-action="Details" asp-route-id="@hd.MaHD" class="hd-pill"><i class="bi bi-file-earmark-text"></i>@hd.MaHD</a></td>
+                                    <td>@hd.NgayLap</td>
+                                    <td class="fw-medium">@hd.TenKH</td>
+                                    <td class="text-end fw-bold">@FormatHelper.FormatVnd(hd.TongTien)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel-empty-footer">
+                <span><i class="bi bi-check2-circle text-success me-1"></i>Hiển thị @Model.HoaDonGanDay.Count / @Model.SoHoaDon hóa đơn mới nhất</span>
+                <a asp-controller="HoaDon" asp-action="Create" class="text-decoration-none fw-semibold">+ Lập hóa đơn</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <div class="panel-icon bg-success-subtle text-success"><i class="bi bi-trophy"></i></div>
+                    <h2 class="h6 fw-bold mb-0">Top xe bán chạy</h2>
+                </div>
+                <a asp-controller="ThongKe" asp-action="Index" class="small fw-semibold text-decoration-none">Chi tiết</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Xe máy</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TopBanChay.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary py-4">Chưa có dữ liệu bán hàng.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            for (int i = 0; i < Model.TopBanChay.Count; i++)
+                            {
+                                var xe = Model.TopBanChay[i];
+                                var pct = maxRev > 0 ? Math.Max(8, (int)Math.Round(xe.DoanhThu * 100m / maxRev)) : 0;
+                                var rankClass = i == 0 ? "rank-1" : i == 1 ? "rank-2" : i == 2 ? "rank-3" : "rank-4";
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="rank-badge @rankClass">#@(i + 1)</span>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold">@xe.TenXe</div>
+                                                <div class="small text-secondary">@xe.MaXe &middot; @xe.HangSX</div>
+                                                <div class="mini-bar-track"><div class="mini-bar-fill" style="width: @(pct)%"></div></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-semibold">@xe.SoLuongBan</td>
+                                    <td class="text-end fw-bold">@FormatHelper.FormatVnd(xe.DoanhThu)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

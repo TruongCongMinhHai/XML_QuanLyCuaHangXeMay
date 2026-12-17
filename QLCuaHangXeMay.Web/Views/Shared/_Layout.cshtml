@@ -1,0 +1,139 @@
+@{
+    var current = (ViewContext.RouteData.Values["controller"] as string) ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+    var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "Khách";
+    var roleLabel = User.FindFirst("RoleLabel")?.Value ?? (isAdmin ? "Chủ cửa hàng (Admin)" : "Nhân viên bán hàng");
+
+    // Menu sidebar. Ready = true khi module đã được cài đặt; các module còn lại hiển thị mờ
+    // và sẽ được bật (Ready = true) ở các commit tiếp theo.
+    var menu = new (string Group, string Icon, string Text, string Controller, bool Ready, bool AdminOnly)[]
+    {
+        ("Tổng quan",       "bi-speedometer2",      "Trang chủ",            "Home",       true,  false),
+        ("Nghiệp vụ",       "svg-motorbike",        "Xe máy",               "XeMay",      true,  false),
+        ("Nghiệp vụ",       "bi-people",            "Khách hàng",           "KhachHang",  true,  false),
+        ("Nghiệp vụ",       "bi-receipt",           "Hóa đơn",              "HoaDon",     true,  false),
+        ("Nghiệp vụ",       "bi-bar-chart-line",    "Thống kê doanh thu",   "ThongKe",    true,  false),
+        ("Quản trị",        "bi-person-badge",      "Nhân viên",            "NhanVien",   true,  true),
+        ("Quản trị",        "bi-shield-lock",       "Tài khoản",            "TaiKhoan",   true,  true),
+        ("XML & Hệ thống",  "bi-file-earmark-code", "XSLT / XSD / RSS",     "TraCuu",     true,  false),
+        ("XML & Hệ thống",  "bi-arrow-left-right",  "Đồng bộ SQL Server",   "DongBo",     true,  true),
+    };
+
+    var visibleMenu = menu.Where(m => !m.AdminOnly || isAdmin);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản lý Cửa hàng Xe máy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <symbol id="icon-motorbike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="3.5" />
+            <circle cx="18.5" cy="17.5" r="3.5" />
+            <path d="M9 17.5h4l2.5-5.5H12l-1.5 2H7.5" />
+            <path d="M13 8h3l2.5 9.5" />
+            <path d="M15.5 8L18 6h2" />
+            <path d="M7.5 11.5h4" />
+        </symbol>
+        <symbol id="icon-sparkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+        </symbol>
+    </svg>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon-box"><svg class="moto-icon"><use href="#icon-motorbike"></use></svg></div>
+                <div>
+                    <div class="brand-title">Cửa hàng Xe máy</div>
+                    <div class="brand-sub">XML Showroom System</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                @foreach (var group in visibleMenu.GroupBy(m => m.Group))
+                {
+                    <div class="sidebar-heading">@group.Key</div>
+                    foreach (var item in group)
+                    {
+                        if (item.Ready)
+                        {
+                            var active = string.Equals(current, item.Controller, StringComparison.OrdinalIgnoreCase);
+                            <a class="nav-item-link @(active ? "active" : "")" asp-controller="@item.Controller" asp-action="Index">
+                                @if (item.Icon == "svg-motorbike") { <svg class="moto-icon"><use href="#icon-motorbike"></use></svg> } else { <i class="bi @item.Icon"></i> }<span>@item.Text</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="nav-item-link disabled" title="Module đang được xây dựng">
+                                @if (item.Icon == "svg-motorbike") { <svg class="moto-icon"><use href="#icon-motorbike"></use></svg> } else { <i class="bi @item.Icon"></i> }<span>@item.Text</span>
+                                <span class="badge text-bg-secondary ms-auto">Sắp có</span>
+                            </span>
+                        }
+                    }
+                }
+            </nav>
+
+            <div class="sidebar-footer">Đồ án Công nghệ XML &middot; Bản Web</div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-area">
+            <div class="ambient-orb orb-1"></div>
+            <div class="ambient-orb orb-2"></div>
+            <header class="topbar">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebarToggle" aria-label="Mở menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="topbar-title">@ViewData["Title"]</h1>
+                <div class="dropdown ms-auto">
+                    <button class="topbar-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span>@displayName</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold small">@displayName</div>
+                            <div class="text-secondary small">@roleLabel</div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" asp-controller="Account" asp-action="ChangePassword">
+                                <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <main class="content" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="page-footer">
+                &copy; @DateTime.Now.Year Quản lý Cửa hàng Xe máy &ndash; Công nghệ XML (XML, XSD, XPath, XSLT, RSS 2.0)
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

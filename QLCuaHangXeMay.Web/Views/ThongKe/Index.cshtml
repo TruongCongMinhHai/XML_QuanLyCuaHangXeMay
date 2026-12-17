@@ -1,0 +1,274 @@
+@using System.Text.Json
+@model BaoCaoThongKe
+@{
+    ViewData["Title"] = "Thống kê doanh thu";
+    var thangLabels = JsonSerializer.Serialize(Model.TheoThang.Select(x => x.Thang));
+    var thangValues = JsonSerializer.Serialize(Model.TheoThang.Select(x => x.DoanhThu));
+    var xeLabels = JsonSerializer.Serialize(Model.TheoXe.Take(8).Select(x => x.TenXe));
+    var xeValues = JsonSerializer.Serialize(Model.TheoXe.Take(8).Select(x => x.DoanhThu));
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+                <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+                <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control" />
+            </div>
+            <div class="col-12 col-md-6 d-flex gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Xem báo cáo</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Toàn bộ</a>
+                <span class="ms-auto small text-secondary">Kỳ: <strong>@Model.KyBaoCao</strong></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+            <div>
+                <div class="stat-value">@Model.TongHoaDon</div>
+                <div class="stat-label">Tổng hóa đơn</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info-subtle text-info"><svg class="moto-icon"><use href="#icon-motorbike"></use></svg></div>
+            <div>
+                <div class="stat-value">@Model.TongXeBan</div>
+                <div class="stat-label">Xe đã bán</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+            <div>
+                <div class="stat-value">@FormatHelper.FormatVnd(Model.TongDoanhThu)</div>
+                <div class="stat-label">Tổng doanh thu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <div class="stat-value">@Model.TongTon</div>
+                <div class="stat-label">Tồn (@FormatHelper.FormatVnd(Model.TongGiaTriTon))</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0">Biểu đồ doanh thu theo tháng</h2>
+            </div>
+            <div class="card-body">
+                <canvas id="chartThang" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0">Tỷ trọng doanh thu theo xe</h2>
+            </div>
+            <div class="card-body">
+                <canvas id="chartXe" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0">Doanh thu theo tháng</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tháng</th>
+                            <th class="text-center">Số HĐ</th>
+                            <th class="text-center">SL xe</th>
+                            <th class="text-end">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TheoThang.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-3">Không có dữ liệu.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var t in Model.TheoThang)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@t.Thang</td>
+                                    <td class="text-center">@t.SoHoaDon</td>
+                                    <td class="text-center">@t.SoXe</td>
+                                    <td class="text-end fw-semibold">@FormatHelper.FormatVnd(t.DoanhThu)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0">Xe máy bán chạy</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã xe</th>
+                            <th>Tên xe</th>
+                            <th>Hãng</th>
+                            <th class="text-center">SL bán</th>
+                            <th class="text-end">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TheoXe.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-secondary py-3">Không có dữ liệu.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var x in Model.TheoXe)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@x.MaXe</td>
+                                    <td>@x.TenXe</td>
+                                    <td>@x.HangSX</td>
+                                    <td class="text-center">@x.SoLuongBan</td>
+                                    <td class="text-end fw-semibold">@FormatHelper.FormatVnd(x.DoanhThu)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <h2 class="h6 fw-bold mb-0">Tồn kho hiện tại</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã xe</th>
+                    <th>Tên xe</th>
+                    <th>Hãng</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-center">Tồn kho</th>
+                    <th class="text-end">Giá trị tồn</th>
+                    <th class="text-center">Tình trạng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model.TonKho)
+                {
+                    var badge = x.TinhTrang == "Hết hàng" ? "text-bg-danger"
+                        : x.TinhTrang == "Sắp hết" ? "text-bg-warning"
+                        : "text-bg-success-subtle text-success";
+                    <tr>
+                        <td class="fw-semibold">@x.MaXe</td>
+                        <td>@x.TenXe</td>
+                        <td>@x.HangSX</td>
+                        <td class="text-end">@FormatHelper.FormatVnd(x.GiaBan)</td>
+                        <td class="text-center fw-semibold">@x.SoLuongTon</td>
+                        <td class="text-end">@FormatHelper.FormatVnd(x.GiaTriTon)</td>
+                        <td class="text-center"><span class="badge @badge">@x.TinhTrang</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const thangLabels = @Html.Raw(thangLabels);
+            const thangValues = @Html.Raw(thangValues);
+            const xeLabels = @Html.Raw(xeLabels);
+            const xeValues = @Html.Raw(xeValues);
+
+            const fmt = new Intl.NumberFormat('vi-VN');
+
+            new Chart(document.getElementById('chartThang'), {
+                type: 'bar',
+                data: {
+                    labels: thangLabels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: thangValues,
+                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => fmt.format(ctx.parsed.y) + ' ₫'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: v => fmt.format(v)
+                            }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('chartXe'), {
+                type: 'doughnut',
+                data: {
+                    labels: xeLabels,
+                    datasets: [{
+                        data: xeValues,
+                        backgroundColor: ['#2563eb', '#16a34a', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.label + ': ' + fmt.format(ctx.parsed) + ' ₫'
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

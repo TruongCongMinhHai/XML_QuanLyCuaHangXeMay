@@ -50,8 +50,7 @@ public static class UiHelper
         public Dictionary<string, DataGridViewContentAlignment> Alignments { get; } = new();
     }
 
-    public static string FormatVnd(decimal amount) =>
-        string.Format(new CultureInfo("vi-VN"), "{0:#,##0} ₫", amount);
+    public static string FormatVnd(decimal amount) => FormatHelper.FormatVnd(amount);
 
     public static GraphicsPath CreateRoundedRectPath(Rectangle rect, int radius)
     {
