@@ -9,7 +9,7 @@
     var menu = new (string Group, string Icon, string Text, string Controller, bool Ready, bool AdminOnly)[]
     {
         ("Tổng quan",       "bi-speedometer2",      "Trang chủ",            "Home",       true,  false),
-        ("Nghiệp vụ",       "bi-bicycle",           "Xe máy",               "XeMay",      true,  false),
+        ("Nghiệp vụ",       "svg-motorbike",        "Xe máy",               "XeMay",      true,  false),
         ("Nghiệp vụ",       "bi-people",            "Khách hàng",           "KhachHang",  true,  false),
         ("Nghiệp vụ",       "bi-receipt",           "Hóa đơn",              "HoaDon",     true,  false),
         ("Nghiệp vụ",       "bi-bar-chart-line",    "Thống kê doanh thu",   "ThongKe",    true,  false),
@@ -35,10 +35,23 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <symbol id="icon-motorbike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="3.5" />
+            <circle cx="18.5" cy="17.5" r="3.5" />
+            <path d="M9 17.5h4l2.5-5.5H12l-1.5 2H7.5" />
+            <path d="M13 8h3l2.5 9.5" />
+            <path d="M15.5 8L18 6h2" />
+            <path d="M7.5 11.5h4" />
+        </symbol>
+        <symbol id="icon-sparkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+        </symbol>
+    </svg>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <i class="bi bi-bicycle"></i>
+                <div class="brand-icon-box"><svg class="moto-icon"><use href="#icon-motorbike"></use></svg></div>
                 <div>
                     <div class="brand-title">Cửa hàng Xe máy</div>
                     <div class="brand-sub">XML Showroom System</div>
@@ -55,13 +68,13 @@
                         {
                             var active = string.Equals(current, item.Controller, StringComparison.OrdinalIgnoreCase);
                             <a class="nav-item-link @(active ? "active" : "")" asp-controller="@item.Controller" asp-action="Index">
-                                <i class="bi @item.Icon"></i><span>@item.Text</span>
+                                @if (item.Icon == "svg-motorbike") { <svg class="moto-icon"><use href="#icon-motorbike"></use></svg> } else { <i class="bi @item.Icon"></i> }<span>@item.Text</span>
                             </a>
                         }
                         else
                         {
                             <span class="nav-item-link disabled" title="Module đang được xây dựng">
-                                <i class="bi @item.Icon"></i><span>@item.Text</span>
+                                @if (item.Icon == "svg-motorbike") { <svg class="moto-icon"><use href="#icon-motorbike"></use></svg> } else { <i class="bi @item.Icon"></i> }<span>@item.Text</span>
                                 <span class="badge text-bg-secondary ms-auto">Sắp có</span>
                             </span>
                         }
@@ -74,6 +87,8 @@
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
         <div class="main-area">
+            <div class="ambient-orb orb-1"></div>
+            <div class="ambient-orb orb-2"></div>
             <header class="topbar">
                 <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebarToggle" aria-label="Mở menu">
                     <i class="bi bi-list"></i>
