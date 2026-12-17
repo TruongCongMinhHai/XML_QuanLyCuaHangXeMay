@@ -76,6 +76,7 @@ public class FrmMain : Form
         AddNavButton(pnlMenu, "xemay", "Quản lý Xe máy");
         AddNavButton(pnlMenu, "hoadon", "Quản lý Hóa đơn");
         AddNavButton(pnlMenu, "khachhang", "Quản lý Khách hàng");
+        AddNavButton(pnlMenu, "thongke", "Thống kê");
         if (AppSession.IsAdmin)
         {
             AddNavButton(pnlMenu, "nhanvien", "Quản lý Nhân viên");
@@ -116,7 +117,7 @@ public class FrmMain : Form
         _pnlSidebar.Controls.Add(pnlBrand);
         _pnlSidebar.Controls.Add(pnlBottom);
 
-        // Header (dùng TableLayoutPanel để tiêu đề và tên user không bao giờ đè nhau)
+        // Header
         _pnlHeader.Dock = DockStyle.Top;
         _pnlHeader.Height = 62;
         _pnlHeader.BackColor = Color.White;
@@ -141,6 +142,7 @@ public class FrmMain : Form
         _lblPageTitle.Dock = DockStyle.Fill;
         _lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
         _lblPageTitle.AutoEllipsis = true;
+        _lblPageTitle.UseMnemonic = false;
         headerGrid.Controls.Add(_lblPageTitle, 0, 0);
 
         _lblUser.Text = $"{AppSession.DisplayName}  |  {AppSession.RoleLabel}";
@@ -191,7 +193,6 @@ public class FrmMain : Form
     private void ShowChangePassword()
     {
         using var dialog = new FrmDoiMatKhau();
-        // Màn hình Tài khoản đang giữ danh sách cũ trong bộ nhớ nên cần nạp lại
         if (dialog.ShowDialog(this) == DialogResult.OK && _currentModule == "taikhoan")
             NavigateTo(_currentModule);
     }
@@ -226,6 +227,7 @@ public class FrmMain : Form
         "xemay" => ("Quản lý Xe máy", new UcQuanLyXeMay()),
         "hoadon" => ("Quản lý Hóa đơn bán xe", new UcQuanLyHoaDon()),
         "khachhang" => ("Quản lý Khách hàng", new UcQuanLyKhachHang()),
+        "thongke" => ("Thống kê Doanh thu & Tồn kho", new UcThongKe()),
         "nhanvien" => ("Quản lý Nhân viên", new UcQuanLyNhanVien()),
         "taikhoan" => ("Quản lý Tài khoản & Phân quyền", new UcQuanLyTaiKhoan()),
         "xmltools" => ("Tra cứu XSLT / XSD / RSS & Đồng bộ DB", new UcTimKiemXslt()),
