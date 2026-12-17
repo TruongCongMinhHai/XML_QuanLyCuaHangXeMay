@@ -38,6 +38,8 @@ public static class UiHelper
         public bool IsApplyingSort { get; set; }
         public int HoveredRowIndex { get; set; } = -1;
         public Dictionary<string, string> BaseHeaders { get; } = new();
+        public Dictionary<string, float> FillWeights { get; } = new();
+        public Dictionary<string, DataGridViewContentAlignment> Alignments { get; } = new();
     }
 
     public static string FormatVnd(decimal amount) =>
@@ -141,6 +143,14 @@ public static class UiHelper
                     col.HeaderText = $"{baseText} {(state.Ascending ? "▲" : "▼")}";
                 else
                     col.HeaderText = baseText;
+
+                if (state.IsApplyingSort && state.FillWeights.TryGetValue(col.Name, out float fw) && fw > 0)
+                    col.FillWeight = fw;
+                if (state.IsApplyingSort && state.Alignments.TryGetValue(col.Name, out var align))
+                {
+                    col.DefaultCellStyle.Alignment = align;
+                    col.HeaderCell.Style.Alignment = align;
+                }
             }
         };
 
@@ -182,6 +192,14 @@ public static class UiHelper
         {
             if (e.ColumnIndex < 0 || e.ColumnIndex >= dgv.Columns.Count || dgv.Rows.Count <= 1)
                 return;
+
+            // Lưu lại tiêu đề tiếng Việt và FillWeight hiện tại trước khi rebind dữ liệu đã sắp xếp
+            foreach (DataGridViewColumn c in dgv.Columns)
+            {
+                state.BaseHeaders[c.Name] = c.HeaderText.Replace(" ▲", "").Replace(" ▼", "");
+                state.FillWeights[c.Name] = c.FillWeight;
+                state.Alignments[c.Name] = c.DefaultCellStyle.Alignment;
+            }
 
             var col = dgv.Columns[e.ColumnIndex];
             string colName = col.Name;
@@ -240,12 +258,37 @@ public static class UiHelper
         {
             var firstItem = list[0];
             if (firstItem == null) return;
-            var prop = firstItem.GetType().GetProperty(propName);
+            Type itemType = firstItem.GetType();
+            var prop = itemType.GetProperty(propName);
             if (prop == null) return;
 
             var items = list.Cast<object>().ToList();
             items.Sort((a, b) => dir * CompareSmart(prop.GetValue(a), prop.GetValue(b)));
-            dgv.DataSource = items;
+
+            // Tạo đúng List<T> theo kiểu runtime để DataGridView giữ nguyên toàn bộ cột
+            var typedList = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(itemType))!;
+            foreach (object item in items)
+                typedList.Add(item);
+
+            dgv.DataSource = typedList;
+        }
+    }
+
+    public static void ConfigureColumns(
+        DataGridView dgv,
+        Dictionary<string, (string Header, float Weight, DataGridViewContentAlignment Align)> specs)
+    {
+        foreach (var kv in specs)
+        {
+            if (!dgv.Columns.Contains(kv.Key)) continue;
+            var col = dgv.Columns[kv.Key]!;
+            col.HeaderText = kv.Value.Header;
+            if (kv.Value.Weight > 0) col.FillWeight = kv.Value.Weight;
+            col.DefaultCellStyle.Alignment = kv.Value.Align;
+            if (kv.Value.Align == DataGridViewContentAlignment.MiddleRight)
+                col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+            else if (kv.Value.Align == DataGridViewContentAlignment.MiddleCenter)
+                col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         }
     }
 

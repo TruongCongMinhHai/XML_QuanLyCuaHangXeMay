@@ -196,5 +196,15 @@ public class UcDashboard : UserControl
                 GhiChu = h.GhiChu
             })
             .ToList();
+
+        UiHelper.ConfigureColumns(_dgvRecent, new()
+        {
+            ["MaHD"] = ("Mã HĐ", 75, DataGridViewContentAlignment.MiddleLeft),
+            ["NgayLap"] = ("Ngày lập", 95, DataGridViewContentAlignment.MiddleCenter),
+            ["KhachHang"] = ("Khách hàng", 150, DataGridViewContentAlignment.MiddleLeft),
+            ["NhanVien"] = ("Nhân viên lập", 145, DataGridViewContentAlignment.MiddleLeft),
+            ["TongTien"] = ("Tổng tiền", 125, DataGridViewContentAlignment.MiddleRight),
+            ["GhiChu"] = ("Ghi chú", 210, DataGridViewContentAlignment.MiddleLeft)
+        });
     }
 }

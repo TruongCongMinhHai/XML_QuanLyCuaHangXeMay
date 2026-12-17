@@ -77,6 +77,7 @@ public class UcQuanLyKhachHang : UserControl
         btnAdd.Click += (_, _) => HandleSave(false);
         btnUpdate.Click += (_, _) => HandleSave(true);
         btnDelete.Click += (_, _) => HandleDelete();
+        btnDelete.Enabled = AppSession.IsAdmin;
         btnReset.Click += (_, _) => ResetForm();
 
         flowBtn.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnReset });
@@ -137,6 +138,15 @@ public class UcQuanLyKhachHang : UserControl
             x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
             .OrderBy(x => x.MaKH, StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["MaKH"] = ("Mã KH", 75, DataGridViewContentAlignment.MiddleLeft),
+            ["HoTen"] = ("Họ và tên", 160, DataGridViewContentAlignment.MiddleLeft),
+            ["CCCD"] = ("Số CCCD", 115, DataGridViewContentAlignment.MiddleCenter),
+            ["DiaChi"] = ("Địa chỉ", 220, DataGridViewContentAlignment.MiddleLeft),
+            ["SDT"] = ("Số điện thoại", 110, DataGridViewContentAlignment.MiddleCenter)
+        });
     }
 
     private void BindRow(int rowIndex)
@@ -187,9 +197,15 @@ public class UcQuanLyKhachHang : UserControl
             MessageBox.Show($"Số CCCD '{cccd}' đã tồn tại ở khách hàng khác!", "Trùng CCCD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))
+        string sdt = _txtSDT.Text.Trim();
+        if (!Regex.IsMatch(sdt, @"^0[0-9]{9,10}$"))
         {
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.SDT.Equals(sdt, StringComparison.OrdinalIgnoreCase) && !x.MaKH.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số điện thoại '{sdt}' đã tồn tại ở khách hàng khác!", "Trùng số điện thoại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 

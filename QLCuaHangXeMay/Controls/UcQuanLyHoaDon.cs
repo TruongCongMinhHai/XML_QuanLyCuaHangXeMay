@@ -226,6 +226,11 @@ public class UcQuanLyHoaDon : UserControl
         btnPrintXslt.Click += (_, _) =>
         {
             string maHd = _dgvHoaDon.CurrentRow?.Cells["MaHD"].Value?.ToString() ?? string.Empty;
+            if (string.IsNullOrEmpty(maHd))
+            {
+                MessageBox.Show("Vui lòng chọn một hóa đơn trong danh sách để xem/in (XSLT).", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             try { new XsltReportService().TransformAndOpenBrowser("CTHoaDon", maHd); }
             catch (Exception ex) { MessageBox.Show($"Lỗi xuất XSLT:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         };
@@ -242,6 +247,11 @@ public class UcQuanLyHoaDon : UserControl
         _dgvHoaDon.CellClick += (_, e) =>
         {
             if (e.RowIndex >= 0) ShowInvoiceDetails(e.RowIndex);
+        };
+        _dgvHoaDon.SelectionChanged += (_, _) =>
+        {
+            if (_dgvHoaDon.CurrentRow != null && _dgvHoaDon.CurrentRow.Index >= 0)
+                ShowInvoiceDetails(_dgvHoaDon.CurrentRow.Index);
         };
 
         pnlInvoices.Controls.Add(_dgvHoaDon);
@@ -339,6 +349,15 @@ public class UcQuanLyHoaDon : UserControl
             .ToList();
 
         _dgvHoaDon.DataSource = rows;
+        UiHelper.ConfigureColumns(_dgvHoaDon, new()
+        {
+            ["MaHD"] = ("Mã HĐ", 68, DataGridViewContentAlignment.MiddleLeft),
+            ["NgayLap"] = ("Ngày lập", 88, DataGridViewContentAlignment.MiddleCenter),
+            ["KhachHang"] = ("Khách hàng", 135, DataGridViewContentAlignment.MiddleLeft),
+            ["NhanVien"] = ("Nhân viên", 130, DataGridViewContentAlignment.MiddleLeft),
+            ["TongTien"] = ("Tổng tiền", 115, DataGridViewContentAlignment.MiddleRight),
+            ["GhiChu"] = ("Ghi chú", 160, DataGridViewContentAlignment.MiddleLeft)
+        });
         if (rows.Count > 0)
             ShowInvoiceDetails(0);
         else
@@ -363,11 +382,21 @@ public class UcQuanLyHoaDon : UserControl
             DonGia = UiHelper.FormatVnd(d.DonGia),
             ThanhTien = UiHelper.FormatVnd(d.ThanhTien)
         }).ToList();
+
+        UiHelper.ConfigureColumns(_dgvChiTiet, new()
+        {
+            ["MaHD"] = ("Mã HĐ", 70, DataGridViewContentAlignment.MiddleLeft),
+            ["MaXe"] = ("Mã xe", 68, DataGridViewContentAlignment.MiddleLeft),
+            ["TenXe"] = ("Tên xe máy", 195, DataGridViewContentAlignment.MiddleLeft),
+            ["SoLuong"] = ("SL", 50, DataGridViewContentAlignment.MiddleCenter),
+            ["DonGia"] = ("Đơn giá", 115, DataGridViewContentAlignment.MiddleRight),
+            ["ThanhTien"] = ("Thành tiền", 120, DataGridViewContentAlignment.MiddleRight)
+        });
     }
 
     private void ResetNewInvoice()
     {
-        _txtMaHD.Text = _xmlService.GenerateNextId("HoaDon", "MaHD", "HD");
+        _txtMaHD.Text = _xmlService.GenerateSequentialId("HoaDon", "MaHD", "HD");
         _dtpNgayLap.Value = DateTime.Today;
         _txtGhiChu.Text = string.Empty;
         _numSoLuong.Value = 1;
@@ -402,12 +431,17 @@ public class UcQuanLyHoaDon : UserControl
         else
             _cart.Add(new CartItem { MaXe = bike.MaXe, TenXe = bike.TenXe, SoLuong = qty, DonGia = bike.GiaBan });
 
+        _numSoLuong.Value = 1;
         RefreshCart();
     }
 
     private void HandleRemoveCartLine()
     {
-        if (_dgvCart.CurrentRow == null) return;
+        if (_cart.Count == 0 || _dgvCart.CurrentRow == null)
+        {
+            MessageBox.Show("Giỏ hàng chưa có dòng nào được chọn để xóa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         string? maXe = _dgvCart.CurrentRow.Cells["MaXe"].Value?.ToString();
         _cart.RemoveAll(c => c.MaXe == maXe);
         RefreshCart();
@@ -424,6 +458,15 @@ public class UcQuanLyHoaDon : UserControl
             DonGia = UiHelper.FormatVnd(c.DonGia),
             ThanhTien = UiHelper.FormatVnd(c.ThanhTien)
         }).ToList();
+
+        UiHelper.ConfigureColumns(_dgvCart, new()
+        {
+            ["MaXe"] = ("Mã xe", 68, DataGridViewContentAlignment.MiddleLeft),
+            ["TenXe"] = ("Tên xe máy", 195, DataGridViewContentAlignment.MiddleLeft),
+            ["SL"] = ("SL", 48, DataGridViewContentAlignment.MiddleCenter),
+            ["DonGia"] = ("Đơn giá", 110, DataGridViewContentAlignment.MiddleRight),
+            ["ThanhTien"] = ("Thành tiền", 115, DataGridViewContentAlignment.MiddleRight)
+        });
 
         decimal total = _cart.Sum(c => c.ThanhTien);
         _lblTongTien.Text = $"Tổng tiền: {UiHelper.FormatVnd(total)}";
@@ -449,6 +492,19 @@ public class UcQuanLyHoaDon : UserControl
         {
             MessageBox.Show("Ngày lập hóa đơn không được lớn hơn ngày hiện tại.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
+        }
+
+        // Kiểm tra lại tồn kho thực tế từ XeMay.xml ngay trước khi lưu để đảm bảo không âm kho
+        foreach (var item in _cart)
+        {
+            var latestBike = _xmlService.GetXeMayByMa(item.MaXe);
+            if (latestBike == null || latestBike.SoLuongTon < item.SoLuong)
+            {
+                int avail = latestBike?.SoLuongTon ?? 0;
+                MessageBox.Show($"Xe '{item.TenXe}' chỉ còn tồn {avail} chiếc trong kho, không đủ bán {item.SoLuong} chiếc!", "Không đủ tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ReloadMasterData();
+                return;
+            }
         }
 
         var hd = new HoaDon

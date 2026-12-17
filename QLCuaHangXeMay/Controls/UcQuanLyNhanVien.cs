@@ -51,6 +51,7 @@ public class UcQuanLyNhanVien : UserControl
         for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboChucVu.Items.AddRange(new object[] { "Quản lý cửa hàng", "Nhân viên bán hàng", "Kỹ thuật viên", "Kế toán" });
+        _cboChucVu.MaxLength = 60;
 
         _txtMaNV.ReadOnly = true;
         _txtMaNV.BackColor = Color.FromArgb(241, 245, 249);
@@ -141,6 +142,16 @@ public class UcQuanLyNhanVien : UserControl
             .ToList();
 
         _dgv.DataSource = filtered;
+
+        UiHelper.ConfigureColumns(_dgv, new()
+        {
+            ["MaNV"] = ("Mã NV", 70, DataGridViewContentAlignment.MiddleLeft),
+            ["HoTen"] = ("Họ và tên", 150, DataGridViewContentAlignment.MiddleLeft),
+            ["ChucVu"] = ("Chức vụ", 125, DataGridViewContentAlignment.MiddleLeft),
+            ["DiaChi"] = ("Địa chỉ", 200, DataGridViewContentAlignment.MiddleLeft),
+            ["SDT"] = ("Số điện thoại", 105, DataGridViewContentAlignment.MiddleCenter),
+            ["Email"] = ("Email", 155, DataGridViewContentAlignment.MiddleLeft)
+        });
     }
 
     private void BindRow(int rowIndex)
@@ -182,9 +193,15 @@ public class UcQuanLyNhanVien : UserControl
             MessageBox.Show("Vui lòng nhập họ tên nhân viên.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))
+        string sdt = _txtSDT.Text.Trim();
+        if (!Regex.IsMatch(sdt, @"^0[0-9]{9,10}$"))
         {
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, gồm 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.SDT.Equals(sdt, StringComparison.OrdinalIgnoreCase) && !x.MaNV.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số điện thoại '{sdt}' đã được sử dụng cho nhân viên khác!", "Trùng số điện thoại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         string email = _txtEmail.Text.Trim();
@@ -222,6 +239,11 @@ public class UcQuanLyNhanVien : UserControl
         };
 
         _xmlService.SaveNhanVien(nv, isUpdate);
+        if (isUpdate && AppSession.CurrentAccount != null &&
+            string.Equals(nv.MaNV, AppSession.CurrentAccount.MaNV, StringComparison.OrdinalIgnoreCase))
+        {
+            AppSession.SignIn(AppSession.CurrentAccount, nv);
+        }
         var check = _validator.ValidateTable("NhanVien");
         string msg = isUpdate ? $"Đã cập nhật nhân viên {ma}." : $"Đã thêm nhân viên {ma}.";
         if (!check.IsValid) msg += "\nCảnh báo XSD: " + string.Join("; ", check.Errors);

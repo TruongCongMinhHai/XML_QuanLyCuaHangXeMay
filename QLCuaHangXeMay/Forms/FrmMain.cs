@@ -10,6 +10,7 @@ public class FrmMain : Form
     private readonly Panel _pnlHeader = new();
     private readonly Panel _pnlContent = new();
     private readonly Label _lblPageTitle = new();
+    private readonly Label _lblUser = new();
     private readonly Dictionary<string, Button> _navButtons = new();
 
     public bool IsLogoutRequested { get; private set; }
@@ -134,17 +135,14 @@ public class FrmMain : Form
         _lblPageTitle.AutoEllipsis = true;
         headerGrid.Controls.Add(_lblPageTitle, 0, 0);
 
-        var lblUser = new Label
-        {
-            Text = $"{AppSession.DisplayName}  |  {AppSession.RoleLabel}",
-            Font = UiHelper.FontBold,
-            ForeColor = UiHelper.Primary,
-            AutoSize = true,
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleRight,
-            Padding = new Padding(12, 0, 0, 0)
-        };
-        headerGrid.Controls.Add(lblUser, 1, 0);
+        _lblUser.Text = $"{AppSession.DisplayName}  |  {AppSession.RoleLabel}";
+        _lblUser.Font = UiHelper.FontBold;
+        _lblUser.ForeColor = UiHelper.Primary;
+        _lblUser.AutoSize = true;
+        _lblUser.Dock = DockStyle.Fill;
+        _lblUser.TextAlign = ContentAlignment.MiddleRight;
+        _lblUser.Padding = new Padding(12, 0, 0, 0);
+        headerGrid.Controls.Add(_lblUser, 1, 0);
         _pnlHeader.Controls.Add(headerGrid);
 
         // Content container
@@ -199,6 +197,7 @@ public class FrmMain : Form
 
         (string title, UserControl view) = CreateModuleView(moduleKey);
         _lblPageTitle.Text = title;
+        _lblUser.Text = $"{AppSession.DisplayName}  |  {AppSession.RoleLabel}";
         view.Dock = DockStyle.Fill;
         _pnlContent.Controls.Add(view);
         _pnlContent.ResumeLayout();
