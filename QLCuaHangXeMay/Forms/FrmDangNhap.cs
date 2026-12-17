@@ -20,7 +20,7 @@ public class FrmDangNhap : Form
     private void InitializeUi()
     {
         Text = "Đăng nhập — Quản Lý Cửa Hàng Xe Máy (Công Nghệ XML)";
-        ClientSize = new Size(1080, 660);
+        ClientSize = new Size(1040, 650);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -36,8 +36,8 @@ public class FrmDangNhap : Form
             Margin = Padding.Empty,
             Padding = Padding.Empty
         };
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 460));
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // ==================== BÊN TRÁI: HERO BANNER GRADIENT ====================
@@ -175,18 +175,18 @@ public class FrmDangNhap : Form
 
         pnlDemo.Controls.Add(new Label
         {
-            Text = "Tài khoản dùng thử nhanh (dữ liệu TaiKhoan.xml):",
+            Text = "Dùng thử nhanh (mật khẩu mặc định: 123456):",
             Font = new Font("Segoe UI", 9f, FontStyle.Bold),
             ForeColor = UiHelper.PrimaryDark,
             BackColor = Color.Transparent,
             Dock = DockStyle.Top,
-            Height = 26
+            Height = 28
         });
 
         var quickGrid = new TableLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 44,
+            Height = 46,
             ColumnCount = 2,
             RowCount = 1,
             BackColor = Color.Transparent,
@@ -195,18 +195,18 @@ public class FrmDangNhap : Form
         quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
-        var btnFillAdmin = UiHelper.CreateButton("Admin (admin / 123456)", UiHelper.Primary, 120, 36);
+        var btnFillAdmin = UiHelper.CreateButton("Admin (admin)", UiHelper.Primary, 120, 38);
         btnFillAdmin.AutoSize = false;
         btnFillAdmin.Dock = DockStyle.Fill;
         btnFillAdmin.Margin = new Padding(0, 0, 6, 0);
-        btnFillAdmin.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        btnFillAdmin.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
         btnFillAdmin.Click += (_, _) => { _txtUsername.Text = "admin"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
 
-        var btnFillStaff = UiHelper.CreateButton("Nhân viên (nv001 / 123456)", UiHelper.Success, 120, 36);
+        var btnFillStaff = UiHelper.CreateButton("Nhân viên (nv001)", UiHelper.Success, 120, 38);
         btnFillStaff.AutoSize = false;
         btnFillStaff.Dock = DockStyle.Fill;
         btnFillStaff.Margin = new Padding(6, 0, 0, 0);
-        btnFillStaff.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        btnFillStaff.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
         btnFillStaff.Click += (_, _) => { _txtUsername.Text = "nv001"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
 
         quickGrid.Controls.Add(btnFillAdmin, 0, 0);
@@ -342,65 +342,93 @@ public class FrmDangNhap : Form
             using (var b3 = new SolidBrush(Color.FromArgb(18, 255, 255, 255)))
                 g.FillEllipse(b3, Width - 110, 60, 150, 150);
 
+            // Tự động co giãn theo DPI để không bao giờ bị đè chữ ở 125% - 175%
+            float dpi = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
+            int padX = (int)Math.Round(34 * dpi);
+            float contentW = Math.Max(180f, Width - padX * 2);
+            float y = 32 * dpi;
+
             // Biểu tượng Logo tròn "XM" nổi bật
-            var logoRect = new Rectangle(38, 44, 62, 62);
+            int logoSize = (int)Math.Round(56 * dpi);
+            var logoRect = new Rectangle(padX, (int)y, logoSize, logoSize);
             using (var logoGrad = new LinearGradientBrush(logoRect, Color.FromArgb(56, 189, 248), Color.FromArgb(37, 99, 235), 45f))
                 g.FillEllipse(logoGrad, logoRect);
-            using (var logoFont = new Font("Segoe UI", 18f, FontStyle.Bold))
+            using (var logoFont = new Font("Segoe UI", 16f, FontStyle.Bold))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 g.DrawString("XM", logoFont, Brushes.White, logoRect, sf);
+            y += logoSize + 16 * dpi;
 
-            // Tag nhỏ "CÔNG NGHỆ XML"
-            var pillRect = new Rectangle(38, 124, 198, 28);
-            using (var pillPath = UiHelper.CreateRoundedRectPath(pillRect, 14))
-            using (var pillBg = new SolidBrush(Color.FromArgb(45, 56, 189, 248)))
-            using (var pillPen = new Pen(Color.FromArgb(120, 56, 189, 248), 1f))
-            {
-                g.FillPath(pillBg, pillPath);
-                g.DrawPath(pillPen, pillPath);
-            }
-            using (var tagFont = new Font("Segoe UI", 8.5f, FontStyle.Bold))
+            // Tag nhỏ "HỆ THỐNG CÔNG NGHỆ XML" đo đúng kích thước chữ, luôn nằm trên 1 dòng
+            const string tagText = "HỆ THỐNG CÔNG NGHỆ XML";
+            using (var tagFont = new Font("Segoe UI", 8.2f, FontStyle.Bold))
             using (var tagBrush = new SolidBrush(Color.FromArgb(186, 230, 253)))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString("HỆ THỐNG CÔNG NGHỆ XML", tagFont, tagBrush, pillRect, sf);
+            {
+                SizeF tagSize = g.MeasureString(tagText, tagFont);
+                int pillW = Math.Min((int)contentW, (int)Math.Ceiling(tagSize.Width + 26 * dpi));
+                int pillH = (int)Math.Ceiling(tagSize.Height + 10 * dpi);
+                var pillRect = new Rectangle(padX, (int)y, pillW, pillH);
+                using var pillPath = UiHelper.CreateRoundedRectPath(pillRect, pillH / 2);
+                using var pillBg = new SolidBrush(Color.FromArgb(45, 56, 189, 248));
+                using var pillPen = new Pen(Color.FromArgb(120, 56, 189, 248), 1f);
+                g.FillPath(pillBg, pillPath);
+                g.DrawPath(pillPen, pillPath);
+                g.DrawString(tagText, tagFont, tagBrush, pillRect, sf);
+                y += pillH + 14 * dpi;
+            }
 
-            // Tiêu đề Showroom lớn
-            using (var titleFont = new Font("Segoe UI", 21f, FontStyle.Bold))
-                g.DrawString("SHOWROOM XE MÁY\nĐÀ NẴNG", titleFont, Brushes.White, new RectangleF(36, 170, Width - 72, 92));
+            // Tiêu đề Showroom lớn (đo chiều cao động)
+            const string titleText = "SHOWROOM XE MÁY\nĐÀ NẴNG";
+            using (var titleFont = new Font("Segoe UI", 19f, FontStyle.Bold))
+            {
+                SizeF titleSize = g.MeasureString(titleText, titleFont, (int)contentW);
+                g.DrawString(titleText, titleFont, Brushes.White, new RectangleF(padX - 2, y, contentW + 4, titleSize.Height + 6));
+                y += titleSize.Height + 10 * dpi;
+            }
 
-            // Phụ đề
-            using (var subFont = new Font("Segoe UI", 10f))
+            // Phụ đề (tự động xuống dòng, đo chiều cao thực tế)
+            const string subText = "Quản lý kho xe, hóa đơn bán hàng, thống kê doanh thu và đồng bộ dữ liệu XML / SQL Server toàn diện.";
+            using (var subFont = new Font("Segoe UI", 9.5f))
             using (var subBrush = new SolidBrush(Color.FromArgb(203, 213, 225)))
-                g.DrawString("Quản lý kho xe, hóa đơn bán hàng, thống kê doanh thu\nvà đồng bộ dữ liệu XML / SQL Server toàn diện.",
-                    subFont, subBrush, new RectangleF(38, 272, Width - 76, 56));
+            {
+                SizeF subSize = g.MeasureString(subText, subFont, (int)contentW);
+                g.DrawString(subText, subFont, subBrush, new RectangleF(padX, y, contentW, subSize.Height + 6));
+                y += subSize.Height + 20 * dpi;
+            }
 
-            // 3 thẻ tính năng nổi bật bán trong suốt
+            // 3 thẻ tính năng nổi bật (đo chiều cao từng thẻ theo nội dung thực tế)
             string[] features =
             {
                 "✦  Kiểm chuẩn W3C XSD báo lỗi dòng / cột",
                 "✦  Truy vấn XPath & In hóa đơn XSLT chuẩn A4",
                 "✦  Đồng bộ 2 chiều SQL Server & RSS 2.0 XML"
             };
-            int y = 354;
-            using var featFont = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            using var featFont = new Font("Segoe UI", 9f, FontStyle.Bold);
             using var featBg = new SolidBrush(Color.FromArgb(28, 255, 255, 255));
             using var featBorder = new Pen(Color.FromArgb(55, 255, 255, 255), 1f);
             using var featText = new SolidBrush(Color.FromArgb(241, 245, 249));
             using var featSf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center };
+            float textPadX = 14 * dpi;
             foreach (string f in features)
             {
-                var cardRect = new Rectangle(38, y, Width - 76, 48);
+                SizeF fSize = g.MeasureString(f, featFont, (int)(contentW - textPadX * 2));
+                int cardH = (int)Math.Ceiling(Math.Max(40 * dpi, fSize.Height + 16 * dpi));
+                var cardRect = new Rectangle(padX, (int)y, (int)contentW, cardH);
                 using var cardPath = UiHelper.CreateRoundedRectPath(cardRect, 10);
                 g.FillPath(featBg, cardPath);
                 g.DrawPath(featBorder, cardPath);
-                g.DrawString(f, featFont, featText, new RectangleF(52, y, cardRect.Width - 24, cardRect.Height), featSf);
-                y += 60;
+                g.DrawString(f, featFont, featText,
+                    new RectangleF(padX + textPadX, y, contentW - textPadX * 2, cardH), featSf);
+                y += cardH + 10 * dpi;
             }
 
-            // Footer
-            using var footFont = new Font("Segoe UI", 9f);
+            // Footer cố định dưới đáy (chỉ vẽ khi còn đủ chỗ, không bao giờ đè thẻ trên)
+            const string footText = "Đồ án môn Công nghệ XML  •  Nhóm Hải & Tín";
+            using var footFont = new Font("Segoe UI", 8.8f);
             using var footBrush = new SolidBrush(Color.FromArgb(148, 163, 184));
-            g.DrawString("Đồ án môn Công nghệ XML  •  Nhóm Hải & Tín", footFont, footBrush, new PointF(38, Height - 42));
+            SizeF footSize = g.MeasureString(footText, footFont);
+            float footY = Math.Max(y + 8 * dpi, Height - footSize.Height - 18 * dpi);
+            g.DrawString(footText, footFont, footBrush, new PointF(padX, footY));
         }
     }
 }
