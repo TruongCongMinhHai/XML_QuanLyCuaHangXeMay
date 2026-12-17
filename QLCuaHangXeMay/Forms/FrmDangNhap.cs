@@ -57,18 +57,19 @@ public class FrmDangNhap : Form
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 10
+            RowCount = 11
         };
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));  // 0: Heading
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));  // 1: Subheading
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));  // 2: Label User
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 3: Input User
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));  // 4: Label Pass
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 5: Input Pass
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));  // 6: Checkbox
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));  // 7: Error
-        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));  // 8: Buttons
-        formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 100));  // 9: Quick demo box
+        formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 45));   // 0: Top spacer (căn giữa dọc)
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));  // 1: Heading
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));  // 2: Subheading
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));  // 3: Label User
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 4: Input User
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));  // 5: Label Pass
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));  // 6: Input Pass
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));  // 7: Checkbox
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));  // 8: Error
+        formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));  // 9: Buttons
+        formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 55));   // 10: Bottom spacer
 
         formStack.Controls.Add(new Label
         {
@@ -77,7 +78,7 @@ public class FrmDangNhap : Form
             ForeColor = UiHelper.TextDark,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.BottomLeft
-        }, 0, 0);
+        }, 0, 1);
 
         formStack.Controls.Add(new Label
         {
@@ -86,7 +87,7 @@ public class FrmDangNhap : Form
             ForeColor = UiHelper.TextMuted,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.TopLeft
-        }, 0, 1);
+        }, 0, 2);
 
         formStack.Controls.Add(new Label
         {
@@ -95,11 +96,10 @@ public class FrmDangNhap : Form
             ForeColor = UiHelper.TextDark,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.BottomLeft
-        }, 0, 2);
+        }, 0, 3);
 
-        _txtUsername.Text = "admin";
-        _txtUsername.PlaceholderText = "Nhập tên đăng nhập (vd: admin, nv001)...";
-        formStack.Controls.Add(WrapModernInput(_txtUsername), 0, 3);
+        _txtUsername.PlaceholderText = "Nhập tên đăng nhập...";
+        formStack.Controls.Add(WrapModernInput(_txtUsername), 0, 4);
 
         formStack.Controls.Add(new Label
         {
@@ -108,25 +108,24 @@ public class FrmDangNhap : Form
             ForeColor = UiHelper.TextDark,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.BottomLeft
-        }, 0, 4);
+        }, 0, 5);
 
-        _txtPassword.Text = "123456";
         _txtPassword.UseSystemPasswordChar = true;
         _txtPassword.PlaceholderText = "Nhập mật khẩu...";
-        formStack.Controls.Add(WrapModernInput(_txtPassword), 0, 5);
+        formStack.Controls.Add(WrapModernInput(_txtPassword), 0, 6);
 
         _chkShowPassword.Text = "Hiện mật khẩu";
         _chkShowPassword.ForeColor = UiHelper.TextMuted;
         _chkShowPassword.Font = UiHelper.FontRegular;
         _chkShowPassword.Dock = DockStyle.Fill;
         _chkShowPassword.CheckedChanged += (_, _) => _txtPassword.UseSystemPasswordChar = !_chkShowPassword.Checked;
-        formStack.Controls.Add(_chkShowPassword, 0, 6);
+        formStack.Controls.Add(_chkShowPassword, 0, 7);
 
         _lblError.ForeColor = UiHelper.Danger;
         _lblError.Dock = DockStyle.Fill;
         _lblError.Font = new Font("Segoe UI", 8.8f, FontStyle.Bold);
         _lblError.TextAlign = ContentAlignment.MiddleLeft;
-        formStack.Controls.Add(_lblError, 0, 7);
+        formStack.Controls.Add(_lblError, 0, 8);
 
         // Nút Đăng nhập + Thoát
         var btnGrid = new TableLayoutPanel
@@ -153,69 +152,7 @@ public class FrmDangNhap : Form
         btnExit.Margin = new Padding(6, 0, 0, 0);
         btnExit.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
         btnGrid.Controls.Add(btnExit, 1, 0);
-        formStack.Controls.Add(btnGrid, 0, 8);
-
-        // Hộp chọn nhanh tài khoản demo (TableLayoutPanel 50/50 không bao giờ bị tràn nút)
-        var pnlDemo = new Panel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 106,
-            BackColor = Color.FromArgb(239, 246, 255),
-            Padding = new Padding(16, 12, 16, 12)
-        };
-        pnlDemo.Paint += (_, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var path = UiHelper.CreateRoundedRectPath(new Rectangle(0, 0, pnlDemo.Width - 1, pnlDemo.Height - 1), 10);
-            using var bg = new SolidBrush(Color.FromArgb(239, 246, 255));
-            using var pen = new Pen(Color.FromArgb(191, 219, 254), 1f);
-            e.Graphics.FillPath(bg, path);
-            e.Graphics.DrawPath(pen, path);
-        };
-
-        pnlDemo.Controls.Add(new Label
-        {
-            Text = "Dùng thử nhanh (mật khẩu mặc định: 123456):",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = UiHelper.PrimaryDark,
-            BackColor = Color.Transparent,
-            Dock = DockStyle.Top,
-            Height = 28
-        });
-
-        var quickGrid = new TableLayoutPanel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 46,
-            ColumnCount = 2,
-            RowCount = 1,
-            BackColor = Color.Transparent,
-            Padding = new Padding(0, 4, 0, 0)
-        };
-        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-
-        var btnFillAdmin = UiHelper.CreateButton("Admin (admin)", UiHelper.Primary, 120, 38);
-        btnFillAdmin.AutoSize = false;
-        btnFillAdmin.Dock = DockStyle.Fill;
-        btnFillAdmin.Margin = new Padding(0, 0, 6, 0);
-        btnFillAdmin.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-        btnFillAdmin.Click += (_, _) => { _txtUsername.Text = "admin"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
-
-        var btnFillStaff = UiHelper.CreateButton("Nhân viên (nv001)", UiHelper.Success, 120, 38);
-        btnFillStaff.AutoSize = false;
-        btnFillStaff.Dock = DockStyle.Fill;
-        btnFillStaff.Margin = new Padding(6, 0, 0, 0);
-        btnFillStaff.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-        btnFillStaff.Click += (_, _) => { _txtUsername.Text = "nv001"; _txtPassword.Text = "123456"; _lblError.Text = string.Empty; };
-
-        quickGrid.Controls.Add(btnFillAdmin, 0, 0);
-        quickGrid.Controls.Add(btnFillStaff, 1, 0);
-        pnlDemo.Controls.Add(quickGrid);
-
-        var demoHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
-        demoHost.Controls.Add(pnlDemo);
-        formStack.Controls.Add(demoHost, 0, 9);
+        formStack.Controls.Add(btnGrid, 0, 9);
 
         pnlRight.Controls.Add(formStack);
         root.Controls.Add(pnlRight, 1, 0);
@@ -223,6 +160,7 @@ public class FrmDangNhap : Form
 
         AcceptButton = btnLogin;
         CancelButton = btnExit;
+        Shown += (_, _) => _txtUsername.Focus();
     }
 
     private static Panel WrapModernInput(TextBox txt)
