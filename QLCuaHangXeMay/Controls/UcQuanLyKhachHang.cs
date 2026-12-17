@@ -37,7 +37,7 @@ public class UcQuanLyKhachHang : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var pnlForm = UiHelper.CreateCard(new Padding(14));
+        var pnlForm = UiHelper.CreateCard(new Padding(14), UiHelper.Accent);
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 

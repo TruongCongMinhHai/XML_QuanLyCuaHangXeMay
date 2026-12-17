@@ -39,7 +39,7 @@ public class UcQuanLyNhanVien : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // Form
-        var pnlForm = UiHelper.CreateCard(new Padding(14));
+        var pnlForm = UiHelper.CreateCard(new Padding(14), UiHelper.Purple);
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 

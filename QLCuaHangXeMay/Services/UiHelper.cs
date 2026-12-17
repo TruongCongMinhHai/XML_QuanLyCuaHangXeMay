@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Data;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -7,28 +8,35 @@ namespace QLCuaHangXeMay.Services;
 
 public static class UiHelper
 {
-    public static readonly Color SidebarBg = Color.FromArgb(24, 34, 52);
+    // Bảng màu hiện đại (Showroom Navy + Electric Blue + Emerald + Amber + Violet)
+    public static readonly Color SidebarBg = Color.FromArgb(15, 23, 42);
+    public static readonly Color SidebarBgEnd = Color.FromArgb(23, 37, 84);
     public static readonly Color SidebarActive = Color.FromArgb(37, 99, 235);
-    public static readonly Color SidebarHover = Color.FromArgb(40, 56, 82);
+    public static readonly Color SidebarHover = Color.FromArgb(30, 58, 138);
+
     public static readonly Color Primary = Color.FromArgb(37, 99, 235);
-    public static readonly Color Success = Color.FromArgb(22, 163, 74);
-    public static readonly Color Warning = Color.FromArgb(217, 119, 6);
-    public static readonly Color Danger = Color.FromArgb(220, 38, 38);
-    public static readonly Color Secondary = Color.FromArgb(100, 116, 139);
-    public static readonly Color PageBg = Color.FromArgb(241, 245, 249);
+    public static readonly Color PrimaryDark = Color.FromArgb(29, 78, 216);
+    public static readonly Color Success = Color.FromArgb(16, 185, 129);
+    public static readonly Color Warning = Color.FromArgb(245, 158, 11);
+    public static readonly Color Danger = Color.FromArgb(239, 68, 68);
+    public static readonly Color Accent = Color.FromArgb(8, 145, 178);
+    public static readonly Color Purple = Color.FromArgb(124, 58, 237);
+    public static readonly Color Secondary = Color.FromArgb(71, 85, 105);
+
+    public static readonly Color PageBg = Color.FromArgb(238, 242, 249);
     public static readonly Color CardBg = Color.White;
-    public static readonly Color BorderColor = Color.FromArgb(226, 232, 240);
+    public static readonly Color BorderColor = Color.FromArgb(203, 213, 225);
     public static readonly Color TextDark = Color.FromArgb(15, 23, 42);
     public static readonly Color TextMuted = Color.FromArgb(100, 116, 139);
 
-    private static readonly Color GridHeaderBg = Color.FromArgb(30, 41, 59);
+    private static readonly Color GridHeaderBg = Color.FromArgb(30, 58, 138);
     private static readonly Color GridAltRowBg = Color.FromArgb(248, 250, 252);
-    private static readonly Color GridHoverBg = Color.FromArgb(239, 246, 255);
-    private static readonly Color GridSelectBg = Color.FromArgb(219, 234, 254);
+    private static readonly Color GridHoverBg = Color.FromArgb(224, 242, 254);
+    private static readonly Color GridSelectBg = Color.FromArgb(186, 230, 253);
 
     public static readonly Font FontRegular = new("Segoe UI", 9.5f, FontStyle.Regular);
     public static readonly Font FontBold = new("Segoe UI", 9.5f, FontStyle.Bold);
-    public static readonly Font FontHeading = new("Segoe UI", 14f, FontStyle.Bold);
+    public static readonly Font FontHeading = new("Segoe UI", 14.5f, FontStyle.Bold);
     public static readonly Font FontSubHeading = new("Segoe UI", 11f, FontStyle.Bold);
 
     private sealed class GridSortState
@@ -45,9 +53,30 @@ public static class UiHelper
     public static string FormatVnd(decimal amount) =>
         string.Format(new CultureInfo("vi-VN"), "{0:#,##0} ₫", amount);
 
-    public static Button CreateButton(string text, Color backColor, int minWidth = 100, int height = 34)
+    public static GraphicsPath CreateRoundedRectPath(Rectangle rect, int radius)
     {
-        var btn = new Button
+        var path = new GraphicsPath();
+        int r = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
+        int d = r * 2;
+        path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+        path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+        path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+        path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    public static Color DarkenColor(Color color, float factor = 0.86f) =>
+        Color.FromArgb(
+            color.A,
+            Math.Max(0, (int)(color.R * factor)),
+            Math.Max(0, (int)(color.G * factor)),
+            Math.Max(0, (int)(color.B * factor)));
+
+    public static Button CreateButton(string text, Color backColor, int minWidth = 100, int height = 36)
+    {
+        var hoverColor = DarkenColor(backColor, 0.85f);
+        var btn = new RoundedButton(8)
         {
             Text = text,
             BackColor = backColor,
@@ -58,14 +87,80 @@ public static class UiHelper
             AutoSizeMode = AutoSizeMode.GrowOnly,
             MinimumSize = new Size(minWidth, height),
             Height = height,
-            Padding = new Padding(12, 0, 12, 0),
+            Padding = new Padding(14, 0, 14, 0),
             Margin = new Padding(0, 0, 8, 0),
             TextAlign = ContentAlignment.MiddleCenter,
             UseVisualStyleBackColor = false,
             Cursor = Cursors.Hand
         };
         btn.FlatAppearance.BorderSize = 0;
+        btn.FlatAppearance.MouseOverBackColor = hoverColor;
+        btn.FlatAppearance.MouseDownBackColor = DarkenColor(backColor, 0.75f);
         return btn;
+    }
+
+    public static Panel CreateCard(Padding? padding = null, Color? topAccentColor = null)
+    {
+        var pad = padding ?? new Padding(14);
+        if (topAccentColor.HasValue)
+            pad = new Padding(pad.Left, pad.Top + 4, pad.Right, pad.Bottom);
+
+        return new RoundedCardPanel(12, topAccentColor)
+        {
+            BackColor = CardBg,
+            Padding = pad
+        };
+    }
+
+    /// <summary>
+    /// Tạo thẻ KPI rực rỡ có nền gradient pastel dịu mắt, dải màu nhấn trên đỉnh và huy hiệu biểu tượng.
+    /// </summary>
+    public static Panel CreateKpiCard(
+        string title,
+        Label valueLabel,
+        Color accentColor,
+        Color tintStart,
+        Color tintEnd,
+        string badgeSymbol)
+    {
+        var card = new GradientKpiCard(accentColor, tintStart, tintEnd, badgeSymbol)
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 12, 0),
+            Padding = new Padding(16, 14, 62, 12)
+        };
+
+        var inner = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            BackColor = Color.Transparent
+        };
+        inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        inner.Controls.Add(new Label
+        {
+            Text = title,
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            ForeColor = DarkenColor(accentColor, 0.78f),
+            BackColor = Color.Transparent,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.BottomLeft,
+            AutoEllipsis = true
+        }, 0, 0);
+
+        valueLabel.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
+        valueLabel.ForeColor = TextDark;
+        valueLabel.BackColor = Color.Transparent;
+        valueLabel.Dock = DockStyle.Fill;
+        valueLabel.TextAlign = ContentAlignment.MiddleLeft;
+        valueLabel.AutoEllipsis = true;
+        inner.Controls.Add(valueLabel, 0, 1);
+
+        card.Controls.Add(inner);
+        return card;
     }
 
     public static void StyleGrid(DataGridView dgv, bool allowSort = true, Action<string>? onSortChanged = null)
@@ -73,7 +168,7 @@ public static class UiHelper
         dgv.BackgroundColor = Color.White;
         dgv.BorderStyle = BorderStyle.None;
         dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        dgv.GridColor = BorderColor;
+        dgv.GridColor = Color.FromArgb(226, 232, 240);
         dgv.RowHeadersVisible = false;
         dgv.AllowUserToAddRows = false;
         dgv.AllowUserToDeleteRows = false;
@@ -83,8 +178,8 @@ public static class UiHelper
         dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         dgv.EnableHeadersVisualStyles = false;
         dgv.ShowCellToolTips = true;
-        dgv.RowTemplate.Height = 34;
-        dgv.ColumnHeadersHeight = 38;
+        dgv.RowTemplate.Height = 35;
+        dgv.ColumnHeadersHeight = 40;
         dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
@@ -96,7 +191,7 @@ public static class UiHelper
             SelectionForeColor = Color.White,
             Font = FontBold,
             Alignment = DataGridViewContentAlignment.MiddleLeft,
-            Padding = new Padding(8, 0, 8, 0)
+            Padding = new Padding(10, 0, 10, 0)
         };
         dgv.DefaultCellStyle = new DataGridViewCellStyle
         {
@@ -105,7 +200,7 @@ public static class UiHelper
             SelectionBackColor = GridSelectBg,
             SelectionForeColor = TextDark,
             Font = FontRegular,
-            Padding = new Padding(8, 2, 8, 2)
+            Padding = new Padding(10, 2, 10, 2)
         };
         dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
         {
@@ -114,12 +209,11 @@ public static class UiHelper
             SelectionBackColor = GridSelectBg,
             SelectionForeColor = TextDark,
             Font = FontRegular,
-            Padding = new Padding(8, 2, 8, 2)
+            Padding = new Padding(10, 2, 10, 2)
         };
 
         var state = new GridSortState();
 
-        // Tắt sort tự động mặc định gây nhảy sai kiểu số, thay bằng Programmatic Sort rõ ràng
         dgv.DataBindingComplete += (_, _) =>
         {
             if (!state.IsApplyingSort)
@@ -154,7 +248,6 @@ public static class UiHelper
             }
         };
 
-        // Hiệu ứng hover dòng nhẹ nhàng, luôn giữ chữ đen đậm dễ đọc
         dgv.CellMouseEnter += (_, e) =>
         {
             if (e.RowIndex < 0 || e.RowIndex >= dgv.Rows.Count) return;
@@ -193,7 +286,6 @@ public static class UiHelper
             if (e.ColumnIndex < 0 || e.ColumnIndex >= dgv.Columns.Count || dgv.Rows.Count <= 1)
                 return;
 
-            // Lưu lại tiêu đề tiếng Việt và FillWeight hiện tại trước khi rebind dữ liệu đã sắp xếp
             foreach (DataGridViewColumn c in dgv.Columns)
             {
                 state.BaseHeaders[c.Name] = c.HeaderText.Replace(" ▲", "").Replace(" ▼", "");
@@ -233,9 +325,7 @@ public static class UiHelper
         if (rowIndex < 0 || rowIndex >= dgv.Rows.Count) return;
         var row = dgv.Rows[rowIndex];
         if (row.DefaultCellStyle.BackColor == GridHoverBg)
-        {
             row.DefaultCellStyle.BackColor = Color.Empty;
-        }
     }
 
     private static void ApplySmartSort(DataGridView dgv, string propName, bool ascending)
@@ -265,7 +355,6 @@ public static class UiHelper
             var items = list.Cast<object>().ToList();
             items.Sort((a, b) => dir * CompareSmart(prop.GetValue(a), prop.GetValue(b)));
 
-            // Tạo đúng List<T> theo kiểu runtime để DataGridView giữ nguyên toàn bộ cột
             var typedList = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(itemType))!;
             foreach (object item in items)
                 typedList.Add(item);
@@ -312,7 +401,6 @@ public static class UiHelper
         number = 0m;
         if (string.IsNullOrWhiteSpace(text)) return false;
 
-        // Xử lý giá trị dạng "32.500.000 ₫", "160 cc", "Điện" (= 0 cc)
         if (text.Equals("Điện", StringComparison.OrdinalIgnoreCase))
         {
             number = 0m;
@@ -320,17 +408,135 @@ public static class UiHelper
         }
 
         string cleaned = Regex.Replace(text, @"[₫đ\s]|cc$", "", RegexOptions.IgnoreCase).Trim();
-        // Nếu có dấu chấm ngăn cách hàng nghìn kiểu VN (vd 32.500.000)
         if (Regex.IsMatch(cleaned, @"^-?\d{1,3}(\.\d{3})+$"))
             cleaned = cleaned.Replace(".", "");
 
         return decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out number);
     }
 
-    public static Panel CreateCard(Padding? padding = null) => new()
+    // ==================== CUSTOM MODERN CONTROLS ====================
+
+    private sealed class RoundedButton : Button
     {
-        BackColor = CardBg,
-        Padding = padding ?? new Padding(14),
-        BorderStyle = BorderStyle.FixedSingle
-    };
+        private readonly int _radius;
+
+        public RoundedButton(int radius)
+        {
+            _radius = radius;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (Width > 4 && Height > 4)
+            {
+                using var path = CreateRoundedRectPath(new Rectangle(0, 0, Width, Height), _radius);
+                Region = new Region(path);
+            }
+        }
+    }
+
+    private sealed class RoundedCardPanel : Panel
+    {
+        private readonly int _radius;
+        private readonly Color? _topAccent;
+
+        public RoundedCardPanel(int radius, Color? topAccent)
+        {
+            _radius = radius;
+            _topAccent = topAccent;
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            if (rect.Width < 4 || rect.Height < 4) return;
+
+            // Xóa góc ngoài theo màu nền cha để bo góc mượt không răng cưa
+            using (var parentBrush = new SolidBrush(Parent?.BackColor ?? PageBg))
+                e.Graphics.FillRectangle(parentBrush, ClientRectangle);
+
+            using var path = CreateRoundedRectPath(rect, _radius);
+            using (var bgBrush = new SolidBrush(BackColor))
+                e.Graphics.FillPath(bgBrush, path);
+
+            if (_topAccent.HasValue)
+            {
+                var oldClip = e.Graphics.Clip;
+                e.Graphics.SetClip(path);
+                using var accentBrush = new SolidBrush(_topAccent.Value);
+                e.Graphics.FillRectangle(accentBrush, 0, 0, Width, 4);
+                e.Graphics.Clip = oldClip;
+            }
+
+            using var borderPen = new Pen(BorderColor, 1f);
+            e.Graphics.DrawPath(borderPen, path);
+        }
+    }
+
+    private sealed class GradientKpiCard : Panel
+    {
+        private readonly Color _accent;
+        private readonly Color _start;
+        private readonly Color _end;
+        private readonly string _symbol;
+
+        public GradientKpiCard(Color accent, Color start, Color end, string symbol)
+        {
+            _accent = accent;
+            _start = start;
+            _end = end;
+            _symbol = symbol;
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            if (rect.Width < 8 || rect.Height < 8) return;
+
+            using (var parentBrush = new SolidBrush(Parent?.BackColor ?? PageBg))
+                e.Graphics.FillRectangle(parentBrush, ClientRectangle);
+
+            using var path = CreateRoundedRectPath(rect, 12);
+            using (var grad = new LinearGradientBrush(rect, _start, _end, 25f))
+                e.Graphics.FillPath(grad, path);
+
+            // Thanh màu nhấn phía trên
+            var oldClip = e.Graphics.Clip;
+            e.Graphics.SetClip(path);
+            using (var topBrush = new SolidBrush(_accent))
+                e.Graphics.FillRectangle(topBrush, 0, 0, Width, 4);
+
+            // Vòng tròn trang trí mờ góc phải
+            using (var decoBrush = new SolidBrush(Color.FromArgb(24, _accent)))
+                e.Graphics.FillEllipse(decoBrush, Width - 74, -14, 92, 92);
+
+            // Huy hiệu tròn màu nhấn chứa biểu tượng
+            var badgeRect = new Rectangle(Width - 52, (Height - 36) / 2 + 2, 36, 36);
+            using (var badgeBrush = new SolidBrush(_accent))
+                e.Graphics.FillEllipse(badgeBrush, badgeRect);
+
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var symFont = new Font("Segoe UI Symbol", 13f, FontStyle.Bold))
+            using (var whiteBrush = new SolidBrush(Color.White))
+                e.Graphics.DrawString(_symbol, symFont, whiteBrush, badgeRect, sf);
+
+            e.Graphics.Clip = oldClip;
+
+            using var borderPen = new Pen(Color.FromArgb(90, _accent), 1f);
+            e.Graphics.DrawPath(borderPen, path);
+        }
+    }
 }
