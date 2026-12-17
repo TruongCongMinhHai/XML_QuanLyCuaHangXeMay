@@ -18,7 +18,7 @@ html, body {
 body {
     background: var(--page-bg);
     color: #0f172a;
-    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -611,5 +611,176 @@ code {
 
     .login-card {
         padding: 1.75rem 1.4rem;
+    }
+}
+
+.hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1.85rem 2rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 88% 20%, rgba(56, 189, 248, .28), transparent 42%),
+        radial-gradient(circle at 10% 90%, rgba(67, 56, 202, .45), transparent 48%),
+        linear-gradient(125deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
+    box-shadow: 0 18px 40px -22px rgba(15, 23, 42, .55);
+}
+
+.hero-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+}
+
+.hero-banner-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .3rem .85rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, .18);
+    border: 1px solid rgba(56, 189, 248, .4);
+    color: #bae6fd;
+    font-size: .78rem;
+    font-weight: 600;
+    margin-bottom: .7rem;
+}
+
+.hero-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    margin: 0 0 .35rem;
+}
+
+.hero-subtitle {
+    color: #cbd5e1;
+    font-size: .92rem;
+    margin: 0;
+    max-width: 540px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+
+.btn-hero-primary {
+    background: #fff;
+    color: #1d4ed8;
+    border: 0;
+    font-weight: 700;
+    padding: .62rem 1.15rem;
+    border-radius: .75rem;
+    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, .4);
+}
+
+.btn-hero-primary:hover {
+    background: #eff6ff;
+    color: #1e3a8a;
+    transform: translateY(-1px);
+}
+
+.btn-hero-glass {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .24);
+    backdrop-filter: blur(8px);
+    font-weight: 600;
+    padding: .62rem 1.05rem;
+    border-radius: .75rem;
+}
+
+.btn-hero-glass:hover {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.sidebar {
+    background:
+        radial-gradient(circle at 18% 6%, rgba(56, 189, 248, .12), transparent 34%),
+        linear-gradient(180deg, var(--navy) 0%, var(--navy-end) 100%);
+}
+
+.nav-item-link {
+    position: relative;
+}
+
+.nav-item-link.active::before {
+    content: "";
+    position: absolute;
+    left: -.35rem;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 999px;
+    background: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, .85);
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--primary);
+    opacity: .85;
+}
+
+.stat-card.accent-primary::before { background: #2563eb; }
+.stat-card.accent-success::before { background: #16a34a; }
+.stat-card.accent-danger::before { background: #dc2626; }
+.stat-card.accent-info::before { background: #0284c7; }
+.stat-card.accent-warning::before { background: #d97706; }
+.stat-card.accent-secondary::before { background: #64748b; }
+
+.login-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+}
+
+.login-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 767.98px) {
+    .hero-banner {
+        padding: 1.4rem 1.25rem;
+    }
+
+    .hero-title {
+        font-size: 1.35rem;
     }
 }
