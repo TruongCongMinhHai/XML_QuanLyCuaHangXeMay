@@ -1,0 +1,73 @@
+@model XsltViewModel
+@{
+    ViewData["Title"] = "Tra cứu XSLT / XSD / RSS";
+    var previewUrl = Url.Action("XsltPreview", "TraCuu", new { table = Model.SelectedTable, keyword = Model.Keyword });
+}
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link active" asp-action="Index"><i class="bi bi-file-earmark-richtext me-1"></i>Biến đổi XSLT (HTML / A4)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-action="Xsd"><i class="bi bi-shield-check me-1"></i>Kiểm tra hợp lệ XSD</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-action="Rss"><i class="bi bi-rss me-1"></i>Bảng tin RSS 2.0</a>
+    </li>
+</ul>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold mb-1">Bảng dữ liệu XML</label>
+                <select name="table" class="form-select">
+                    @foreach (var t in Model.Tables)
+                    {
+                        <option value="@t" selected="@(string.Equals(Model.SelectedTable, t, StringComparison.OrdinalIgnoreCase))">@t</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold mb-1">Từ khóa lọc (tham số XSLT)</label>
+                <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập từ khóa hoặc để trống..." />
+            </div>
+            <div class="col-12 col-md-5 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat me-1"></i>Biến đổi XSLT
+                </button>
+                <a href="@previewUrl" target="_blank" class="btn btn-outline-secondary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Mở tab riêng
+                </a>
+                <button type="button" class="btn btn-outline-success" id="btnPrintA4">
+                    <i class="bi bi-printer me-1"></i>In A4
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-2 d-flex justify-content-between align-items-center">
+        <span class="small text-secondary">Báo cáo HTML từ <code>@(Model.SelectedTable).xml</code> + <code>@(Model.SelectedTable).xslt</code></span>
+    </div>
+    <div class="card-body p-0">
+        <iframe id="xsltFrame" src="@previewUrl" style="width: 100%; height: 70vh; border: 0; border-radius: 0 0 .5rem .5rem;" title="Xem trước XSLT"></iframe>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const btn = document.getElementById('btnPrintA4');
+            const frame = document.getElementById('xsltFrame');
+            if (!btn || !frame) return;
+            btn.addEventListener('click', function () {
+                if (frame.contentWindow) {
+                    frame.contentWindow.focus();
+                    frame.contentWindow.print();
+                }
+            });
+        })();
+    </script>
+}
