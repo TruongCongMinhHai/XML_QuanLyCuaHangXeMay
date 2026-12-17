@@ -79,7 +79,7 @@ public class RssFeedService
             XeMay xe = bikes[i];
             var item = doc.CreateElement("item");
 
-            AppendNode(doc, item, "title", $"[{xe.MaXe}] {xe.TenXe} ({xe.NamSX}) - {UiHelper.FormatVnd(xe.GiaBan)}");
+            AppendNode(doc, item, "title", $"[{xe.MaXe}] {xe.TenXe} ({xe.NamSX}) - {FormatHelper.FormatVnd(xe.GiaBan)}");
             AppendNode(doc, item, "link", $"https://xemaydanang.vn/xe/{xe.MaXe.ToLowerInvariant()}");
 
             var guidEl = doc.CreateElement("guid");
@@ -96,7 +96,7 @@ public class RssFeedService
             string engineText = xe.DungTichCC == 0 ? "Động cơ điện" : $"{xe.DungTichCC} cc";
             string stockText = xe.SoLuongTon > 0 ? $"Còn {xe.SoLuongTon} chiếc" : "Tạm hết hàng";
             string desc = $"Hãng sản xuất: {xe.HangSX} | Phân loại: {xe.LoaiXe} | Màu sắc: {xe.MauSac} | " +
-                          $"Động cơ: {engineText} | Năm SX: {xe.NamSX} | Giá bán: {UiHelper.FormatVnd(xe.GiaBan)} | " +
+                          $"Động cơ: {engineText} | Năm SX: {xe.NamSX} | Giá bán: {FormatHelper.FormatVnd(xe.GiaBan)} | " +
                           $"Tồn kho: {stockText}. {xe.MoTa}";
             AppendNode(doc, item, "description", desc.Trim());
 
