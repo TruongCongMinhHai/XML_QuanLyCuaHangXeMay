@@ -1,0 +1,87 @@
+@model HoaDonDetailViewModel
+@{
+    ViewData["Title"] = $"Chi tiết hóa đơn {Model.MaHD}";
+}
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+        <i class="bi bi-check-circle me-1"></i>@ok
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <h2 class="h4 fw-bold mb-1">Hóa đơn @Model.MaHD</h2>
+                <div class="text-secondary">Ngày lập: <strong>@Model.NgayLap</strong></div>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                <form asp-action="Delete" asp-route-id="@Model.MaHD" method="post" onsubmit="return confirm('Xóa hóa đơn @Model.MaHD và hoàn tồn kho?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Xóa &amp; hoàn kho</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <div class="small text-secondary text-uppercase fw-semibold mb-1">Khách hàng</div>
+                    <div class="fw-bold">@Model.TenKH (@Model.MaKH)</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.SdtKH))
+                    {
+                        <div class="small text-secondary">SĐT: @Model.SdtKH</div>
+                    }
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <div class="small text-secondary text-uppercase fw-semibold mb-1">Nhân viên lập</div>
+                    <div class="fw-bold">@Model.TenNV (@Model.MaNV)</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+                    {
+                        <div class="small text-secondary">Ghi chú: @Model.GhiChu</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã xe</th>
+                        <th>Tên xe</th>
+                        <th>Hãng SX</th>
+                        <th class="text-center">Số lượng</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ct in Model.Details)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@ct.MaXe</td>
+                            <td>@ct.TenXe</td>
+                            <td>@ct.HangSX</td>
+                            <td class="text-center">@ct.SoLuong</td>
+                            <td class="text-end">@FormatHelper.FormatVnd(ct.DonGia)</td>
+                            <td class="text-end fw-semibold">@FormatHelper.FormatVnd(ct.ThanhTien)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-light">
+                        <th colspan="5" class="text-end">Tổng cộng:</th>
+                        <th class="text-end text-primary fs-5">@FormatHelper.FormatVnd(Model.TongTien)</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

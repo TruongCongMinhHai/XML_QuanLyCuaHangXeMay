@@ -1,0 +1,188 @@
+@model HoaDonCreateViewModel
+@{
+    ViewData["Title"] = "Lập hóa đơn mới";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">Lập hóa đơn bán xe máy</h2>
+
+        @if (Model.Errors.Count > 0)
+        {
+            <div class="alert alert-danger py-2 small" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach (var e in Model.Errors)
+                    {
+                        <li>@e</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form asp-action="Create" method="post" id="invoiceForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-3">
+                    <label asp-for="MaHD" class="form-label fw-semibold"></label>
+                    <input asp-for="MaHD" class="form-control" readonly />
+                    <span asp-validation-for="MaHD" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label asp-for="NgayLap" class="form-label fw-semibold"></label>
+                    <input asp-for="NgayLap" type="date" class="form-control" />
+                    <span asp-validation-for="NgayLap" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="MaKH" class="form-label fw-semibold"></label>
+                    <select asp-for="MaKH" class="form-select">
+                        <option value="">-- Chọn khách hàng --</option>
+                        @foreach (var kh in Model.KhachHangList)
+                        {
+                            <option value="@kh.MaKH">@kh.MaKH — @kh.HoTen (@kh.SDT)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="MaKH" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="GhiChu" class="form-label fw-semibold"></label>
+                    <input asp-for="GhiChu" class="form-control" placeholder="Ghi chú đơn hàng (tùy chọn)..." />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="h6 fw-bold mb-0">Chi tiết xe bán</h3>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddRow">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm dòng xe
+                </button>
+            </div>
+
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered align-middle mb-0" id="lineItemsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 44%">Xe máy</th>
+                            <th class="text-center" style="width: 12%">Tồn kho</th>
+                            <th class="text-end" style="width: 16%">Đơn giá</th>
+                            <th style="width: 11%">Số lượng</th>
+                            <th class="text-end" style="width: 14%">Thành tiền</th>
+                            <th style="width: 3%"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="lineItemsBody">
+                        @for (int i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="line-row">
+                                <td>
+                                    <select name="Items[@i].MaXe" class="form-select xe-select">
+                                        <option value="" data-price="0" data-stock="0">-- Chọn xe --</option>
+                                        @foreach (var xe in Model.XeMayList)
+                                        {
+                                            <option value="@xe.MaXe"
+                                                    data-price="@xe.GiaBan.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-stock="@xe.SoLuongTon"
+                                                    selected="@(string.Equals(Model.Items[i].MaXe, xe.MaXe, StringComparison.OrdinalIgnoreCase))">
+                                                @xe.MaXe — @xe.TenXe (@xe.HangSX)
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+                                <td class="text-center stock-cell">0</td>
+                                <td class="text-end price-cell">0 ₫</td>
+                                <td>
+                                    <input type="number" name="Items[@i].SoLuong" value="@Model.Items[i].SoLuong" min="1" class="form-control qty-input text-center" />
+                                </td>
+                                <td class="text-end fw-semibold subtotal-cell">0 ₫</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="bi bi-x-lg"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <th colspan="4" class="text-end">Tổng tiền thanh toán:</th>
+                            <th class="text-end text-primary fs-5" id="grandTotal">0 ₫</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end mt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                <button type="submit" class="btn btn-primary fw-semibold">
+                    <i class="bi bi-check2-circle me-1"></i>Lưu hóa đơn &amp; trừ tồn kho
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const body = document.getElementById('lineItemsBody');
+            const btnAdd = document.getElementById('btnAddRow');
+            const grandTotalEl = document.getElementById('grandTotal');
+            const fmt = new Intl.NumberFormat('vi-VN');
+
+            function formatVnd(v) {
+                return fmt.format(Math.round(v)) + ' ₫';
+            }
+
+            function reindex() {
+                body.querySelectorAll('tr.line-row').forEach((tr, idx) => {
+                    const sel = tr.querySelector('.xe-select');
+                    const qty = tr.querySelector('.qty-input');
+                    if (sel) sel.name = `Items[${idx}].MaXe`;
+                    if (qty) qty.name = `Items[${idx}].SoLuong`;
+                });
+            }
+
+            function recalc() {
+                let total = 0;
+                body.querySelectorAll('tr.line-row').forEach(tr => {
+                    const sel = tr.querySelector('.xe-select');
+                    const qtyEl = tr.querySelector('.qty-input');
+                    const stockEl = tr.querySelector('.stock-cell');
+                    const priceEl = tr.querySelector('.price-cell');
+                    const subEl = tr.querySelector('.subtotal-cell');
+                    const opt = sel.options[sel.selectedIndex];
+                    const price = parseFloat(opt?.dataset?.price || '0') || 0;
+                    const stock = parseInt(opt?.dataset?.stock || '0', 10) || 0;
+                    const qty = Math.max(0, parseInt(qtyEl.value || '0', 10) || 0);
+                    const sub = price * qty;
+                    stockEl.textContent = stock;
+                    priceEl.textContent = formatVnd(price);
+                    subEl.textContent = formatVnd(sub);
+                    total += sub;
+                });
+                grandTotalEl.textContent = formatVnd(total);
+            }
+
+            body.addEventListener('change', recalc);
+            body.addEventListener('input', recalc);
+            body.addEventListener('click', function (e) {
+                const btn = e.target.closest('.btn-remove-row');
+                if (!btn) return;
+                if (body.querySelectorAll('tr.line-row').length <= 1) return;
+                btn.closest('tr.line-row').remove();
+                reindex();
+                recalc();
+            });
+
+            btnAdd.addEventListener('click', function () {
+                const first = body.querySelector('tr.line-row');
+                const clone = first.cloneNode(true);
+                clone.querySelector('.xe-select').selectedIndex = 0;
+                clone.querySelector('.qty-input').value = '1';
+                body.appendChild(clone);
+                reindex();
+                recalc();
+            });
+
+            recalc();
+        })();
+    </script>
+}
