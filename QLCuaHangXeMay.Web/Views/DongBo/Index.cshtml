@@ -1,0 +1,196 @@
+@model DongBoViewModel
+@{
+    ViewData["Title"] = "Đồng bộ SQL Server ↔ XML";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ActionMessage))
+{
+    <div class="alert @(Model.ActionSuccess ? "alert-success" : "alert-danger") py-2 small" role="alert" style="white-space: pre-line;">
+        <i class="bi @(Model.ActionSuccess ? "bi-check-circle" : "bi-exclamation-triangle") me-1"></i>@Model.ActionMessage
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-database-gear me-2 text-primary"></i>Cấu hình kết nối SQL Server (DbConfig.xml)</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Server" class="form-label small fw-semibold"></label>
+                            <input asp-for="Server" class="form-control" placeholder=". hoặc .\SQLEXPRESS" />
+                            <span asp-validation-for="Server" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Database" class="form-label small fw-semibold"></label>
+                            <input asp-for="Database" class="form-control" placeholder="QLCuaHangXeMay" />
+                            <span asp-validation-for="Database" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="IntegratedSecurity" class="form-check-input" id="chkIntegrated" />
+                                <label asp-for="IntegratedSecurity" class="form-check-label small fw-semibold" for="chkIntegrated"></label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="UserId" class="form-label small fw-semibold"></label>
+                            <input asp-for="UserId" class="form-control sql-auth-field" autocomplete="off" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Password" class="form-label small fw-semibold"></label>
+                            <input asp-for="Password" type="password" value="@Model.Password" class="form-control sql-auth-field" autocomplete="new-password" />
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="TrustServerCertificate" class="form-check-input" id="chkTrustCert" />
+                                <label asp-for="TrustServerCertificate" class="form-check-label small" for="chkTrustCert"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-2 bg-light rounded small text-break">
+                        <span class="text-secondary fw-semibold">Chuỗi kết nối:</span>
+                        <code>@Model.ConnectionStringPreview</code>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="submit" asp-action="SaveConfig" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Lưu cấu hình
+                        </button>
+                        <button type="submit" asp-action="TestConnection" class="btn btn-outline-primary">
+                            <i class="bi bi-plug me-1"></i>Kiểm tra kết nối
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-arrow-left-right me-2 text-success"></i>Đồng bộ dữ liệu 2 chiều</h2>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="p-3 border rounded">
+                    <h3 class="h6 fw-bold mb-1">SQL Server &rarr; XML</h3>
+                    <p class="small text-secondary mb-3">Xuất toàn bộ 6 bảng từ SQL Server sang các tệp XML UTF-8 và tự động kiểm tra lại theo lược đồ XSD.</p>
+                    <form asp-action="SqlToXml" method="post" onsubmit="return confirm('Xuất dữ liệu từ SQL Server ghi đè lên 6 tệp XML?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100 fw-semibold">
+                            <i class="bi bi-download me-1"></i>Thực hiện SQL &rarr; XML
+                        </button>
+                    </form>
+                </div>
+
+                <div class="p-3 border rounded">
+                    <h3 class="h6 fw-bold mb-1">XML &rarr; SQL Server</h3>
+                    <p class="small text-secondary mb-3">Kiểm tra XSD cả 6 bảng trước khi xóa/nạp theo phân cấp khóa ngoại 3 tầng trong 1 SqlTransaction (tự rollback nếu lỗi).</p>
+                    <form asp-action="XmlToSql" method="post" onsubmit="return confirm('Đồng bộ 6 tệp XML lên SQL Server (thay thế dữ liệu cũ)?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                            <i class="bi bi-upload me-1"></i>Thực hiện XML &rarr; SQL
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Result != null)
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h6 fw-bold mb-0">Kết quả đồng bộ: @Model.SyncDirection</h2>
+            <span class="badge @(Model.Result.AllXsdValid ? "text-bg-success" : "text-bg-danger")">
+                @(Model.Result.AllXsdValid ? "XSD: Đạt 6/6 bảng" : "XSD: Có lỗi")
+            </span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Bảng</th>
+                        <th class="text-center">Số dòng đã đồng bộ</th>
+                        <th>Kiểm tra XSD</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in XmlPaths.SyncInsertOrder)
+                    {
+                        var count = Model.Result.TableCounts.TryGetValue(table, out var c) ? c : 0;
+                        var xsd = Model.Result.ValidationResults.FirstOrDefault(v => string.Equals(v.TableName, table, StringComparison.OrdinalIgnoreCase));
+                        <tr>
+                            <td class="fw-semibold">@table</td>
+                            <td class="text-center">@count</td>
+                            <td class="small">
+                                @if (xsd == null)
+                                {
+                                    <span class="text-secondary">—</span>
+                                }
+                                else if (xsd.IsValid)
+                                {
+                                    <span class="badge text-bg-success-subtle text-success">@xsd.Summary</span>
+                                }
+                                else
+                                {
+                                    <div class="text-danger">
+                                        <strong>@xsd.Summary</strong>
+                                        <ul class="mb-0 ps-3">
+                                            @foreach (var err in xsd.Errors)
+                                            {
+                                                <li>@err</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-journal-text me-2"></i>Nhật ký đồng bộ</h2>
+    </div>
+    <div class="card-body">
+        @if (Model.Logs.Count == 0)
+        {
+            <div class="text-secondary small">Chưa có thao tác nào trong lượt này.</div>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0 font-monospace small">
+                @foreach (var line in Model.Logs)
+                {
+                    <li class="py-1 border-bottom">@line</li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const chk = document.getElementById('chkIntegrated');
+            const fields = document.querySelectorAll('.sql-auth-field');
+            if (!chk) return;
+            function syncFields() {
+                fields.forEach(el => { el.disabled = chk.checked; });
+            }
+            chk.addEventListener('change', syncFields);
+            syncFields();
+        })();
+    </script>
+}
