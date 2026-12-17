@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Xml;
-using System.Xml.XPath;
 using System.Xml.Xsl;
 
 namespace QLCuaHangXeMay.Services;
@@ -23,14 +22,16 @@ public class XsltReportService
         string outPath = Path.Combine(XmlPaths.OutputDir, $"{tableName}_Report.html");
 
         var xslt = new XslCompiledTransform();
-        xslt.Load(xsltPath);
+        // Bật document() để mẫu hóa đơn đọc thêm HoaDon, KhachHang, NhanVien, XeMay
+        var resolver = new XmlUrlResolver();
+        xslt.Load(xsltPath, new XsltSettings(enableDocumentFunction: true, enableScript: false), resolver);
 
         var args = new XsltArgumentList();
         args.AddParam("Keyword", "", keyword ?? string.Empty);
 
-        var xpathDoc = new XPathDocument(xmlPath);
-        using var fs = new FileStream(outPath, FileMode.Create, FileAccess.Write, FileShare.Read);
-        xslt.Transform(xpathDoc, args, fs);
+        using var reader = XmlReader.Create(xmlPath);
+        using var writer = XmlWriter.Create(outPath, xslt.OutputSettings);
+        xslt.Transform(reader, args, writer, resolver);
 
         return outPath;
     }

@@ -6,7 +6,145 @@
   <xsl:variable name="upper" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬĐÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ'"/>
   <xsl:variable name="kw" select="translate($Keyword, $upper, $lower)"/>
 
+  <!-- Định dạng tiền Việt Nam: dấu chấm ngăn cách hàng nghìn -->
+  <xsl:decimal-format name="vn" grouping-separator="." decimal-separator=","/>
+
+  <!-- Từ khóa trùng đúng 1 mã hóa đơn: in Hóa đơn A4. Ngược lại: liệt kê chi tiết như cũ. -->
   <xsl:template match="/NewDataSet">
+    <xsl:variable name="hd" select="document('../Xml/HoaDon.xml')/NewDataSet/HoaDon[translate(MaHD, $upper, $lower) = $kw]"/>
+    <xsl:choose>
+      <xsl:when test="$hd">
+        <xsl:call-template name="invoice">
+          <xsl:with-param name="hd" select="$hd"/>
+          <xsl:with-param name="lines" select="CTHoaDon[MaHD = $hd/MaHD]"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="list"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="invoice">
+    <xsl:param name="hd"/>
+    <xsl:param name="lines"/>
+    <xsl:variable name="kh" select="document('../Xml/KhachHang.xml')/NewDataSet/KhachHang[MaKH = $hd/MaKH]"/>
+    <xsl:variable name="nv" select="document('../Xml/NhanVien.xml')/NewDataSet/NhanVien[MaNV = $hd/MaNV]"/>
+    <xsl:variable name="bikes" select="document('../Xml/XeMay.xml')/NewDataSet/XeMay"/>
+    <html lang="vi">
+      <head>
+        <meta charset="utf-8"/>
+        <title>Hóa đơn <xsl:value-of select="$hd/MaHD"/></title>
+        <style>
+          @page { size: A4; margin: 14mm; }
+          * { box-sizing: border-box; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #111; background: #e5e7eb; margin: 0; padding: 20px; }
+          .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.15); }
+          .toolbar { width: 210mm; margin: 0 auto 10px; text-align: right; }
+          .toolbar button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
+          .shop { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 8px; }
+          .shop-name { font-size: 20px; font-weight: 700; }
+          .meta { text-align: right; line-height: 1.6; }
+          h1 { text-align: center; font-size: 22px; margin: 18px 0 14px; }
+          .info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; line-height: 1.6; }
+          .info .wide { grid-column: 1 / -1; }
+          table { width: 100%; border-collapse: collapse; margin-top: 14px; table-layout: fixed; }
+          thead { display: table-header-group; }
+          tr { break-inside: avoid; page-break-inside: avoid; }
+          th, td { border: 1px solid #444; padding: 7px 6px; vertical-align: top; overflow-wrap: break-word; }
+          th { background: #f1f5f9; text-align: center; }
+          .num { text-align: right; white-space: nowrap; }
+          .center { text-align: center; }
+          .small { color: #555; font-size: 12px; }
+          .total td { font-weight: 700; font-size: 15px; }
+          .signs { display: flex; justify-content: space-between; margin-top: 28px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+          .sign { width: 45%; height: 130px; display: flex; flex-direction: column; justify-content: space-between; }
+          @media print {
+            body { background: #fff; padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+            .toolbar { display: none; }
+            th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="toolbar"><button onclick="window.print()">In hóa đơn (A4)</button></div>
+        <div class="sheet">
+          <div class="shop">
+            <div>
+              <div class="shop-name">CỬA HÀNG XE MÁY ĐÀ NẴNG</div>
+              <div class="small">Mua bán xe gắn máy</div>
+            </div>
+            <div class="meta">
+              <div>Số: <strong><xsl:value-of select="$hd/MaHD"/></strong></div>
+              <div>Ngày lập: <xsl:value-of select="concat(substring($hd/NgayLap, 9, 2), '/', substring($hd/NgayLap, 6, 2), '/', substring($hd/NgayLap, 1, 4))"/></div>
+            </div>
+          </div>
+
+          <h1>HÓA ĐƠN BÁN XE</h1>
+
+          <div class="info">
+            <div>Khách hàng: <strong><xsl:value-of select="$kh/HoTen"/></strong></div>
+            <div>Điện thoại: <xsl:value-of select="$kh/SDT"/></div>
+            <div>CCCD: <xsl:value-of select="$kh/CCCD"/></div>
+            <div>Mã khách hàng: <xsl:value-of select="$hd/MaKH"/></div>
+            <div class="wide">Địa chỉ: <xsl:value-of select="$kh/DiaChi"/></div>
+            <div class="wide">Nhân viên bán hàng: <xsl:value-of select="$nv/HoTen"/> (<xsl:value-of select="$hd/MaNV"/>)</div>
+            <xsl:if test="string-length($hd/GhiChu) &gt; 0">
+              <div class="wide">Ghi chú: <xsl:value-of select="$hd/GhiChu"/></div>
+            </xsl:if>
+          </div>
+
+          <table>
+            <colgroup>
+              <col style="width:7%"/><col style="width:11%"/><col style="width:39%"/><col style="width:8%"/><col style="width:17%"/><col style="width:18%"/>
+            </colgroup>
+            <thead>
+              <tr><th>STT</th><th>Mã xe</th><th>Tên xe</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+            </thead>
+            <tbody>
+              <xsl:for-each select="$lines">
+                <xsl:variable name="bike" select="$bikes[MaXe = current()/MaXe]"/>
+                <tr>
+                  <td class="center"><xsl:value-of select="position()"/></td>
+                  <td class="center"><xsl:value-of select="MaXe"/></td>
+                  <td>
+                    <xsl:value-of select="$bike/TenXe"/>
+                    <xsl:if test="$bike">
+                      <div class="small">
+                        <xsl:value-of select="concat($bike/HangSX, ' · ', $bike/MauSac, ' · ', $bike/DungTichCC, ' cc · ', $bike/NamSX)"/>
+                      </div>
+                    </xsl:if>
+                  </td>
+                  <td class="center"><xsl:value-of select="SoLuong"/></td>
+                  <td class="num"><xsl:value-of select="format-number(DonGia, '#.##0', 'vn')"/></td>
+                  <td class="num"><xsl:value-of select="format-number(ThanhTien, '#.##0', 'vn')"/></td>
+                </tr>
+              </xsl:for-each>
+              <tr class="total">
+                <td colspan="3" class="num">TỔNG CỘNG</td>
+                <td class="center"><xsl:value-of select="sum($lines/SoLuong)"/></td>
+                <td colspan="2" class="num"><xsl:value-of select="format-number($hd/TongTien, '#.##0', 'vn')"/> VNĐ</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="signs">
+            <div class="sign">
+              <div><strong>Khách hàng</strong><div class="small">(Ký, ghi rõ họ tên)</div></div>
+              <div><xsl:value-of select="$kh/HoTen"/></div>
+            </div>
+            <div class="sign">
+              <div><strong>Người lập hóa đơn</strong><div class="small">(Ký, ghi rõ họ tên)</div></div>
+              <div><xsl:value-of select="$nv/HoTen"/></div>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>
+  </xsl:template>
+
+  <xsl:template name="list">
     <html lang="vi">
       <head>
         <meta charset="utf-8"/>
