@@ -34,10 +34,40 @@ public static class XmlPaths
         }
     }
 
+    /// <summary>
+    /// Thứ tự đồng bộ xuôi theo phân cấp khóa ngoại 3 tầng (XML -> SQL Server):
+    /// Tầng 1 (Cha độc lập): NhanVien, KhachHang, XeMay
+    /// Tầng 2 (Trung gian): TaiKhoan (FK NhanVien), HoaDon (FK NhanVien, KhachHang)
+    /// Tầng 3 (Chi tiết): CTHoaDon (FK HoaDon, XeMay)
+    /// </summary>
+    public static readonly string[] SyncInsertOrder =
+    {
+        "NhanVien",
+        "KhachHang",
+        "XeMay",
+        "TaiKhoan",
+        "HoaDon",
+        "CTHoaDon"
+    };
+
+    /// <summary>
+    /// Thứ tự xóa ngược theo phân cấp khóa ngoại 3 tầng (Con -> Trung gian -> Cha).
+    /// </summary>
+    public static readonly string[] SyncDeleteOrder =
+    {
+        "CTHoaDon",
+        "HoaDon",
+        "TaiKhoan",
+        "XeMay",
+        "KhachHang",
+        "NhanVien"
+    };
+
     public static string XmlDir => EnsureDirectory(Path.Combine(BaseDataDir, "Xml"));
     public static string XsdDir => EnsureDirectory(Path.Combine(BaseDataDir, "Xsd"));
     public static string XsltDir => EnsureDirectory(Path.Combine(BaseDataDir, "Xslt"));
     public static string ConfigDir => EnsureDirectory(Path.Combine(BaseDataDir, "Config"));
+    public static string TestSampleDir => EnsureDirectory(Path.Combine(BaseDataDir, "TestSample"));
     public static string OutputDir => EnsureDirectory(Path.Combine(AppContext.BaseDirectory, "Output"));
 
     public static string GetXmlPath(string tableName) => Path.Combine(XmlDir, $"{tableName}.xml");

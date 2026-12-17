@@ -33,22 +33,31 @@ public class UcQuanLyKhachHang : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 195));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlForm = UiHelper.CreateCard(new Padding(14));
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 122, ColumnCount = 4, RowCount = 3 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
-        AddField(grid, 0, 0, "Mã KH (*):", _txtMaKH);
+        _txtMaKH.ReadOnly = true;
+        _txtMaKH.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaKH.TabStop = false;
+
+        _txtHoTen.MaxLength = 100;
+        _txtCCCD.MaxLength = 12;
+        _txtSDT.MaxLength = 11;
+        _txtDiaChi.MaxLength = 200;
+
+        AddField(grid, 0, 0, "Mã KH (tự động):", _txtMaKH);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "CCCD (*):", _txtCCCD);
         AddField(grid, 1, 2, "Số ĐT (*):", _txtSDT);
@@ -77,9 +86,10 @@ public class UcQuanLyKhachHang : UserControl
         var pnlSearch = UiHelper.CreateCard(new Padding(12, 8, 12, 8));
         pnlSearch.Dock = DockStyle.Fill;
         pnlSearch.Margin = new Padding(0, 0, 0, 10);
-        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        flowSearch.Controls.Add(new Label { Text = "Tìm khách hàng (Mã / Họ tên / CCCD / SĐT):", AutoSize = true, Padding = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
+        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        flowSearch.Controls.Add(new Label { Text = "Tìm khách hàng (Mã / Họ tên / CCCD / SĐT):", AutoSize = true, Margin = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
         _txtSearch.Width = 280;
+        _txtSearch.Margin = new Padding(0, 3, 0, 0);
         _txtSearch.TextChanged += (_, _) => ApplyFilter();
         flowSearch.Controls.Add(_txtSearch);
         pnlSearch.Controls.Add(flowSearch);
@@ -124,7 +134,9 @@ public class UcQuanLyKhachHang : UserControl
             x.MaKH.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.HoTen.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.CCCD.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase)).ToList();
+            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.MaKH, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     private void BindRow(int rowIndex)
@@ -143,7 +155,7 @@ public class UcQuanLyKhachHang : UserControl
 
     private void ResetForm()
     {
-        _txtMaKH.ReadOnly = false;
+        _txtMaKH.ReadOnly = true;
         _txtMaKH.Text = _xmlService.GenerateNextId("KhachHang", "MaKH", "KH");
         _txtHoTen.Text = string.Empty;
         _txtCCCD.Text = string.Empty;
@@ -164,9 +176,15 @@ public class UcQuanLyKhachHang : UserControl
             MessageBox.Show("Vui lòng nhập họ tên khách hàng.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtCCCD.Text.Trim(), @"^[0-9]{9,12}$"))
+        string cccd = _txtCCCD.Text.Trim();
+        if (!Regex.IsMatch(cccd, @"^[0-9]{9,12}$"))
         {
             MessageBox.Show("Số CCCD/CMND phải gồm từ 9 đến 12 chữ số.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.CCCD.Equals(cccd, StringComparison.OrdinalIgnoreCase) && !x.MaKH.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Số CCCD '{cccd}' đã tồn tại ở khách hàng khác!", "Trùng CCCD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (!Regex.IsMatch(_txtSDT.Text.Trim(), @"^0[0-9]{9,10}$"))
@@ -178,7 +196,7 @@ public class UcQuanLyKhachHang : UserControl
         bool exists = _xmlService.ExistsByKey("KhachHang", "MaKH", ma);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã khách hàng '{ma}' đã tồn tại!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã khách hàng '{ma}' đang tồn tại!\nHãy nhấn 'Làm mới' để sinh mã mới trước khi thêm, hoặc nhấn 'Cập nhật' để sửa.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)

@@ -46,8 +46,8 @@ public class UcQuanLyXeMay : UserControl
             RowCount = 3,
             ColumnCount = 1
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 232));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 252));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // 1. Form nhập liệu
@@ -58,28 +58,38 @@ public class UcQuanLyXeMay : UserControl
         var gridForm = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 152,
+            Height = 160,
             ColumnCount = 6,
             RowCount = 4
         };
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
+        gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122));
         gridForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
         for (int r = 0; r < 4; r++)
-            gridForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+            gridForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboHangSX.Items.AddRange(new object[] { "Honda", "Yamaha", "Suzuki", "Piaggio", "VinFast", "SYM", "Kawasaki" });
         _cboLoaiXe.Items.AddRange(new object[] { "Xe tay ga", "Xe số", "Xe côn tay", "Xe điện", "Xe phân khối lớn" });
+        _cboLoaiXe.SelectedIndexChanged += (_, _) => SyncEngineFieldByBikeType();
+        _cboLoaiXe.TextChanged += (_, _) => SyncEngineFieldByBikeType();
+
+        _txtTenXe.MaxLength = 150;
+        _txtMauSac.MaxLength = 50;
+        _txtMoTa.MaxLength = 300;
 
         _numCC.Minimum = 0; _numCC.Maximum = 2500; _numCC.Value = 125;
-        _numNamSX.Minimum = 2000; _numNamSX.Maximum = 2035; _numNamSX.Value = DateTime.Now.Year;
+        _numNamSX.Minimum = 2000; _numNamSX.Maximum = DateTime.Now.Year; _numNamSX.Value = DateTime.Now.Year;
         _numTon.Minimum = 0; _numTon.Maximum = 10000; _numTon.Value = 5;
         _numGia.Minimum = 1000000; _numGia.Maximum = 2000000000; _numGia.Increment = 500000; _numGia.ThousandsSeparator = true; _numGia.Value = 35000000;
 
-        AddField(gridForm, 0, 0, "Mã xe (*):", _txtMaXe);
+        _txtMaXe.ReadOnly = true;
+        _txtMaXe.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaXe.TabStop = false;
+
+        AddField(gridForm, 0, 0, "Mã xe (tự động):", _txtMaXe);
         AddField(gridForm, 0, 2, "Tên xe (*):", _txtTenXe);
         AddField(gridForm, 0, 4, "Hãng SX (*):", _cboHangSX);
 
@@ -102,14 +112,15 @@ public class UcQuanLyXeMay : UserControl
         var flowActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 44,
+            Height = 46,
+            WrapContents = false,
             Padding = new Padding(0, 6, 0, 0)
         };
-        var btnAdd = UiHelper.CreateButton("Thêm xe", UiHelper.Success, 110, 34);
-        var btnUpdate = UiHelper.CreateButton("Cập nhật", UiHelper.Primary, 110, 34);
-        var btnDelete = UiHelper.CreateButton("Xóa xe", UiHelper.Danger, 100, 34);
-        var btnReset = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 100, 34);
-        var btnXslt = UiHelper.CreateButton("Xuất Web (XSLT)", Color.FromArgb(14, 116, 144), 145, 34);
+        var btnAdd = UiHelper.CreateButton("Thêm xe", UiHelper.Success, 105, 34);
+        var btnUpdate = UiHelper.CreateButton("Cập nhật", UiHelper.Primary, 105, 34);
+        var btnDelete = UiHelper.CreateButton("Xóa xe", UiHelper.Danger, 95, 34);
+        var btnReset = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 95, 34);
+        var btnXslt = UiHelper.CreateButton("Xuất Web (XSLT)", Color.FromArgb(14, 116, 144), 140, 34);
 
         btnAdd.Click += (_, _) => HandleSave(isUpdate: false);
         btnUpdate.Click += (_, _) => HandleSave(isUpdate: true);
@@ -149,19 +160,21 @@ public class UcQuanLyXeMay : UserControl
         pnlFilter.Margin = new Padding(0, 0, 0, 10);
 
         var flowFilter = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        flowFilter.Controls.Add(new Label { Text = "Tìm kiếm (Mã / Tên xe):", AutoSize = true, Padding = new Padding(0, 7, 6, 0), Font = UiHelper.FontBold });
-        _txtSearch.Width = 250;
+        flowFilter.Controls.Add(new Label { Text = "Tìm kiếm (Mã / Tên xe):", AutoSize = true, Margin = new Padding(0, 8, 6, 0), Font = UiHelper.FontBold });
+        _txtSearch.Width = 230;
+        _txtSearch.Margin = new Padding(0, 4, 8, 0);
         _txtSearch.TextChanged += (_, _) => ApplyFilter();
         flowFilter.Controls.Add(_txtSearch);
 
-        flowFilter.Controls.Add(new Label { Text = "   Hãng:", AutoSize = true, Padding = new Padding(6, 7, 6, 0), Font = UiHelper.FontBold });
+        flowFilter.Controls.Add(new Label { Text = "Hãng:", AutoSize = true, Margin = new Padding(6, 8, 6, 0), Font = UiHelper.FontBold });
         _cboFilterHang.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboFilterHang.Width = 150;
+        _cboFilterHang.Width = 140;
+        _cboFilterHang.Margin = new Padding(0, 4, 8, 0);
         _cboFilterHang.SelectedIndexChanged += (_, _) => ApplyFilter();
         flowFilter.Controls.Add(_cboFilterHang);
 
-        var btnClearFilter = UiHelper.CreateButton("Hiện tất cả", UiHelper.Secondary, 105, 30);
-        btnClearFilter.Margin = new Padding(10, 0, 0, 0);
+        var btnClearFilter = UiHelper.CreateButton("Hiện tất cả", UiHelper.Secondary, 100, 30);
+        btnClearFilter.Margin = new Padding(4, 2, 10, 0);
         btnClearFilter.Click += (_, _) =>
         {
             _txtSearch.Text = string.Empty;
@@ -172,7 +185,7 @@ public class UcQuanLyXeMay : UserControl
         _lblCount.AutoSize = true;
         _lblCount.Font = UiHelper.FontBold;
         _lblCount.ForeColor = UiHelper.Primary;
-        _lblCount.Padding = new Padding(16, 7, 0, 0);
+        _lblCount.Margin = new Padding(6, 8, 0, 0);
         flowFilter.Controls.Add(_lblCount);
 
         pnlFilter.Controls.Add(flowFilter);
@@ -236,7 +249,7 @@ public class UcQuanLyXeMay : UserControl
              x.TenXe.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
              x.LoaiXe.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
              x.MauSac.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-        ).ToList();
+        ).OrderBy(x => x.MaXe, StringComparer.OrdinalIgnoreCase).ToList();
 
         _dgv.DataSource = filtered.Select(x => new
         {
@@ -277,7 +290,7 @@ public class UcQuanLyXeMay : UserControl
 
     private void ResetForm()
     {
-        _txtMaXe.ReadOnly = false;
+        _txtMaXe.ReadOnly = true;
         _txtMaXe.Text = _xmlService.GenerateNextId("XeMay", "MaXe", "XE");
         _txtTenXe.Text = string.Empty;
         _cboHangSX.SelectedIndex = 0;
@@ -308,11 +321,23 @@ public class UcQuanLyXeMay : UserControl
             MessageBox.Show("Vui lòng chọn hoặc nhập Hãng sản xuất.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
+        int currentYear = DateTime.Now.Year;
+        if ((int)_numNamSX.Value < 2000 || (int)_numNamSX.Value > currentYear)
+        {
+            MessageBox.Show($"Năm sản xuất phải từ 2000 đến năm hiện tại ({currentYear}).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        bool isElectric = string.Equals(_cboLoaiXe.Text.Trim(), "Xe điện", StringComparison.OrdinalIgnoreCase);
+        if (!isElectric && (int)_numCC.Value < 50)
+        {
+            MessageBox.Show("Xe máy sử dụng động cơ xăng phải có dung tích từ 50 cc trở lên (chỉ Xe điện mới để 0 cc).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         bool exists = _xmlService.ExistsByKey("XeMay", "MaXe", maXe);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã xe '{maXe}' đã tồn tại trong XeMay.xml!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã xe '{maXe}' đang tồn tại trong hệ thống!\nHãy nhấn 'Làm mới' để sinh mã tự động mới khi thêm, hoặc nhấn 'Cập nhật' để sửa xe đang chọn.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)
@@ -345,6 +370,21 @@ public class UcQuanLyXeMay : UserControl
         MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         LoadData();
         ResetForm();
+    }
+
+    private void SyncEngineFieldByBikeType()
+    {
+        bool isElectric = string.Equals(_cboLoaiXe.Text.Trim(), "Xe điện", StringComparison.OrdinalIgnoreCase);
+        if (isElectric)
+        {
+            _numCC.Value = 0;
+            _numCC.Enabled = false;
+        }
+        else
+        {
+            _numCC.Enabled = true;
+            if (_numCC.Value == 0) _numCC.Value = 125;
+        }
     }
 
     private void HandleDelete()

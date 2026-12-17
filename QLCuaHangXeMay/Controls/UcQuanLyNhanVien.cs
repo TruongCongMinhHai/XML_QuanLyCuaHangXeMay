@@ -34,8 +34,8 @@ public class UcQuanLyNhanVien : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 195));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // Form
@@ -43,16 +43,25 @@ public class UcQuanLyNhanVien : UserControl
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 10);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 122, ColumnCount = 4, RowCount = 3 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboChucVu.Items.AddRange(new object[] { "Quản lý cửa hàng", "Nhân viên bán hàng", "Kỹ thuật viên", "Kế toán" });
 
-        AddField(grid, 0, 0, "Mã NV (*):", _txtMaNV);
+        _txtMaNV.ReadOnly = true;
+        _txtMaNV.BackColor = Color.FromArgb(241, 245, 249);
+        _txtMaNV.TabStop = false;
+
+        _txtHoTen.MaxLength = 100;
+        _txtDiaChi.MaxLength = 200;
+        _txtSDT.MaxLength = 11;
+        _txtEmail.MaxLength = 100;
+
+        AddField(grid, 0, 0, "Mã NV (tự động):", _txtMaNV);
         AddField(grid, 0, 2, "Họ tên (*):", _txtHoTen);
         AddField(grid, 1, 0, "Chức vụ:", _cboChucVu);
         AddField(grid, 1, 2, "Số ĐT (*):", _txtSDT);
@@ -79,9 +88,10 @@ public class UcQuanLyNhanVien : UserControl
         var pnlSearch = UiHelper.CreateCard(new Padding(12, 8, 12, 8));
         pnlSearch.Dock = DockStyle.Fill;
         pnlSearch.Margin = new Padding(0, 0, 0, 10);
-        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        flowSearch.Controls.Add(new Label { Text = "Tìm nhân viên (Mã / Tên / SĐT):", AutoSize = true, Padding = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
+        var flowSearch = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        flowSearch.Controls.Add(new Label { Text = "Tìm nhân viên (Mã / Tên / SĐT):", AutoSize = true, Margin = new Padding(0, 7, 8, 0), Font = UiHelper.FontBold });
         _txtSearch.Width = 280;
+        _txtSearch.Margin = new Padding(0, 3, 0, 0);
         _txtSearch.TextChanged += (_, _) => ApplyFilter();
         flowSearch.Controls.Add(_txtSearch);
         pnlSearch.Controls.Add(flowSearch);
@@ -126,7 +136,9 @@ public class UcQuanLyNhanVien : UserControl
             string.IsNullOrEmpty(kw) ||
             x.MaNV.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
             x.HoTen.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase)).ToList();
+            x.SDT.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.MaNV, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         _dgv.DataSource = filtered;
     }
@@ -148,7 +160,7 @@ public class UcQuanLyNhanVien : UserControl
 
     private void ResetForm()
     {
-        _txtMaNV.ReadOnly = false;
+        _txtMaNV.ReadOnly = true;
         _txtMaNV.Text = _xmlService.GenerateNextId("NhanVien", "MaNV", "NV");
         _txtHoTen.Text = string.Empty;
         _cboChucVu.SelectedIndex = 1;
@@ -175,16 +187,22 @@ public class UcQuanLyNhanVien : UserControl
             MessageBox.Show("Số điện thoại không hợp lệ (bắt đầu bằng 0, gồm 10-11 chữ số).", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (!Regex.IsMatch(_txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        string email = _txtEmail.Text.Trim();
+        if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
             MessageBox.Show("Địa chỉ Email không hợp lệ.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_all.Any(x => x.Email.Equals(email, StringComparison.OrdinalIgnoreCase) && !x.MaNV.Equals(ma, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show($"Email '{email}' đã được sử dụng cho nhân viên khác!", "Trùng Email", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         bool exists = _xmlService.ExistsByKey("NhanVien", "MaNV", ma);
         if (!isUpdate && exists)
         {
-            MessageBox.Show($"Mã nhân viên '{ma}' đã tồn tại!", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"Mã nhân viên '{ma}' đang tồn tại!\nHãy nhấn 'Làm mới' để sinh mã mới trước khi thêm, hoặc nhấn 'Cập nhật' để sửa.", "Trùng mã", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (isUpdate && !exists)

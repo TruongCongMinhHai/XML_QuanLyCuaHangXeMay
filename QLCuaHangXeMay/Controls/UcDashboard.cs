@@ -33,8 +33,8 @@ public class UcDashboard : UserControl
             RowCount = 3,
             ColumnCount = 1
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 122));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // Hàng 1: 4 thẻ KPI
@@ -54,37 +54,47 @@ public class UcDashboard : UserControl
         kpiRow.Controls.Add(BuildKpiCard("TỔNG DOANH THU", _lblTongDoanhThu, Color.FromArgb(147, 51, 234)), 3, 0);
         layout.Controls.Add(kpiRow, 0, 0);
 
-        // Hàng 2: Thanh trạng thái XSD + nút thao tác nhanh
-        var pnlQuick = UiHelper.CreateCard(new Padding(14, 12, 14, 12));
+        // Hàng 2: Thanh trạng thái XSD + nút thao tác nhanh (TableLayoutPanel không đè chữ)
+        var pnlQuick = UiHelper.CreateCard(new Padding(14, 10, 14, 10));
         pnlQuick.Dock = DockStyle.Fill;
         pnlQuick.Margin = new Padding(0, 0, 0, 12);
 
+        var quickGrid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
         _lblXsdStatus.Font = UiHelper.FontBold;
-        _lblXsdStatus.AutoSize = true;
-        _lblXsdStatus.Location = new Point(14, 22);
-        pnlQuick.Controls.Add(_lblXsdStatus);
+        _lblXsdStatus.Dock = DockStyle.Fill;
+        _lblXsdStatus.TextAlign = ContentAlignment.MiddleLeft;
+        _lblXsdStatus.AutoEllipsis = true;
+        quickGrid.Controls.Add(_lblXsdStatus, 0, 0);
 
         var flowBtn = new FlowLayoutPanel
         {
-            Dock = DockStyle.Right,
-            Width = 540,
-            FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(0, 6, 0, 0)
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            Dock = DockStyle.Fill,
+            Padding = new Padding(8, 5, 0, 0)
         };
-        var btnRefresh = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 100, 34);
-        btnRefresh.Click += (_, _) => LoadSummary();
-        var btnTools = UiHelper.CreateButton("XSLT / XSD / DB", UiHelper.Primary, 145, 34);
-        btnTools.Click += (_, _) => _navigate("xmltools");
-        var btnNewInvoice = UiHelper.CreateButton("Lập hóa đơn", UiHelper.Success, 125, 34);
-        btnNewInvoice.Click += (_, _) => _navigate("hoadon");
-        var btnManageBikes = UiHelper.CreateButton("Quản lý Xe", Color.FromArgb(14, 116, 144), 120, 34);
+        var btnManageBikes = UiHelper.CreateButton("Quản lý Xe", Color.FromArgb(14, 116, 144), 105, 34);
         btnManageBikes.Click += (_, _) => _navigate("xemay");
+        var btnNewInvoice = UiHelper.CreateButton("Lập hóa đơn", UiHelper.Success, 110, 34);
+        btnNewInvoice.Click += (_, _) => _navigate("hoadon");
+        var btnTools = UiHelper.CreateButton("XSLT / XSD / DB", UiHelper.Primary, 130, 34);
+        btnTools.Click += (_, _) => _navigate("xmltools");
+        var btnRefresh = UiHelper.CreateButton("Làm mới", UiHelper.Secondary, 90, 34);
+        btnRefresh.Margin = Padding.Empty;
+        btnRefresh.Click += (_, _) => LoadSummary();
 
-        flowBtn.Controls.Add(btnRefresh);
-        flowBtn.Controls.Add(btnTools);
-        flowBtn.Controls.Add(btnNewInvoice);
-        flowBtn.Controls.Add(btnManageBikes);
-        pnlQuick.Controls.Add(flowBtn);
+        flowBtn.Controls.AddRange(new Control[] { btnManageBikes, btnNewInvoice, btnTools, btnRefresh });
+        quickGrid.Controls.Add(flowBtn, 1, 0);
+        pnlQuick.Controls.Add(quickGrid);
         layout.Controls.Add(pnlQuick, 0, 1);
 
         // Hàng 3: Danh sách hóa đơn gần đây
@@ -110,7 +120,7 @@ public class UcDashboard : UserControl
 
     private static Panel BuildKpiCard(string title, Label valueLabel, Color accentColor)
     {
-        var card = UiHelper.CreateCard(new Padding(14, 12, 14, 12));
+        var card = UiHelper.CreateCard(new Padding(0));
         card.Dock = DockStyle.Fill;
         card.Margin = new Padding(0, 0, 10, 0);
 
@@ -120,22 +130,36 @@ public class UcDashboard : UserControl
             Width = 5,
             BackColor = accentColor
         };
-        card.Controls.Add(bar);
 
-        card.Controls.Add(new Label
+        var inner = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            Padding = new Padding(14, 12, 12, 10)
+        };
+        inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+        inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        inner.Controls.Add(new Label
         {
             Text = title,
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
             ForeColor = UiHelper.TextMuted,
-            Location = new Point(18, 16),
-            AutoSize = true
-        });
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.BottomLeft,
+            AutoEllipsis = true
+        }, 0, 0);
 
-        valueLabel.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
+        valueLabel.Font = new Font("Segoe UI", 14.5f, FontStyle.Bold);
         valueLabel.ForeColor = UiHelper.TextDark;
-        valueLabel.Location = new Point(18, 44);
-        valueLabel.AutoSize = true;
-        card.Controls.Add(valueLabel);
+        valueLabel.Dock = DockStyle.Fill;
+        valueLabel.TextAlign = ContentAlignment.MiddleLeft;
+        valueLabel.AutoEllipsis = true;
+        inner.Controls.Add(valueLabel, 0, 1);
+
+        card.Controls.Add(inner);
+        card.Controls.Add(bar);
 
         return card;
     }

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using QLCuaHangXeMay.Models;
 using QLCuaHangXeMay.Services;
 
@@ -31,19 +32,19 @@ public class UcQuanLyTaiKhoan : UserControl
         Font = UiHelper.FontRegular;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 200));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var pnlForm = UiHelper.CreateCard(new Padding(14));
         pnlForm.Dock = DockStyle.Fill;
         pnlForm.Margin = new Padding(0, 0, 0, 12);
 
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 114, ColumnCount = 4, RowCount = 3 };
+        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 122, ColumnCount = 4, RowCount = 3 };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        for (int i = 0; i < 3; i++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
 
         _cboQuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboQuyen.Items.AddRange(new object[] { "Admin", "NhanVien" });
@@ -52,6 +53,9 @@ public class UcQuanLyTaiKhoan : UserControl
 
         _cboTrangThai.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboTrangThai.Items.AddRange(new object[] { "Hoạt động", "Khóa" });
+
+        _txtUsername.MaxLength = 50;
+        _txtPassword.MaxLength = 100;
 
         AddField(grid, 0, 0, "Tên đăng nhập:", _txtUsername);
         AddField(grid, 0, 2, "Mật khẩu:", _txtPassword);
@@ -150,15 +154,26 @@ public class UcQuanLyTaiKhoan : UserControl
     {
         string user = _txtUsername.Text.Trim();
         string pass = _txtPassword.Text.Trim();
-        if (user.Length < 3)
+        if (!Regex.IsMatch(user, @"^[A-Za-z0-9_.-]{3,50}$"))
         {
-            MessageBox.Show("Tên đăng nhập phải có ít nhất 3 ký tự.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Tên đăng nhập dài 3–50 ký tự, chỉ gồm chữ không dấu, số và ký tự (_ . -), không có khoảng trắng.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (pass.Length < 4)
         {
             MessageBox.Show("Mật khẩu phải có ít nhất 4 ký tự.", "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
+        }
+        string quyen = _cboQuyen.SelectedItem?.ToString() ?? "NhanVien";
+        string trangThai = _cboTrangThai.SelectedItem?.ToString() ?? "Hoạt động";
+        if (isUpdate && string.Equals(user, AppSession.CurrentAccount?.TenDangNhap, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.Equals(quyen, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(trangThai, "Hoạt động", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Không thể tự khóa hoặc tự hạ quyền tài khoản Admin đang đăng nhập!", "Bảo vệ tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
         }
         string maNV = _cboNhanVien.SelectedValue?.ToString() ?? string.Empty;
         if (string.IsNullOrEmpty(maNV))
