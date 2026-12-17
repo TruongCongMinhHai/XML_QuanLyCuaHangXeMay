@@ -12,6 +12,7 @@ public class FrmMain : Form
     private readonly Label _lblPageTitle = new();
     private readonly Label _lblUser = new();
     private readonly Dictionary<string, Button> _navButtons = new();
+    private string _currentModule = string.Empty;
 
     public bool IsLogoutRequested { get; private set; }
 
@@ -85,13 +86,13 @@ public class FrmMain : Form
         var pnlBottom = new Panel
         {
             Dock = DockStyle.Bottom,
-            Height = 64,
+            Height = 110,
             Padding = new Padding(12),
             BackColor = Color.FromArgb(15, 23, 42)
         };
         var btnLogout = UiHelper.CreateButton("Đăng xuất", UiHelper.Danger, 180, 38);
         btnLogout.AutoSize = false;
-        btnLogout.Dock = DockStyle.Fill;
+        btnLogout.Dock = DockStyle.Bottom;
         btnLogout.Margin = Padding.Empty;
         btnLogout.Click += (_, _) =>
         {
@@ -103,6 +104,13 @@ public class FrmMain : Form
             }
         };
         pnlBottom.Controls.Add(btnLogout);
+
+        var btnChangePassword = UiHelper.CreateButton("Đổi mật khẩu", UiHelper.SidebarHover, 180, 38);
+        btnChangePassword.AutoSize = false;
+        btnChangePassword.Dock = DockStyle.Top;
+        btnChangePassword.Margin = Padding.Empty;
+        btnChangePassword.Click += (_, _) => ShowChangePassword();
+        pnlBottom.Controls.Add(btnChangePassword);
 
         _pnlSidebar.Controls.Add(pnlMenu);
         _pnlSidebar.Controls.Add(pnlBrand);
@@ -180,8 +188,17 @@ public class FrmMain : Form
         container.Controls.Add(btn);
     }
 
+    private void ShowChangePassword()
+    {
+        using var dialog = new FrmDoiMatKhau();
+        // Màn hình Tài khoản đang giữ danh sách cũ trong bộ nhớ nên cần nạp lại
+        if (dialog.ShowDialog(this) == DialogResult.OK && _currentModule == "taikhoan")
+            NavigateTo(_currentModule);
+    }
+
     public void NavigateTo(string moduleKey)
     {
+        _currentModule = moduleKey;
         foreach (var kv in _navButtons)
         {
             bool active = kv.Key == moduleKey;

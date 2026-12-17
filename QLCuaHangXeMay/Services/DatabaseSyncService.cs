@@ -109,6 +109,31 @@ public class DatabaseSyncService
     }
 
     /// <summary>
+    /// Cập nhật riêng mật khẩu của 1 tài khoản trên SQL Server (không đồng bộ lại cả 6 bảng).
+    /// </summary>
+    public (bool Success, string Message) UpdatePassword(DbConfig cfg, string username, string newPassword)
+    {
+        try
+        {
+            // Giới hạn 3 giây để giao diện không treo lâu khi máy không chạy SQL Server
+            var builder = new SqlConnectionStringBuilder(cfg.BuildConnectionString()) { ConnectTimeout = 3 };
+            using var conn = new SqlConnection(builder.ConnectionString);
+            conn.Open();
+            using var cmd = new SqlCommand(
+                "UPDATE dbo.TaiKhoan SET MatKhau = @MatKhau WHERE TenDangNhap = @TenDangNhap", conn);
+            cmd.Parameters.AddWithValue("@MatKhau", newPassword);
+            cmd.Parameters.AddWithValue("@TenDangNhap", username);
+            return cmd.ExecuteNonQuery() > 0
+                ? (true, string.Empty)
+                : (false, "tài khoản này chưa có trên SQL Server, hãy đồng bộ XML → SQL.");
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message);
+        }
+    }
+
+    /// <summary>
     /// Xuất dữ liệu từ 1 bảng SQL Server ra file XML UTF-8 chuẩn tương thích XSD (Database -> XML).
     /// </summary>
     public int ExportTableFromSqlToXml(DbConfig cfg, string tableName)
