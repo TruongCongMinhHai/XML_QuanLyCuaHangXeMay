@@ -1061,3 +1061,35 @@ code {
     align-items: center;
     justify-content: space-between;
 }
+
+/* Đồng bộ ô nhập Login, nút con mắt và ẩn khung validation rỗng */
+.login-card .form-control,
+.login-card .input-group .form-control {
+    font-size: .95rem;
+    padding: .62rem .9rem;
+    line-height: 1.5;
+}
+
+.login-card .btn-toggle-pwd {
+    border-color: #cbd5e1;
+    color: #64748b;
+    padding: .62rem .85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card .btn-toggle-pwd:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.validation-summary-valid {
+    display: none !important;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.15rem;
+}
