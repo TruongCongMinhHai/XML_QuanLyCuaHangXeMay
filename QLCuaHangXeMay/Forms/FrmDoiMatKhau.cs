@@ -42,41 +42,53 @@ public partial class FrmDoiMatKhau : Form
                 Warn("Không tìm thấy tài khoản đang đăng nhập trong TaiKhoan.xml.", _txtOld);
                 return;
             }
-
-            if (string.IsNullOrEmpty(oldPass)) { Warn("Vui lòng nhập mật khẩu cũ.", _txtOld); return; }
-            if (account.MatKhau != oldPass) { Warn("Mật khẩu cũ không đúng.", _txtOld); return; }
-            if (string.IsNullOrWhiteSpace(newPass) || newPass.Length < 4)
+            if (oldPass != account.MatKhau)
             {
-                Warn("Mật khẩu mới phải có ít nhất 4 ký tự.", _txtNew);
+                Warn("Mật khẩu cũ không đúng.", _txtOld);
                 return;
             }
-            if (newPass == oldPass) { Warn("Mật khẩu mới phải khác mật khẩu cũ.", _txtNew); return; }
-            if (newPass != _txtConfirm.Text) { Warn("Xác nhận mật khẩu mới không khớp.", _txtConfirm); return; }
+            if (newPass.Length < 4 || newPass != newPass.Trim())
+            {
+                Warn("Mật khẩu mới phải từ 4 ký tự và không có khoảng trắng ở đầu hoặc cuối.", _txtNew);
+                return;
+            }
+            if (newPass == oldPass)
+            {
+                Warn("Mật khẩu mới phải khác mật khẩu cũ.", _txtNew);
+                return;
+            }
+            if (newPass != _txtConfirm.Text)
+            {
+                Warn("Xác nhận mật khẩu không khớp.", _txtConfirm);
+                return;
+            }
 
             account.MatKhau = newPass;
-            _xmlService.SaveTaiKhoan(account, isNew: false);
-
-            if (AppSession.CurrentAccount != null)
-                AppSession.CurrentAccount.MatKhau = newPass;
-
-            var sync = _syncService.TryUpsertTaiKhoan(account);
-            string msg = sync.Ok
-                ? "Đổi mật khẩu thành công (đã lưu TaiKhoan.xml và đồng bộ SQL Server)."
-                : $"Đổi mật khẩu thành công trong TaiKhoan.xml.\n(SQL Server chưa đồng bộ: {sync.Message})";
-
-            MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            DialogResult = DialogResult.OK;
-            Close();
+            _xmlService.SaveTaiKhoan(account, isUpdate: true);
+            AppSession.SignIn(account, AppSession.CurrentEmployee);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Lỗi khi đổi mật khẩu:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Không lưu được mật khẩu:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
         }
+
+        Cursor = Cursors.WaitCursor;
+        var (synced, detail) = _syncService.UpdatePassword(_syncService.LoadConfig(), username, newPass);
+        Cursor = Cursors.Default;
+
+        string message = "Đã đổi mật khẩu trong TaiKhoan.xml.\n" +
+                         (synced ? "Đã cập nhật SQL Server." : $"Chưa cập nhật được SQL Server: {detail}");
+        MessageBox.Show(message, "Đổi mật khẩu", MessageBoxButtons.OK,
+            synced ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        DialogResult = DialogResult.OK;
+        Close();
     }
 
-    private static void Warn(string message, Control focusTarget)
+    private static void Warn(string message, TextBox focus)
     {
-        MessageBox.Show(message, "Kiểm tra mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        focusTarget.Focus();
+        MessageBox.Show(message, "Kiểm tra hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        focus.Focus();
+        focus.SelectAll();
     }
 }

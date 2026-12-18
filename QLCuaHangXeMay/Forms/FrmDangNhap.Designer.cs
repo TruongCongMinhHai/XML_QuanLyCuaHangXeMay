@@ -2,7 +2,7 @@
 {
     partial class FrmDangNhap
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null!;
 
         protected override void Dispose(bool disposing)
         {
@@ -15,225 +15,294 @@
 
         private void InitializeComponent()
         {
-            this._root = new System.Windows.Forms.TableLayoutPanel();
-            this._pnlHero = new System.Windows.Forms.Panel();
-            this._pnlRight = new System.Windows.Forms.Panel();
-            this._formStack = new System.Windows.Forms.TableLayoutPanel();
-            this._lblHeading = new System.Windows.Forms.Label();
-            this._lblSubheading = new System.Windows.Forms.Label();
-            this._lblUser = new System.Windows.Forms.Label();
-            this._pnlUserWrap = new System.Windows.Forms.Panel();
-            this._txtUsername = new System.Windows.Forms.TextBox();
-            this._lblPass = new System.Windows.Forms.Label();
-            this._pnlPassWrap = new System.Windows.Forms.Panel();
-            this._txtPassword = new System.Windows.Forms.TextBox();
-            this._chkShowPassword = new System.Windows.Forms.CheckBox();
-            this._lblError = new System.Windows.Forms.Label();
-            this._btnGrid = new System.Windows.Forms.TableLayoutPanel();
-            this._btnLogin = new System.Windows.Forms.Button();
-            this._btnExit = new System.Windows.Forms.Button();
-            this._root.SuspendLayout();
-            this._pnlRight.SuspendLayout();
-            this._formStack.SuspendLayout();
-            this._pnlUserWrap.SuspendLayout();
-            this._pnlPassWrap.SuspendLayout();
-            this._btnGrid.SuspendLayout();
-            this.SuspendLayout();
-
+            _root = new TableLayoutPanel();
+            _pnlHero = new Panel();
+            _pnlRight = new Panel();
+            _formStack = new TableLayoutPanel();
+            _lblHeading = new Label();
+            _lblSubheading = new Label();
+            _lblUser = new Label();
+            _pnlUserWrap = new Panel();
+            _txtUsername = new TextBox();
+            _lblPass = new Label();
+            _pnlPassWrap = new Panel();
+            _txtPassword = new TextBox();
+            _chkShowPassword = new CheckBox();
+            _lblError = new Label();
+            _btnGrid = new TableLayoutPanel();
+            _btnLogin = new Button();
+            _btnExit = new Button();
+            _root.SuspendLayout();
+            _pnlRight.SuspendLayout();
+            _formStack.SuspendLayout();
+            _pnlUserWrap.SuspendLayout();
+            _pnlPassWrap.SuspendLayout();
+            _btnGrid.SuspendLayout();
+            SuspendLayout();
+            // 
             // _root
-            this._root.ColumnCount = 2;
-            this._root.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
-            this._root.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 55F));
-            this._root.Controls.Add(this._pnlHero, 0, 0);
-            this._root.Controls.Add(this._pnlRight, 1, 0);
-            this._root.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._root.Margin = new System.Windows.Forms.Padding(0);
-            this._root.Name = "_root";
-            this._root.RowCount = 1;
-            this._root.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-
+            // 
+            _root.ColumnCount = 2;
+            _root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            _root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            _root.Controls.Add(_pnlHero, 0, 0);
+            _root.Controls.Add(_pnlRight, 1, 0);
+            _root.Dock = DockStyle.Fill;
+            _root.Location = new Point(0, 0);
+            _root.Margin = new Padding(0);
+            _root.Name = "_root";
+            _root.RowCount = 1;
+            _root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _root.Size = new Size(1040, 650);
+            _root.TabIndex = 0;
+            // 
             // _pnlHero
-            this._pnlHero.BackColor = System.Drawing.Color.FromArgb(30, 58, 138);
-            this._pnlHero.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pnlHero.Margin = new System.Windows.Forms.Padding(0);
-            this._pnlHero.Name = "_pnlHero";
-
+            // 
+            _pnlHero.BackColor = Color.FromArgb(30, 58, 138);
+            _pnlHero.Dock = DockStyle.Fill;
+            _pnlHero.Location = new Point(0, 0);
+            _pnlHero.Margin = new Padding(0);
+            _pnlHero.Name = "_pnlHero";
+            _pnlHero.Size = new Size(468, 650);
+            _pnlHero.TabIndex = 0;
+            // 
             // _pnlRight
-            this._pnlRight.AutoScroll = true;
-            this._pnlRight.BackColor = System.Drawing.Color.White;
-            this._pnlRight.Controls.Add(this._formStack);
-            this._pnlRight.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pnlRight.Margin = new System.Windows.Forms.Padding(0);
-            this._pnlRight.Name = "_pnlRight";
-            this._pnlRight.Padding = new System.Windows.Forms.Padding(44, 34, 44, 26);
-
+            // 
+            _pnlRight.AutoScroll = true;
+            _pnlRight.BackColor = Color.White;
+            _pnlRight.Controls.Add(_formStack);
+            _pnlRight.Dock = DockStyle.Fill;
+            _pnlRight.Location = new Point(468, 0);
+            _pnlRight.Margin = new Padding(0);
+            _pnlRight.Name = "_pnlRight";
+            _pnlRight.Padding = new Padding(44, 34, 44, 26);
+            _pnlRight.Size = new Size(572, 650);
+            _pnlRight.TabIndex = 1;
+            // 
             // _formStack
-            this._formStack.ColumnCount = 1;
-            this._formStack.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._formStack.Controls.Add(this._lblHeading, 0, 1);
-            this._formStack.Controls.Add(this._lblSubheading, 0, 2);
-            this._formStack.Controls.Add(this._lblUser, 0, 3);
-            this._formStack.Controls.Add(this._pnlUserWrap, 0, 4);
-            this._formStack.Controls.Add(this._lblPass, 0, 5);
-            this._formStack.Controls.Add(this._pnlPassWrap, 0, 6);
-            this._formStack.Controls.Add(this._chkShowPassword, 0, 7);
-            this._formStack.Controls.Add(this._lblError, 0, 8);
-            this._formStack.Controls.Add(this._btnGrid, 0, 9);
-            this._formStack.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._formStack.Name = "_formStack";
-            this._formStack.RowCount = 11;
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 45F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 48F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 28F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
-            this._formStack.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 55F));
-
+            // 
+            _formStack.ColumnCount = 1;
+            _formStack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _formStack.Controls.Add(_lblHeading, 0, 1);
+            _formStack.Controls.Add(_lblSubheading, 0, 2);
+            _formStack.Controls.Add(_lblUser, 0, 3);
+            _formStack.Controls.Add(_pnlUserWrap, 0, 4);
+            _formStack.Controls.Add(_lblPass, 0, 5);
+            _formStack.Controls.Add(_pnlPassWrap, 0, 6);
+            _formStack.Controls.Add(_chkShowPassword, 0, 7);
+            _formStack.Controls.Add(_lblError, 0, 8);
+            _formStack.Controls.Add(_btnGrid, 0, 9);
+            _formStack.Dock = DockStyle.Fill;
+            _formStack.Location = new Point(44, 34);
+            _formStack.Name = "_formStack";
+            _formStack.RowCount = 11;
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 45F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+            _formStack.RowStyles.Add(new RowStyle(SizeType.Percent, 55F));
+            _formStack.Size = new Size(484, 590);
+            _formStack.TabIndex = 0;
+            // 
             // _lblHeading
-            this._lblHeading.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblHeading.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this._lblHeading.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._lblHeading.Name = "_lblHeading";
-            this._lblHeading.Text = "Đăng nhập hệ thống";
-            this._lblHeading.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-
+            // 
+            _lblHeading.Dock = DockStyle.Fill;
+            _lblHeading.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            _lblHeading.ForeColor = Color.FromArgb(15, 23, 42);
+            _lblHeading.Location = new Point(3, 95);
+            _lblHeading.Name = "_lblHeading";
+            _lblHeading.Size = new Size(478, 48);
+            _lblHeading.TabIndex = 0;
+            _lblHeading.Text = "Đăng nhập hệ thống";
+            _lblHeading.TextAlign = ContentAlignment.BottomLeft;
+            // 
             // _lblSubheading
-            this._lblSubheading.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblSubheading.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this._lblSubheading.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this._lblSubheading.Name = "_lblSubheading";
-            this._lblSubheading.Text = "Vui lòng nhập tài khoản được cấp để truy cập phần mềm";
-            this._lblSubheading.TextAlign = System.Drawing.ContentAlignment.TopLeft;
-
+            // 
+            _lblSubheading.Dock = DockStyle.Fill;
+            _lblSubheading.Font = new Font("Segoe UI", 9.5F);
+            _lblSubheading.ForeColor = Color.FromArgb(100, 116, 139);
+            _lblSubheading.Location = new Point(3, 143);
+            _lblSubheading.Name = "_lblSubheading";
+            _lblSubheading.Size = new Size(478, 40);
+            _lblSubheading.TabIndex = 1;
+            _lblSubheading.Text = "Vui lòng nhập tài khoản được cấp để truy cập phần mềm";
+            // 
             // _lblUser
-            this._lblUser.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblUser.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._lblUser.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._lblUser.Name = "_lblUser";
-            this._lblUser.Text = "Tên đăng nhập";
-            this._lblUser.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-
+            // 
+            _lblUser.Dock = DockStyle.Fill;
+            _lblUser.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _lblUser.ForeColor = Color.FromArgb(15, 23, 42);
+            _lblUser.Location = new Point(3, 183);
+            _lblUser.Name = "_lblUser";
+            _lblUser.Size = new Size(478, 28);
+            _lblUser.TabIndex = 2;
+            _lblUser.Text = "Tên đăng nhập";
+            _lblUser.TextAlign = ContentAlignment.BottomLeft;
+            // 
             // _pnlUserWrap
-            this._pnlUserWrap.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            this._pnlUserWrap.Controls.Add(this._txtUsername);
-            this._pnlUserWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pnlUserWrap.Margin = new System.Windows.Forms.Padding(0, 4, 0, 4);
-            this._pnlUserWrap.Name = "_pnlUserWrap";
-            this._pnlUserWrap.Padding = new System.Windows.Forms.Padding(12, 8, 12, 6);
-
+            // 
+            _pnlUserWrap.BackColor = Color.FromArgb(248, 250, 252);
+            _pnlUserWrap.Controls.Add(_txtUsername);
+            _pnlUserWrap.Dock = DockStyle.Fill;
+            _pnlUserWrap.Location = new Point(0, 215);
+            _pnlUserWrap.Margin = new Padding(0, 4, 0, 4);
+            _pnlUserWrap.Name = "_pnlUserWrap";
+            _pnlUserWrap.Padding = new Padding(12, 8, 12, 6);
+            _pnlUserWrap.Size = new Size(484, 44);
+            _pnlUserWrap.TabIndex = 3;
+            // 
             // _txtUsername
-            this._txtUsername.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            this._txtUsername.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this._txtUsername.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._txtUsername.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this._txtUsername.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._txtUsername.Name = "_txtUsername";
-            this._txtUsername.PlaceholderText = "Nhập tên đăng nhập...";
-
+            // 
+            _txtUsername.BackColor = Color.FromArgb(248, 250, 252);
+            _txtUsername.BorderStyle = BorderStyle.None;
+            _txtUsername.Dock = DockStyle.Fill;
+            _txtUsername.Font = new Font("Segoe UI", 10.5F);
+            _txtUsername.ForeColor = Color.FromArgb(15, 23, 42);
+            _txtUsername.Location = new Point(12, 8);
+            _txtUsername.Name = "_txtUsername";
+            _txtUsername.PlaceholderText = "Nhập tên đăng nhập...";
+            _txtUsername.Size = new Size(460, 24);
+            _txtUsername.TabIndex = 0;
+            // 
             // _lblPass
-            this._lblPass.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblPass.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._lblPass.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._lblPass.Name = "_lblPass";
-            this._lblPass.Text = "Mật khẩu";
-            this._lblPass.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-
+            // 
+            _lblPass.Dock = DockStyle.Fill;
+            _lblPass.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _lblPass.ForeColor = Color.FromArgb(15, 23, 42);
+            _lblPass.Location = new Point(3, 263);
+            _lblPass.Name = "_lblPass";
+            _lblPass.Size = new Size(478, 32);
+            _lblPass.TabIndex = 4;
+            _lblPass.Text = "Mật khẩu";
+            _lblPass.TextAlign = ContentAlignment.BottomLeft;
+            // 
             // _pnlPassWrap
-            this._pnlPassWrap.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            this._pnlPassWrap.Controls.Add(this._txtPassword);
-            this._pnlPassWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pnlPassWrap.Margin = new System.Windows.Forms.Padding(0, 4, 0, 4);
-            this._pnlPassWrap.Name = "_pnlPassWrap";
-            this._pnlPassWrap.Padding = new System.Windows.Forms.Padding(12, 8, 12, 6);
-
+            // 
+            _pnlPassWrap.BackColor = Color.FromArgb(248, 250, 252);
+            _pnlPassWrap.Controls.Add(_txtPassword);
+            _pnlPassWrap.Dock = DockStyle.Fill;
+            _pnlPassWrap.Location = new Point(0, 299);
+            _pnlPassWrap.Margin = new Padding(0, 4, 0, 4);
+            _pnlPassWrap.Name = "_pnlPassWrap";
+            _pnlPassWrap.Padding = new Padding(12, 8, 12, 6);
+            _pnlPassWrap.Size = new Size(484, 44);
+            _pnlPassWrap.TabIndex = 5;
+            // 
             // _txtPassword
-            this._txtPassword.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            this._txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this._txtPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._txtPassword.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this._txtPassword.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._txtPassword.Name = "_txtPassword";
-            this._txtPassword.PlaceholderText = "Nhập mật khẩu...";
-            this._txtPassword.UseSystemPasswordChar = true;
-
+            // 
+            _txtPassword.BackColor = Color.FromArgb(248, 250, 252);
+            _txtPassword.BorderStyle = BorderStyle.None;
+            _txtPassword.Dock = DockStyle.Fill;
+            _txtPassword.Font = new Font("Segoe UI", 10.5F);
+            _txtPassword.ForeColor = Color.FromArgb(15, 23, 42);
+            _txtPassword.Location = new Point(12, 8);
+            _txtPassword.Name = "_txtPassword";
+            _txtPassword.PlaceholderText = "Nhập mật khẩu...";
+            _txtPassword.Size = new Size(460, 24);
+            _txtPassword.TabIndex = 0;
+            _txtPassword.UseSystemPasswordChar = true;
+            // 
             // _chkShowPassword
-            this._chkShowPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._chkShowPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this._chkShowPassword.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this._chkShowPassword.Name = "_chkShowPassword";
-            this._chkShowPassword.Text = "Hiện mật khẩu";
-
+            // 
+            _chkShowPassword.Dock = DockStyle.Fill;
+            _chkShowPassword.Font = new Font("Segoe UI", 9.5F);
+            _chkShowPassword.ForeColor = Color.FromArgb(100, 116, 139);
+            _chkShowPassword.Location = new Point(3, 350);
+            _chkShowPassword.Name = "_chkShowPassword";
+            _chkShowPassword.Size = new Size(478, 28);
+            _chkShowPassword.TabIndex = 6;
+            _chkShowPassword.Text = "Hiện mật khẩu";
+            // 
             // _lblError
-            this._lblError.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblError.Font = new System.Drawing.Font("Segoe UI", 8.8F, System.Drawing.FontStyle.Bold);
-            this._lblError.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);
-            this._lblError.Name = "_lblError";
-            this._lblError.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
+            // 
+            _lblError.Dock = DockStyle.Fill;
+            _lblError.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+            _lblError.ForeColor = Color.FromArgb(220, 38, 38);
+            _lblError.Location = new Point(3, 381);
+            _lblError.Name = "_lblError";
+            _lblError.Size = new Size(478, 36);
+            _lblError.TabIndex = 7;
+            _lblError.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // _btnGrid
-            this._btnGrid.ColumnCount = 2;
-            this._btnGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 65F));
-            this._btnGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 35F));
-            this._btnGrid.Controls.Add(this._btnLogin, 0, 0);
-            this._btnGrid.Controls.Add(this._btnExit, 1, 0);
-            this._btnGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._btnGrid.Name = "_btnGrid";
-            this._btnGrid.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
-            this._btnGrid.RowCount = 1;
-            this._btnGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-
+            // 
+            _btnGrid.ColumnCount = 2;
+            _btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
+            _btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
+            _btnGrid.Controls.Add(_btnLogin, 0, 0);
+            _btnGrid.Controls.Add(_btnExit, 1, 0);
+            _btnGrid.Dock = DockStyle.Fill;
+            _btnGrid.Location = new Point(3, 420);
+            _btnGrid.Name = "_btnGrid";
+            _btnGrid.Padding = new Padding(0, 4, 0, 4);
+            _btnGrid.RowCount = 1;
+            _btnGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _btnGrid.Size = new Size(478, 50);
+            _btnGrid.TabIndex = 8;
+            // 
             // _btnLogin
-            this._btnLogin.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            this._btnLogin.Cursor = System.Windows.Forms.Cursors.Hand;
-            this._btnLogin.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._btnLogin.FlatAppearance.BorderSize = 0;
-            this._btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this._btnLogin.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this._btnLogin.ForeColor = System.Drawing.Color.White;
-            this._btnLogin.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
-            this._btnLogin.Name = "_btnLogin";
-            this._btnLogin.Text = "ĐĂNG NHẬP";
-
+            // 
+            _btnLogin.BackColor = Color.FromArgb(37, 99, 235);
+            _btnLogin.Cursor = Cursors.Hand;
+            _btnLogin.Dock = DockStyle.Fill;
+            _btnLogin.FlatAppearance.BorderSize = 0;
+            _btnLogin.FlatStyle = FlatStyle.Flat;
+            _btnLogin.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            _btnLogin.ForeColor = Color.White;
+            _btnLogin.Location = new Point(0, 4);
+            _btnLogin.Margin = new Padding(0, 0, 8, 0);
+            _btnLogin.Name = "_btnLogin";
+            _btnLogin.Size = new Size(302, 42);
+            _btnLogin.TabIndex = 0;
+            _btnLogin.Text = "ĐĂNG NHẬP";
+            _btnLogin.UseVisualStyleBackColor = false;
+            // 
             // _btnExit
-            this._btnExit.BackColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            this._btnExit.Cursor = System.Windows.Forms.Cursors.Hand;
-            this._btnExit.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._btnExit.FlatAppearance.BorderSize = 0;
-            this._btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this._btnExit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._btnExit.ForeColor = System.Drawing.Color.White;
-            this._btnExit.Margin = new System.Windows.Forms.Padding(6, 0, 0, 0);
-            this._btnExit.Name = "_btnExit";
-            this._btnExit.Text = "Thoát";
-
+            // 
+            _btnExit.BackColor = Color.FromArgb(71, 85, 105);
+            _btnExit.Cursor = Cursors.Hand;
+            _btnExit.Dock = DockStyle.Fill;
+            _btnExit.FlatAppearance.BorderSize = 0;
+            _btnExit.FlatStyle = FlatStyle.Flat;
+            _btnExit.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _btnExit.ForeColor = Color.White;
+            _btnExit.Location = new Point(316, 4);
+            _btnExit.Margin = new Padding(6, 0, 0, 0);
+            _btnExit.Name = "_btnExit";
+            _btnExit.Size = new Size(162, 42);
+            _btnExit.TabIndex = 1;
+            _btnExit.Text = "Thoát";
+            _btnExit.UseVisualStyleBackColor = false;
+            // 
             // FrmDangNhap
-            this.AcceptButton = this._btnLogin;
-            this.BackColor = System.Drawing.Color.White;
-            this.CancelButton = this._btnExit;
-            this.ClientSize = new System.Drawing.Size(1040, 650);
-            this.Controls.Add(this._root);
-            this.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.Name = "FrmDangNhap";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Đăng nhập — Quản Lý Cửa Hàng Xe Máy (Công Nghệ XML)";
-
-            this._root.ResumeLayout(false);
-            this._pnlRight.ResumeLayout(false);
-            this._formStack.ResumeLayout(false);
-            this._pnlUserWrap.ResumeLayout(false);
-            this._pnlUserWrap.PerformLayout();
-            this._pnlPassWrap.ResumeLayout(false);
-            this._pnlPassWrap.PerformLayout();
-            this._btnGrid.ResumeLayout(false);
-            this.ResumeLayout(false);
+            // 
+            AcceptButton = _btnLogin;
+            BackColor = Color.White;
+            CancelButton = _btnExit;
+            ClientSize = new Size(1040, 650);
+            Controls.Add(_root);
+            Font = new Font("Segoe UI", 9.5F);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "FrmDangNhap";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Đăng nhập — Quản Lý Cửa Hàng Xe Máy (Công Nghệ XML)";
+            _root.ResumeLayout(false);
+            _pnlRight.ResumeLayout(false);
+            _formStack.ResumeLayout(false);
+            _pnlUserWrap.ResumeLayout(false);
+            _pnlUserWrap.PerformLayout();
+            _pnlPassWrap.ResumeLayout(false);
+            _pnlPassWrap.PerformLayout();
+            _btnGrid.ResumeLayout(false);
+            ResumeLayout(false);
         }
 
         private System.Windows.Forms.TableLayoutPanel _root = null!;
@@ -255,3 +324,4 @@
         private System.Windows.Forms.Button _btnExit = null!;
     }
 }
+

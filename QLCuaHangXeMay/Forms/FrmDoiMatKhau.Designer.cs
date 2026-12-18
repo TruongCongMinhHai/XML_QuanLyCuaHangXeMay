@@ -2,7 +2,7 @@
 {
     partial class FrmDoiMatKhau
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null!;
 
         protected override void Dispose(bool disposing)
         {
@@ -15,169 +15,223 @@
 
         private void InitializeComponent()
         {
-            this._pnlHeader = new System.Windows.Forms.Panel();
-            this._lblHeaderTitle = new System.Windows.Forms.Label();
-            this._lblHeaderSub = new System.Windows.Forms.Label();
-            this._grid = new System.Windows.Forms.TableLayoutPanel();
-            this._lblOld = new System.Windows.Forms.Label();
-            this._txtOld = new System.Windows.Forms.TextBox();
-            this._lblNew = new System.Windows.Forms.Label();
-            this._txtNew = new System.Windows.Forms.TextBox();
-            this._lblConfirm = new System.Windows.Forms.Label();
-            this._txtConfirm = new System.Windows.Forms.TextBox();
-            this._chkShow = new System.Windows.Forms.CheckBox();
-            this._flowButtons = new System.Windows.Forms.FlowLayoutPanel();
-            this._btnCancel = new System.Windows.Forms.Button();
-            this._btnSave = new System.Windows.Forms.Button();
-            this._pnlHeader.SuspendLayout();
-            this._grid.SuspendLayout();
-            this._flowButtons.SuspendLayout();
-            this.SuspendLayout();
-
+            _pnlHeader = new Panel();
+            _lblHeaderTitle = new Label();
+            _lblHeaderSub = new Label();
+            _grid = new TableLayoutPanel();
+            _lblOld = new Label();
+            _txtOld = new TextBox();
+            _lblNew = new Label();
+            _txtNew = new TextBox();
+            _lblConfirm = new Label();
+            _txtConfirm = new TextBox();
+            _chkShow = new CheckBox();
+            _flowButtons = new FlowLayoutPanel();
+            _btnCancel = new Button();
+            _btnSave = new Button();
+            _pnlHeader.SuspendLayout();
+            _grid.SuspendLayout();
+            _flowButtons.SuspendLayout();
+            SuspendLayout();
+            // 
             // _pnlHeader
-            this._pnlHeader.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this._pnlHeader.Controls.Add(this._lblHeaderTitle);
-            this._pnlHeader.Controls.Add(this._lblHeaderSub);
-            this._pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this._pnlHeader.Height = 58;
-            this._pnlHeader.Name = "_pnlHeader";
-            this._pnlHeader.Padding = new System.Windows.Forms.Padding(18, 10, 18, 8);
-
+            // 
+            _pnlHeader.BackColor = Color.FromArgb(15, 23, 42);
+            _pnlHeader.Controls.Add(_lblHeaderTitle);
+            _pnlHeader.Controls.Add(_lblHeaderSub);
+            _pnlHeader.Dock = DockStyle.Top;
+            _pnlHeader.Location = new Point(0, 0);
+            _pnlHeader.Name = "_pnlHeader";
+            _pnlHeader.Padding = new Padding(18, 10, 18, 8);
+            _pnlHeader.Size = new Size(460, 58);
+            _pnlHeader.TabIndex = 1;
+            // 
             // _lblHeaderTitle
-            this._lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this._lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            this._lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this._lblHeaderTitle.Height = 24;
-            this._lblHeaderTitle.Name = "_lblHeaderTitle";
-            this._lblHeaderTitle.Text = "ĐỔI MẬT KHẨU TÀI KHOẢN";
-
+            // 
+            _lblHeaderTitle.Dock = DockStyle.Top;
+            _lblHeaderTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            _lblHeaderTitle.ForeColor = Color.White;
+            _lblHeaderTitle.Location = new Point(18, 10);
+            _lblHeaderTitle.Name = "_lblHeaderTitle";
+            _lblHeaderTitle.Size = new Size(424, 24);
+            _lblHeaderTitle.TabIndex = 0;
+            _lblHeaderTitle.Text = "ĐỔI MẬT KHẨU TÀI KHOẢN";
+            // 
             // _lblHeaderSub
-            this._lblHeaderSub.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this._lblHeaderSub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this._lblHeaderSub.ForeColor = System.Drawing.Color.FromArgb(147, 197, 253);
-            this._lblHeaderSub.Height = 18;
-            this._lblHeaderSub.Name = "_lblHeaderSub";
-            this._lblHeaderSub.Text = "Tài khoản đang đăng nhập";
-
+            // 
+            _lblHeaderSub.Dock = DockStyle.Bottom;
+            _lblHeaderSub.Font = new Font("Segoe UI", 8.5F);
+            _lblHeaderSub.ForeColor = Color.FromArgb(147, 197, 253);
+            _lblHeaderSub.Location = new Point(18, 32);
+            _lblHeaderSub.Name = "_lblHeaderSub";
+            _lblHeaderSub.Size = new Size(424, 18);
+            _lblHeaderSub.TabIndex = 1;
+            _lblHeaderSub.Text = "Tài khoản đang đăng nhập";
+            // 
             // _grid
-            this._grid.ColumnCount = 2;
-            this._grid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 165F));
-            this._grid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._grid.Controls.Add(this._lblOld, 0, 0);
-            this._grid.Controls.Add(this._txtOld, 1, 0);
-            this._grid.Controls.Add(this._lblNew, 0, 1);
-            this._grid.Controls.Add(this._txtNew, 1, 1);
-            this._grid.Controls.Add(this._lblConfirm, 0, 2);
-            this._grid.Controls.Add(this._txtConfirm, 1, 2);
-            this._grid.Controls.Add(this._chkShow, 1, 3);
-            this._grid.Controls.Add(this._flowButtons, 0, 4);
-            this._grid.SetColumnSpan(this._flowButtons, 2);
-            this._grid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._grid.Name = "_grid";
-            this._grid.Padding = new System.Windows.Forms.Padding(18);
-            this._grid.RowCount = 5;
-            this._grid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this._grid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this._grid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this._grid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this._grid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-
+            // 
+            _grid.ColumnCount = 2;
+            _grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 165F));
+            _grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _grid.Controls.Add(_lblOld, 0, 0);
+            _grid.Controls.Add(_txtOld, 1, 0);
+            _grid.Controls.Add(_lblNew, 0, 1);
+            _grid.Controls.Add(_txtNew, 1, 1);
+            _grid.Controls.Add(_lblConfirm, 0, 2);
+            _grid.Controls.Add(_txtConfirm, 1, 2);
+            _grid.Controls.Add(_chkShow, 1, 3);
+            _grid.Controls.Add(_flowButtons, 0, 4);
+            _grid.Dock = DockStyle.Fill;
+            _grid.Location = new Point(0, 58);
+            _grid.Name = "_grid";
+            _grid.Padding = new Padding(18);
+            _grid.RowCount = 5;
+            _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            _grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _grid.Size = new Size(460, 232);
+            _grid.TabIndex = 0;
+            // 
             // _lblOld
-            this._lblOld.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblOld.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._lblOld.Name = "_lblOld";
-            this._lblOld.Text = "Mật khẩu cũ:";
-            this._lblOld.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
+            // 
+            _lblOld.Dock = DockStyle.Fill;
+            _lblOld.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _lblOld.Location = new Point(21, 18);
+            _lblOld.Name = "_lblOld";
+            _lblOld.Size = new Size(159, 38);
+            _lblOld.TabIndex = 0;
+            _lblOld.Text = "Mật khẩu cũ:";
+            _lblOld.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // _txtOld
-            this._txtOld.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._txtOld.MaxLength = 100;
-            this._txtOld.Name = "_txtOld";
-            this._txtOld.UseSystemPasswordChar = true;
-
+            // 
+            _txtOld.Dock = DockStyle.Fill;
+            _txtOld.Location = new Point(186, 21);
+            _txtOld.MaxLength = 100;
+            _txtOld.Name = "_txtOld";
+            _txtOld.Size = new Size(253, 29);
+            _txtOld.TabIndex = 1;
+            _txtOld.UseSystemPasswordChar = true;
+            // 
             // _lblNew
-            this._lblNew.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblNew.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._lblNew.Name = "_lblNew";
-            this._lblNew.Text = "Mật khẩu mới:";
-            this._lblNew.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
+            // 
+            _lblNew.Dock = DockStyle.Fill;
+            _lblNew.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _lblNew.Location = new Point(21, 56);
+            _lblNew.Name = "_lblNew";
+            _lblNew.Size = new Size(159, 38);
+            _lblNew.TabIndex = 2;
+            _lblNew.Text = "Mật khẩu mới:";
+            _lblNew.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // _txtNew
-            this._txtNew.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._txtNew.MaxLength = 100;
-            this._txtNew.Name = "_txtNew";
-            this._txtNew.UseSystemPasswordChar = true;
-
+            // 
+            _txtNew.Dock = DockStyle.Fill;
+            _txtNew.Location = new Point(186, 59);
+            _txtNew.MaxLength = 100;
+            _txtNew.Name = "_txtNew";
+            _txtNew.Size = new Size(253, 29);
+            _txtNew.TabIndex = 3;
+            _txtNew.UseSystemPasswordChar = true;
+            // 
             // _lblConfirm
-            this._lblConfirm.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._lblConfirm.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._lblConfirm.Name = "_lblConfirm";
-            this._lblConfirm.Text = "Xác nhận mật khẩu:";
-            this._lblConfirm.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
+            // 
+            _lblConfirm.Dock = DockStyle.Fill;
+            _lblConfirm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _lblConfirm.Location = new Point(21, 94);
+            _lblConfirm.Name = "_lblConfirm";
+            _lblConfirm.Size = new Size(159, 38);
+            _lblConfirm.TabIndex = 4;
+            _lblConfirm.Text = "Xác nhận mật khẩu:";
+            _lblConfirm.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // _txtConfirm
-            this._txtConfirm.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._txtConfirm.MaxLength = 100;
-            this._txtConfirm.Name = "_txtConfirm";
-            this._txtConfirm.UseSystemPasswordChar = true;
-
+            // 
+            _txtConfirm.Dock = DockStyle.Fill;
+            _txtConfirm.Location = new Point(186, 97);
+            _txtConfirm.MaxLength = 100;
+            _txtConfirm.Name = "_txtConfirm";
+            _txtConfirm.Size = new Size(253, 29);
+            _txtConfirm.TabIndex = 5;
+            _txtConfirm.UseSystemPasswordChar = true;
+            // 
             // _chkShow
-            this._chkShow.AutoSize = true;
-            this._chkShow.Name = "_chkShow";
-            this._chkShow.Text = "Hiện mật khẩu";
-
+            // 
+            _chkShow.AutoSize = true;
+            _chkShow.Location = new Point(186, 135);
+            _chkShow.Name = "_chkShow";
+            _chkShow.Size = new Size(133, 25);
+            _chkShow.TabIndex = 6;
+            _chkShow.Text = "Hiện mật khẩu";
+            // 
             // _flowButtons
-            this._flowButtons.Controls.Add(this._btnCancel);
-            this._flowButtons.Controls.Add(this._btnSave);
-            this._flowButtons.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._flowButtons.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this._flowButtons.Name = "_flowButtons";
-
+            // 
+            _grid.SetColumnSpan(_flowButtons, 2);
+            _flowButtons.Controls.Add(_btnCancel);
+            _flowButtons.Controls.Add(_btnSave);
+            _flowButtons.Dock = DockStyle.Fill;
+            _flowButtons.FlowDirection = FlowDirection.RightToLeft;
+            _flowButtons.Location = new Point(21, 173);
+            _flowButtons.Name = "_flowButtons";
+            _flowButtons.Size = new Size(418, 38);
+            _flowButtons.TabIndex = 7;
+            // 
             // _btnCancel
-            this._btnCancel.BackColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            this._btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
-            this._btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this._btnCancel.FlatAppearance.BorderSize = 0;
-            this._btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this._btnCancel.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._btnCancel.ForeColor = System.Drawing.Color.White;
-            this._btnCancel.Name = "_btnCancel";
-            this._btnCancel.Size = new System.Drawing.Size(90, 34);
-            this._btnCancel.Text = "Hủy";
-
+            // 
+            _btnCancel.BackColor = Color.FromArgb(71, 85, 105);
+            _btnCancel.Cursor = Cursors.Hand;
+            _btnCancel.DialogResult = DialogResult.Cancel;
+            _btnCancel.FlatAppearance.BorderSize = 0;
+            _btnCancel.FlatStyle = FlatStyle.Flat;
+            _btnCancel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _btnCancel.ForeColor = Color.White;
+            _btnCancel.Location = new Point(325, 3);
+            _btnCancel.Name = "_btnCancel";
+            _btnCancel.Size = new Size(90, 34);
+            _btnCancel.TabIndex = 0;
+            _btnCancel.Text = "Hủy";
+            _btnCancel.UseVisualStyleBackColor = false;
+            // 
             // _btnSave
-            this._btnSave.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            this._btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
-            this._btnSave.FlatAppearance.BorderSize = 0;
-            this._btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this._btnSave.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this._btnSave.ForeColor = System.Drawing.Color.White;
-            this._btnSave.Name = "_btnSave";
-            this._btnSave.Size = new System.Drawing.Size(125, 34);
-            this._btnSave.Text = "Lưu mật khẩu";
-
+            // 
+            _btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            _btnSave.Cursor = Cursors.Hand;
+            _btnSave.FlatAppearance.BorderSize = 0;
+            _btnSave.FlatStyle = FlatStyle.Flat;
+            _btnSave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            _btnSave.ForeColor = Color.White;
+            _btnSave.Location = new Point(194, 3);
+            _btnSave.Name = "_btnSave";
+            _btnSave.Size = new Size(125, 34);
+            _btnSave.TabIndex = 1;
+            _btnSave.Text = "Lưu mật khẩu";
+            _btnSave.UseVisualStyleBackColor = false;
+            // 
             // FrmDoiMatKhau
-            this.AcceptButton = this._btnSave;
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.White;
-            this.CancelButton = this._btnCancel;
-            this.ClientSize = new System.Drawing.Size(460, 290);
-            this.Controls.Add(this._grid);
-            this.Controls.Add(this._pnlHeader);
-            this.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.Name = "FrmDoiMatKhau";
-            this.ShowInTaskbar = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Đổi mật khẩu";
-
-            this._pnlHeader.ResumeLayout(false);
-            this._grid.ResumeLayout(false);
-            this._grid.PerformLayout();
-            this._flowButtons.ResumeLayout(false);
-            this.ResumeLayout(false);
+            // 
+            AcceptButton = _btnSave;
+            AutoScaleDimensions = new SizeF(120F, 120F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
+            CancelButton = _btnCancel;
+            ClientSize = new Size(460, 290);
+            Controls.Add(_grid);
+            Controls.Add(_pnlHeader);
+            Font = new Font("Segoe UI", 9.5F);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "FrmDoiMatKhau";
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Đổi mật khẩu";
+            _pnlHeader.ResumeLayout(false);
+            _grid.ResumeLayout(false);
+            _grid.PerformLayout();
+            _flowButtons.ResumeLayout(false);
+            ResumeLayout(false);
         }
 
         private System.Windows.Forms.Panel _pnlHeader = null!;
@@ -196,3 +250,4 @@
         private System.Windows.Forms.Button _btnSave = null!;
     }
 }
+
