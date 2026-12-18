@@ -39,12 +39,12 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="ReturnUrl" />
 
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert" id="loginValidationSummary"></div>
 
                     <div class="mb-3">
                         <label asp-for="TenDangNhap" class="form-label fw-semibold"></label>
-                        <input asp-for="TenDangNhap" class="form-control" placeholder="Nhập tên đăng nhập..." autocomplete="username" autofocus />
-                        <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                        <input asp-for="TenDangNhap" class="form-control" id="loginUsername" placeholder="Nhập tên đăng nhập..." autocomplete="username" autofocus />
+                        <span asp-validation-for="TenDangNhap" class="text-danger small" data-error-for="TenDangNhap"></span>
                     </div>
 
                     <div class="mb-3">
@@ -55,7 +55,7 @@
                                 <i class="bi bi-eye" id="toggleLoginPasswordIcon"></i>
                             </button>
                         </div>
-                        <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                        <span asp-validation-for="MatKhau" class="text-danger small" data-error-for="MatKhau"></span>
                     </div>
 
                     <div class="mb-4">
@@ -77,15 +77,37 @@
         (function () {
             const toggleBtn = document.getElementById('toggleLoginPassword');
             const toggleIcon = document.getElementById('toggleLoginPasswordIcon');
-            const input = document.getElementById('loginPassword');
-            if (toggleBtn && toggleIcon && input) {
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            const summary = document.getElementById('loginValidationSummary');
+
+            if (toggleBtn && toggleIcon && passInput) {
                 toggleBtn.addEventListener('click', function () {
-                    const isHidden = input.type === 'password';
-                    input.type = isHidden ? 'text' : 'password';
+                    const isHidden = passInput.type === 'password';
+                    passInput.type = isHidden ? 'text' : 'password';
                     toggleIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
                     toggleBtn.title = isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
                 });
             }
+
+            function clearErrorOnInput(input, fieldName) {
+                if (!input) return;
+                input.addEventListener('input', function () {
+                    input.classList.remove('input-validation-error', 'is-invalid');
+                    const fieldErr = document.querySelector('[data-error-for="' + fieldName + '"]');
+                    if (fieldErr) {
+                        fieldErr.textContent = '';
+                        fieldErr.classList.remove('field-validation-error');
+                        fieldErr.classList.add('field-validation-valid');
+                    }
+                    if (summary) {
+                        summary.style.display = 'none';
+                    }
+                });
+            }
+
+            clearErrorOnInput(userInput, 'TenDangNhap');
+            clearErrorOnInput(passInput, 'MatKhau');
         })();
     </script>
 </body>
