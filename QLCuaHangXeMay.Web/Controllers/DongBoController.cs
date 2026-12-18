@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QLCuaHangXeMay.Models;
 using QLCuaHangXeMay.Services;
@@ -20,7 +20,9 @@ public class DongBoController : Controller
     public IActionResult Index()
     {
         var cfg = _sync.LoadConfig();
-        return View(ToViewModel(cfg));
+        var vm = ToViewModel(cfg);
+        LoadCachedLogs(vm);
+        return View(vm);
     }
 
     [HttpPost]
@@ -33,7 +35,8 @@ public class DongBoController : Controller
         {
             vm.ActionSuccess = false;
             vm.ActionMessage = "Vui lòng kiểm tra lại thông tin cấu hình kết nối.";
-            return View("Index", vm);
+            AppendLogs(vm);
+        return View("Index", vm);
         }
 
         try
@@ -50,6 +53,7 @@ public class DongBoController : Controller
             vm.Logs.Add($"[{Now()}] Lỗi lưu cấu hình: {ex.Message}");
         }
 
+        AppendLogs(vm);
         return View("Index", vm);
     }
 
@@ -63,7 +67,8 @@ public class DongBoController : Controller
         {
             vm.ActionSuccess = false;
             vm.ActionMessage = "Vui lòng kiểm tra lại thông tin cấu hình kết nối.";
-            return View("Index", vm);
+            AppendLogs(vm);
+        return View("Index", vm);
         }
 
         try
@@ -81,6 +86,7 @@ public class DongBoController : Controller
             vm.Logs.Add($"[{Now()}] Lỗi kiểm tra kết nối: {ex.Message}");
         }
 
+        AppendLogs(vm);
         return View("Index", vm);
     }
 
@@ -116,6 +122,7 @@ public class DongBoController : Controller
             vm.Logs.Add($"[{Now()}] Lỗi SQL Server → XML: {ex.Message}");
         }
 
+        AppendLogs(vm);
         return View("Index", vm);
     }
 
@@ -149,6 +156,7 @@ public class DongBoController : Controller
             vm.Logs.Add($"[{Now()}] Lỗi XML → SQL Server: {ex.Message}");
         }
 
+        AppendLogs(vm);
         return View("Index", vm);
     }
 
@@ -173,5 +181,43 @@ public class DongBoController : Controller
         TrustServerCertificate = vm.TrustServerCertificate
     };
 
+        private static readonly object _logLock = new();
+    private static readonly List<string> _cachedLogs = new();
+
+    private static void AppendLogs(DongBoViewModel vm)
+    {
+        lock (_logLock)
+        {
+            foreach (var line in vm.Logs)
+            {
+                _cachedLogs.Add(line);
+            }
+            if (_cachedLogs.Count > 100)
+            {
+                _cachedLogs.RemoveRange(0, _cachedLogs.Count - 100);
+            }
+            vm.Logs = new List<string>(_cachedLogs);
+        }
+    }
+
+    private static void LoadCachedLogs(DongBoViewModel vm)
+    {
+        lock (_logLock)
+        {
+            vm.Logs = new List<string>(_cachedLogs);
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ClearLogs()
+    {
+        lock (_logLock)
+        {
+            _cachedLogs.Clear();
+        }
+        return RedirectToAction(nameof(Index));
+    }
     private static string Now() => DateTime.Now.ToString("HH:mm:ss");
 }
+
