@@ -5,8 +5,9 @@
 
 @if (!string.IsNullOrWhiteSpace(Model.ActionMessage))
 {
-    <div class="alert @(Model.ActionSuccess ? "alert-success" : "alert-danger") py-2 small" role="alert" style="white-space: pre-line;">
-        <i class="bi @(Model.ActionSuccess ? "bi-check-circle" : "bi-exclamation-triangle") me-1"></i>@Model.ActionMessage
+    <div class="alert @(Model.ActionSuccess ? "alert-success" : "alert-danger") d-flex align-items-center gap-2 py-2 px-3 small" role="alert">
+        <i class="bi @(Model.ActionSuccess ? "bi-check-circle" : "bi-exclamation-triangle") flex-shrink-0"></i>
+        <span>@Model.ActionMessage?.Trim()</span>
     </div>
 }
 
@@ -194,4 +195,5 @@
         })();
     </script>
 }
+
 
